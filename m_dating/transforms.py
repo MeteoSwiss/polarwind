@@ -5,7 +5,7 @@ from scipy.ndimage import binary_dilation
 from skimage.draw import polygon
 
 from m_dating.config.cell import CellPolygon, CellMask
-from m_dating.config.radar import Elevation, Radar, SweepDataSectorMask
+from m_dating.config.radar import Elevation, Radar, SweepDataSector, SweepDataSectorMask
 
 
 def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int=0) -> CellMask:
@@ -52,7 +52,15 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int=
     )
 
 
-def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation) -> SweepDataSectorMask:
+def _raw_to_sweep_range(range, elevation):
+    return ((range - elevation.range_min + elevation.resolution.range/2) // elevation.resolution.range) * elevation.resolution.range
+
+
+def _raw_to_sweep_azimuth(azimuth, elevation):
+    return ((azimuth - elevation.azimuth_min_deg + elevation.resolution.azimuth_deg/2) // elevation.resolution.azimuth_deg) * elevation.resolution.azimuth_deg
+
+
+def _cell_sweep_boundaries(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, dilate_px=0) -> tuple[float, float, float, float]:
 
     x_grid, y_grid = numpy.meshgrid(cartesian_mask.array.x, cartesian_mask.array.y)
 
@@ -62,45 +70,55 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
     raw_range_grid = numpy.sqrt(dx**2 + dy**2)
     raw_azimuth_grid = (numpy.arctan2(dx, dy) * 180 / numpy.pi) % 360
 
-    range_index = ((raw_range_grid - elevation.range_min) // elevation.resolution.range).astype(int)
-    azimuth_index = ((raw_azimuth_grid - elevation.azimuth_min_deg) // elevation.resolution.azimuth_deg).astype(int)
+    mask_indices = numpy.where(cartesian_mask.array.data)
 
-    valid_indices = (range_index >= 0) & (range_index < elevation.range_nbins) & (azimuth_index >= 0) & (azimuth_index < elevation.azimuth_nbins)
+    range_min, range_max = _raw_to_sweep_range(numpy.asarray([
+            raw_range_grid[mask_indices].min(), raw_range_grid[mask_indices].max()]), elevation)
+    azimuth_min, azimuth_max = _raw_to_sweep_azimuth(numpy.asarray([
+            raw_azimuth_grid[mask_indices].min(), raw_azimuth_grid[mask_indices].max()]), elevation)
 
-    min_range_index = range_index[valid_indices].min()
-    min_azimuth_index = azimuth_index[valid_indices].min()
+    return (
+        int(numpy.max([azimuth_min - dilate_px*elevation.resolution.azimuth_deg, elevation.azimuth_min_deg])),
+        int(numpy.min([azimuth_max + dilate_px*elevation.resolution.azimuth_deg, elevation.azimuth_max_deg])),
+        int(numpy.max([range_min - dilate_px*elevation.resolution.range, elevation.range_min])),
+        int(numpy.min([range_max + dilate_px*elevation.resolution.range, elevation.range_max]))
+    )
 
-    range_sector_index = range_index[valid_indices] - min_range_index
-    azimuth_sector_index = azimuth_index[valid_indices] - min_azimuth_index
+def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, dilate_px=0) -> SweepDataSectorMask:
 
-    sector_range_nbins = range_sector_index.max() + 1
-    sector_azimuth_nbins = azimuth_sector_index.max() + 1
+    azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask, radar, elevation, dilate_px=dilate_px)
 
-    azimuth_coords = numpy.arange(elevation.azimuth_min_deg + min_azimuth_index * elevation.resolution.azimuth_deg,
-                             elevation.azimuth_min_deg + (min_azimuth_index + sector_azimuth_nbins) * elevation.resolution.azimuth_deg,
-                             elevation.resolution.azimuth_deg)
-    range_coords = numpy.arange(elevation.range_min + min_range_index * elevation.resolution.range,
-                             elevation.range_min + (min_range_index + sector_range_nbins) * elevation.resolution.range,
-                             elevation.resolution.range)
+    azimuth_coords = numpy.arange(azimuth_min, azimuth_max + 1, elevation.resolution.azimuth_deg)
+    range_coords = numpy.arange(range_min, range_max + 1, elevation.resolution.range)
+
+    range_grid, azimuth_grid = numpy.meshgrid(range_coords, azimuth_coords)
+
+    x_grid = radar.x + range_grid * numpy.sin(numpy.deg2rad(azimuth_grid))
+    y_grid = radar.y + range_grid * numpy.cos(numpy.deg2rad(azimuth_grid))
+
+    x_index = ((x_grid - cartesian_mask.x_min) // cartesian_mask.resolution).astype(int)
+    y_index = ((cartesian_mask.y_max - y_grid) // cartesian_mask.resolution).astype(int)
+
+    valid_indices = (x_index >= 0) & (x_index < len(cartesian_mask.array.x)) & (y_index >= 0) & (y_index < len(cartesian_mask.array.y))
 
     mask = xarray.DataArray(
-        numpy.zeros((sector_azimuth_nbins, sector_range_nbins), dtype=bool),
+        numpy.zeros((len(azimuth_coords), len(range_coords)), dtype=bool),
         coords={
             "azimuth_deg": azimuth_coords,
             "range": range_coords
         },
         dims=["azimuth_deg", "range"]
     )
-    mask.data[azimuth_sector_index, range_sector_index] = True
+    mask.data[numpy.where(valid_indices)] = cartesian_mask.array.data[y_index[valid_indices],x_index[valid_indices]]
 
     return SweepDataSectorMask(
         prod_name = 'cellmask',
         id = cartesian_mask.id,
-        array= mask,
+        array=mask,
         radar=radar,
         elevation=elevation,
-        azimuth_min_deg=azimuth_coords[0],
-        azimuth_max_deg=azimuth_coords[-1],
-        range_min=range_coords[0],
-        range_max=range_coords[-1]
+        azimuth_min_deg=azimuth_min,
+        azimuth_max_deg=azimuth_max,
+        range_min=range_min,
+        range_max=range_max
     )
