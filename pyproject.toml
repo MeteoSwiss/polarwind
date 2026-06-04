@@ -32,7 +32,8 @@ dev = [
     { include-group = "test" },
     { include-group = "lint" },
     { include-group = "doc" },
-    "matplotlib (>=3.10.9,<4.0.0)"
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "pyproj (>=3.7.2,<4.0.0)",
 ]
 
 [tool.poetry]

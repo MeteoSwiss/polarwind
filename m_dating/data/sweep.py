@@ -1,0 +1,97 @@
+from dataclasses import dataclass
+from datetime import datetime
+import numpy
+import xarray
+
+from pydantic import BaseModel, model_validator, ConfigDict
+
+from m_dating.config.radar import Elevation, Radar
+
+class SweepDataInput(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    prod_name: str
+    timestamp: datetime
+    radar: Radar
+    elevation: Elevation
+    array: numpy.ndarray
+
+    @model_validator(mode="after")
+    def validate(self):
+        if self.array.ndim != 2:
+            raise ValueError("Expected a 2D array")
+        if self.array.shape != (self.elevation.azimuth_nbins, self.elevation.range_nbins):
+            raise ValueError("Error: array shape does not match elevation azimuth bins")
+        return self
+
+@dataclass
+class SweepData:
+    prod_name: str
+    timestamp: datetime
+    radar: Radar
+    elevation: Elevation
+    array: xarray.DataArray
+
+    @classmethod
+    def from_input(cls, input: SweepDataInput) -> "SweepData":
+        elevation = input.elevation
+
+        az_res = elevation.resolution.azimuth_deg
+        r_res = elevation.resolution.range
+
+        azimuth_coords = numpy.arange(
+            elevation.azimuth_min_deg + az_res / 2,
+            elevation.azimuth_max_deg + az_res / 2,
+            az_res,
+        )
+
+        range_coords = numpy.arange(
+            elevation.range_min + r_res / 2,
+            elevation.range_max + r_res / 2,
+            r_res,
+        )
+
+        # Build DataArray
+        array = xarray.DataArray(
+            input.array,
+            dims=("azimuth_deg", "range"),
+            coords={
+                "azimuth_deg": azimuth_coords,
+                "range": range_coords[::-1],
+            }
+        )
+
+        return cls(
+            prod_name=input.prod_name,
+            radar=input.radar,
+            elevation=input.elevation,
+            timestamp=input.timestamp,
+            array=array,
+        )
+
+@dataclass(frozen=True)
+class SweepSector:
+    prod_name: str
+    radar: Radar
+    elevation: Elevation
+    array: xarray.DataArray
+
+    @property
+    def azimuth_min_deg(self) -> float:
+        return float(self.array.coords["azimuth_deg"].values.min())
+
+    @property
+    def azimuth_max_deg(self) -> float:
+        return float(self.array.coords["azimuth_deg"].values.max())
+
+    @property
+    def range_min(self) -> float:
+        return float(self.array.coords["range"].values.min())
+
+    @property
+    def range_max(self) -> float:
+        return float(self.array.coords["range"].values.max())
+
+
+@dataclass(frozen=True)
+class SweepSectorMask(SweepSector):
+    cell_id: str
