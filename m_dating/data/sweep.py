@@ -17,10 +17,13 @@ class SweepDataInput(BaseModel):
 
     @model_validator(mode="after")
     def validate(self):
+        if not numpy.issubdtype(self.array.dtype, numpy.number):
+            raise ValueError("Expected a numeric array")
         if self.array.ndim != 2:
             raise ValueError("Expected a 2D array")
         if self.array.shape != (self.elevation.azimuth_nbins, self.elevation.range_nbins):
             raise ValueError("Error: array shape does not match elevation azimuth bins")
+        object.__setattr__(self, "array", self.array.astype(numpy.float64))
         return self
 
 @dataclass
@@ -39,14 +42,14 @@ class SweepData:
         r_res = elevation.resolution.range
 
         azimuth_coords = numpy.arange(
-            elevation.azimuth_min_deg + az_res / 2,
-            elevation.azimuth_max_deg + az_res / 2,
+            elevation.azimuth_min_deg + az_res/2,
+            elevation.azimuth_max_deg + az_res/2,
             az_res,
         )
 
         range_coords = numpy.arange(
-            elevation.range_min + r_res / 2,
-            elevation.range_max + r_res / 2,
+            elevation.range_min + r_res/2,
+            elevation.range_max + r_res/2,
             r_res,
         )
 
@@ -77,19 +80,19 @@ class SweepSector:
 
     @property
     def azimuth_min_deg(self) -> float:
-        return float(self.array.coords["azimuth_deg"].values.min())
+        return float(self.array.coords["azimuth_deg"].values.min() - self.elevation.resolution.azimuth_deg)
 
     @property
     def azimuth_max_deg(self) -> float:
-        return float(self.array.coords["azimuth_deg"].values.max())
+        return float(self.array.coords["azimuth_deg"].values.max() + self.elevation.resolution.azimuth_deg)
 
     @property
     def range_min(self) -> float:
-        return float(self.array.coords["range"].values.min())
+        return float(self.array.coords["range"].values.min() - self.elevation.resolution.range)
 
     @property
     def range_max(self) -> float:
-        return float(self.array.coords["range"].values.max())
+        return float(self.array.coords["range"].values.max() + self.elevation.resolution.range)
 
 
 @dataclass(frozen=True)
