@@ -167,7 +167,7 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSectorMask) -> Sweep
         azimuth_deg=cell_mask.array.azimuth_deg,
         range=cell_mask.array.range)
 
-    masked_indices = numpy.where(~ cell_mask.array)
+    masked_indices = numpy.where(~cell_mask.array)
     data_sector_array.data[masked_indices] = numpy.nan
     return SweepSector(
         prod_name=sweep_data.prod_name,
