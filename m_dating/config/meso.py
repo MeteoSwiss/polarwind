@@ -7,11 +7,11 @@ class CellMaskSettings(BaseModel):
     sector_dilation_px: int = 0
 
 
-class DeliasedVelocityPreprocessorSettings(BaseModel):
+class PreprocSettings(BaseModel):
     convolution_kernel_size_px: int = 3
-    convolution_upper_range: float = 20000
+    convolution_upper_range: float = 20500
 
 
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
-    dealiased_velocity_preprocessor_settings: DeliasedVelocityPreprocessorSettings = DeliasedVelocityPreprocessorSettings()
+    preproc_settings: PreprocSettings = PreprocSettings()
