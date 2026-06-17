@@ -12,6 +12,12 @@ class PreprocSettings(BaseModel):
     convolution_upper_range: float = 20500
 
 
+class AzimuthalShearSettings(BaseModel):
+    correction_nyquist_fraction_threshold: float = 0.8
+    correction_min_size_px: int = 3
+
+
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
     preproc_settings: PreprocSettings = PreprocSettings()
+    azimuthal_shear_settings: AzimuthalShearSettings = AzimuthalShearSettings()

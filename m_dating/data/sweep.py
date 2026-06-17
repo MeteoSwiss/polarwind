@@ -94,6 +94,13 @@ class SweepSector:
     def range_max(self) -> float:
         return float(self.array.coords["range"].values.max() + self.elevation.resolution.range)
 
+    def azimuthal_distance(self) -> xarray.DataArray:
+        """
+        Calculate physical distance between adjacent pixels in azimuthal direction
+        """
+        xr = self.array.range*numpy.deg2rad(self.elevation.resolution.azimuth_deg)
+        return xr
+
 
 @dataclass(frozen=True)
 class SweepSectorMask(SweepSector):
