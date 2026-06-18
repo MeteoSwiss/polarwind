@@ -59,7 +59,7 @@ class SweepData:
             dims=("azimuth_deg", "range"),
             coords={
                 "azimuth_deg": azimuth_coords,
-                "range": range_coords[::-1],
+                "range": range_coords,
             }
         )
 
