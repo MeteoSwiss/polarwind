@@ -1,2 +1,6 @@
+preproc_settings:
+  convolution_kernel_size_px: 11
+  convolution_upper_range: 30500
+
 azimuthal_shear_settings:
   correction_nyquist_fraction_threshold: 1.0

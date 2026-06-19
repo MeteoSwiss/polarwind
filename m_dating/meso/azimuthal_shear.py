@@ -16,21 +16,22 @@ def _shear_correction(velocity_diff: numpy.ndarray,  nyquist: float, threshold: 
     labels, _ = ndimage.label(anomalous_shear_mask)
 
     sizes = numpy.bincount(labels.ravel())
-    labels_for_correction = sizes >= min_size
+    labels_to_correct = sizes >= min_size
 
     # background must not be corrected
-    labels_for_correction[0] = False
-    indices_for_correction = numpy.where(labels_for_correction[labels])
+    labels_to_correct[0] = False
+    indices_to_correct = numpy.where(labels_to_correct[labels])
 
-    velocity_diff[indices_for_correction] -= (sign) * 2*nyquist
+    velocity_diff[indices_to_correct] -= (sign) * 2*nyquist
     return velocity_diff
+
 
 
 def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalShearSettings) -> SweepSector:
     """
     Calculate azimuthal shear
     """
-    velocity_diff_array = velocity.array - velocity.array.shift(azimuth_deg=-1)
+    velocity_diff_array = velocity.array - velocity.array.shift(azimuth_deg=1)
 
     velocity_diff_corr_array = xarray.zeros_like(velocity_diff_array)
 
@@ -45,7 +46,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
                                            shear_settings.correction_min_size_px,
                                            )
 
-    centered_difference_array = velocity_diff_corr_array.shift(azimuth_deg=1) + velocity_diff_corr_array
+    centered_difference_array = velocity_diff_corr_array.shift(azimuth_deg=-1) + velocity_diff_corr_array
 
     # Take care of correct legnth unit, maybe have to adapt the threshold
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',

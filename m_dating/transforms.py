@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from m_dating.config.cell import CellPolygon
 from m_dating.config.radar import Elevation, Radar
 from m_dating.data.cell import CellMask
-from m_dating.data.sweep import SweepData, SweepSector, SweepSectorMask
+from m_dating.data.sweep import SweepData, SweepSector
 
 
 
@@ -121,7 +121,7 @@ def _cell_sweep_boundaries(cartesian_mask: CellMask, radar: Radar, elevation: El
     )
 
 
-def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, dilate_px=0) -> SweepSectorMask:
+def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, dilate_px=0) -> SweepSector:
 
     azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask, radar, elevation, dilate_px=dilate_px)
 
@@ -152,7 +152,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
     )
     mask.data[numpy.where(valid_indices)] = cartesian_mask.array.data[y_index[valid_indices],x_index[valid_indices]]
 
-    return SweepSectorMask(
+    return SweepSector(
         prod_name = 'cellmask',
         cell_id = cartesian_mask.id,
         array=mask,
@@ -161,7 +161,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
     )
 
 
-def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSectorMask) -> SweepSector:
+def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSector:
 
     data_sector_array = sweep_data.array.sel(
         azimuth_deg=cell_mask.array.azimuth_deg,
@@ -171,7 +171,8 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSectorMask) -> Sweep
     data_sector_array.data[masked_indices] = numpy.nan
     return SweepSector(
         prod_name=sweep_data.prod_name,
+        cell_id=cell_mask.cell_id,
         radar = sweep_data.radar,
         elevation = sweep_data.elevation,
-        array = data_sector_array
+        array = data_sector_array,
     )

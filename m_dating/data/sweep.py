@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import numpy
 import xarray
+from typing import Optional
 
 from pydantic import BaseModel, model_validator, ConfigDict
 
@@ -77,6 +78,7 @@ class SweepSector:
     radar: Radar
     elevation: Elevation
     array: xarray.DataArray
+    cell_id: Optional[str] = None
 
     @property
     def azimuth_min_deg(self) -> float:
@@ -100,8 +102,3 @@ class SweepSector:
         """
         xr = self.array.range*numpy.deg2rad(self.elevation.resolution.azimuth_deg)
         return xr
-
-
-@dataclass(frozen=True)
-class SweepSectorMask(SweepSector):
-    cell_id: str
