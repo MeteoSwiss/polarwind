@@ -24,9 +24,12 @@ class PatternVectorSettings(BaseModel):
     min_length_px: int = 3
     min_length: float = 1000
 
+class ShearGroupSettings(BaseModel):
+    size: float = 10
 
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
     preproc_settings: PreprocSettings = PreprocSettings()
     azimuthal_shear_settings: AzimuthalShearSettings = AzimuthalShearSettings()
     pattern_vector_settings: PatternVectorSettings = PatternVectorSettings()
+    shear_group_settings: ShearGroupSettings = ShearGroupSettings()

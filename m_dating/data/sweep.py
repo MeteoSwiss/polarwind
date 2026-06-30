@@ -8,6 +8,9 @@ from pydantic import BaseModel, model_validator, ConfigDict
 
 from m_dating.config.radar import Elevation, Radar
 
+import logging
+logger = logging.getLogger(__name__)
+
 class SweepDataInput(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
     prod_name: str
@@ -96,9 +99,17 @@ class SweepSector:
     def range_max(self) -> float:
         return float(self.array.coords["range"].values.max() + self.elevation.resolution.range)
 
-    def azimuthal_distance(self) -> xarray.DataArray:
+    def azimuthal_distance(self, ndim: int = 1) -> xarray.DataArray:
         """
         Calculate physical distance between adjacent pixels in azimuthal direction
         """
-        xr = self.array.range*numpy.deg2rad(self.elevation.resolution.azimuth_deg)
+        if ndim == 1:
+            range_array = self.array.range
+        elif ndim == 2:
+            range_array = xarray.zeros_like(self.array)
+            range_array.data, _ = numpy.meshgrid(self.array.range, self.array.azimuth_deg)
+        else:
+            logger.error("Expected number of dimension 1 or 2")
+
+        xr = range_array*numpy.deg2rad(self.elevation.resolution.azimuth_deg)
         return xr

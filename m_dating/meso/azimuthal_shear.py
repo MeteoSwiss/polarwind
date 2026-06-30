@@ -93,6 +93,6 @@ def preprocess_dealiased_velocity(dv_sector: SweepSector, preproc_settings: Prep
     subset_conv = xarray.apply_ufunc(convolve2d, short_range_subset_with_buffer, kernel,
                                                    kwargs={"mode": "same", "boundary": "symm"})
 
-    dv_sector.array.loc[{'range': short_range_subset.range}] = subset_conv
+    dv_sector.array.loc[{'range': short_range_subset.range}] = subset_conv.loc[{'range': short_range_subset.range}]
 
     return dv_sector

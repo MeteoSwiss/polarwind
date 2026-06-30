@@ -93,11 +93,7 @@ def _cell_sweep_boundaries(cartesian_mask: CellMask, radar: Radar, elevation: El
 
     x_grid, y_grid = numpy.meshgrid(cartesian_mask.array.x, cartesian_mask.array.y)
 
-    dx = x_grid - radar.x
-    dy = y_grid - radar.y
-
-    raw_range_grid = numpy.sqrt(dx**2 + dy**2)
-    raw_azimuth_grid = (numpy.arctan2(dx, dy) * 180 / numpy.pi) % 360
+    raw_range_grid, raw_azimuth_grid = cartesian_to_sweep(x_grid, y_grid, elevation.elevation_deg, radar.x, radar.y)
 
     mask_indices = numpy.where(cartesian_mask.array.data)
 
@@ -134,8 +130,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 
     range_grid, azimuth_grid = numpy.meshgrid(range_coords, azimuth_coords)
 
-    x_grid = radar.x + range_grid * numpy.sin(numpy.deg2rad(azimuth_grid))
-    y_grid = radar.y + range_grid * numpy.cos(numpy.deg2rad(azimuth_grid))
+    x_grid, y_grid = sweep_to_cartesian(range_grid, azimuth_grid, elevation.elevation_deg, radar.x, radar.y)
 
     x_index = _coord_to_index(x_grid, lower_boundary=cartesian_mask.left_boundary, resolution=cartesian_mask.resolution)
     y_index = _coord_to_reversed_index(y_grid, upper_boundary=cartesian_mask.top_boundary, resolution=cartesian_mask.resolution)
@@ -176,3 +171,22 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
         elevation = sweep_data.elevation,
         array = data_sector_array,
     )
+
+
+def sweep_to_cartesian(range: numpy.ndarray, azimuth_deg: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
+
+    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth_deg)) * numpy.sin(numpy.deg2rad(elevation_deg))
+    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth_deg)) * numpy.sin(numpy.deg2rad(elevation_deg))
+
+    return x, y
+
+
+def cartesian_to_sweep(x: numpy.ndarray, y: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
+
+    dx = x - x0
+    dy = y - y0
+
+    range = numpy.sqrt(dx**2 + dy**2) * numpy.cos(numpy.deg2rad(elevation_deg))
+    azimuth_deg = numpy.rad2deg(numpy.arctan2(dx, dy))
+
+    return range, azimuth_deg
