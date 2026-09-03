@@ -42,7 +42,7 @@ class SweepData:
     def from_input(cls, input: SweepDataInput) -> "SweepData":
         elevation = input.elevation
 
-        az_res = elevation.resolution.azimuth_deg
+        az_res = elevation.resolution.azimuth
         r_res = elevation.resolution.range
 
         azimuth_coords = numpy.arange(
@@ -60,9 +60,9 @@ class SweepData:
         # Build DataArray
         array = xarray.DataArray(
             input.array,
-            dims=("azimuth_deg", "range"),
+            dims=("azimuth", "range"),
             coords={
-                "azimuth_deg": azimuth_coords,
+                "azimuth": azimuth_coords,
                 "range": range_coords,
             }
         )
@@ -85,11 +85,11 @@ class SweepSector:
 
     @property
     def azimuth_min_deg(self) -> float:
-        return float(self.array.coords["azimuth_deg"].values.min() - self.elevation.resolution.azimuth_deg)
+        return float(self.array.coords["azimuth"].values.min() - self.elevation.resolution.azimuth)
 
     @property
     def azimuth_max_deg(self) -> float:
-        return float(self.array.coords["azimuth_deg"].values.max() + self.elevation.resolution.azimuth_deg)
+        return float(self.array.coords["azimuth"].values.max() + self.elevation.resolution.azimuth)
 
     @property
     def range_min(self) -> float:
@@ -107,9 +107,9 @@ class SweepSector:
             range_array = self.array.range
         elif ndim == 2:
             range_array = xarray.zeros_like(self.array)
-            range_array.data, _ = numpy.meshgrid(self.array.range, self.array.azimuth_deg)
+            range_array.data, _ = numpy.meshgrid(self.array.range, self.array.azimuth)
         else:
             logger.error("Expected number of dimension 1 or 2")
 
-        xr = range_array*numpy.deg2rad(self.elevation.resolution.azimuth_deg)
+        xr = range_array*numpy.deg2rad(self.elevation.resolution.azimuth)
         return xr

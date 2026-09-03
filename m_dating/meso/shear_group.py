@@ -24,14 +24,13 @@ def calculate_pattern_vector_mask(azimuthal_shear: xarray.DataArray, azimuthal_d
 
     _e = elevation
     _s = pattern_vector_settings
-    if azimuthal_shear.dims[0] != azimuthal_shear.azimuth_deg.name:
+    if azimuthal_shear.dims[0] != azimuthal_shear.azimuth.name:
         logger.error("Azimuthal direction expected along dimension 0")
 
     range_dependent_thresholds = numpy.interp(
         azimuthal_shear.range.data,
         [numpy.min([_e.range_min, _s.range_near]), _s.range_near, _s.range_far, numpy.max([_s.range_far,_e.range_max])],
         [_s.min_shear_near, _s.min_shear_near, _s.min_shear_far, _s.min_shear_far])
-
 
 
     threshold_mask = cast(numpy.ndarray,(azimuthal_shear >= range_dependent_thresholds))
@@ -57,7 +56,7 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
 
     labels, nlabels = cast(tuple[numpy.ndarray, numpy.ndarray], ndimage.label(pattern_vector_mask))
 
-    range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth_deg)
+    range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth)
     x_grid, y_grid = sweep_to_cartesian(range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
                                         dealiased_velocity.radar.x, dealiased_velocity.radar.y)
 

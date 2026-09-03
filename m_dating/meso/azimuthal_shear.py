@@ -31,7 +31,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     """
     Calculate azimuthal shear
     """
-    velocity_diff_array = velocity.array - velocity.array.shift(azimuth_deg=1)
+    velocity_diff_array = velocity.array - velocity.array.shift(azimuth=1)
 
     velocity_diff_corr_array = xarray.zeros_like(velocity_diff_array)
 
@@ -46,7 +46,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
                                            shear_settings.correction_min_size_px,
                                            )
 
-    centered_difference_array = velocity_diff_corr_array.shift(azimuth_deg=-1) + velocity_diff_corr_array
+    centered_difference_array = velocity_diff_corr_array.shift(azimuth=-1) + velocity_diff_corr_array
 
     # Take care of correct legnth unit, maybe have to adapt the threshold
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',

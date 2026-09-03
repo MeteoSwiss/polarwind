@@ -27,7 +27,7 @@ radar_network:
 
 polar_resolution:
   range: 500
-  azimuth_deg: 1.0
+  azimuth: 1.0
 
 
 scan_strategy:

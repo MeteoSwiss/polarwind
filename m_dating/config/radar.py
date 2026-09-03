@@ -7,7 +7,7 @@ class PolarResolution(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     range: float
-    azimuth_deg: float
+    azimuth: float
 
 
 class Elevation(BaseModel):
@@ -34,7 +34,7 @@ class Elevation(BaseModel):
     @property
     def azimuth_nbins(self) -> int:
         return int((self.azimuth_max_deg - self.azimuth_min_deg)
-            // self.resolution.azimuth_deg
+            // self.resolution.azimuth
         )
 
 

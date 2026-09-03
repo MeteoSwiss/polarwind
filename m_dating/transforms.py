@@ -107,11 +107,11 @@ def _cell_sweep_boundaries(cartesian_mask: CellMask, radar: Radar, elevation: El
         numpy.asarray([
             raw_azimuth_grid[mask_indices].min(), raw_azimuth_grid[mask_indices].max()]),
         lower_boundary=elevation.azimuth_min_deg,
-        resolution=elevation.resolution.azimuth_deg)
+        resolution=elevation.resolution.azimuth)
 
     return (
-        numpy.max([azimuth_min - dilate_px*elevation.resolution.azimuth_deg, elevation.azimuth_min_deg]),
-        numpy.min([azimuth_max + dilate_px*elevation.resolution.azimuth_deg, elevation.azimuth_max_deg]),
+        numpy.max([azimuth_min - dilate_px*elevation.resolution.azimuth, elevation.azimuth_min_deg]),
+        numpy.min([azimuth_max + dilate_px*elevation.resolution.azimuth, elevation.azimuth_max_deg]),
         numpy.max([range_min - dilate_px*elevation.resolution.range, elevation.range_min]),
         numpy.min([range_max + dilate_px*elevation.resolution.range, elevation.range_max])
     )
@@ -121,9 +121,9 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 
     azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask, radar, elevation, dilate_px=dilate_px)
 
-    azimuth_coords = numpy.arange(azimuth_min + elevation.resolution.azimuth_deg/2,
-                                   azimuth_max + elevation.resolution.azimuth_deg*3/2,
-                                   elevation.resolution.azimuth_deg)
+    azimuth_coords = numpy.arange(azimuth_min + elevation.resolution.azimuth/2,
+                                   azimuth_max + elevation.resolution.azimuth*3/2,
+                                   elevation.resolution.azimuth)
     range_coords = numpy.arange(range_min + elevation.resolution.range/2,
                                 range_max + elevation.resolution.range*3/2,
                                 elevation.resolution.range)
@@ -140,10 +140,10 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
     mask = xarray.DataArray(
         numpy.zeros((len(azimuth_coords), len(range_coords)), dtype=bool),
         coords={
-            "azimuth_deg": azimuth_coords,
+            "azimuth": azimuth_coords,
             "range": range_coords
         },
-        dims=["azimuth_deg", "range"]
+        dims=["azimuth", "range"]
     )
     mask.data[numpy.where(valid_indices)] = cartesian_mask.array.data[y_index[valid_indices],x_index[valid_indices]]
 
@@ -159,7 +159,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSector:
 
     data_sector_array = sweep_data.array.sel(
-        azimuth_deg=cell_mask.array.azimuth_deg,
+        azimuth=cell_mask.array.azimuth,
         range=cell_mask.array.range)
 
     masked_indices = numpy.where(~cell_mask.array)
@@ -173,10 +173,10 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
     )
 
 
-def sweep_to_cartesian(range: numpy.ndarray, azimuth_deg: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
+def sweep_to_cartesian(range: numpy.ndarray, azimuth: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
 
-    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth_deg)) * numpy.sin(numpy.deg2rad(elevation_deg))
-    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth_deg)) * numpy.sin(numpy.deg2rad(elevation_deg))
+    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.sin(numpy.deg2rad(elevation_deg))
+    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.sin(numpy.deg2rad(elevation_deg))
 
     return x, y
 
@@ -187,6 +187,6 @@ def cartesian_to_sweep(x: numpy.ndarray, y: numpy.ndarray, elevation_deg: float,
     dy = y - y0
 
     range = numpy.sqrt(dx**2 + dy**2) * numpy.cos(numpy.deg2rad(elevation_deg))
-    azimuth_deg = numpy.rad2deg(numpy.arctan2(dx, dy))
+    azimuth = numpy.rad2deg(numpy.arctan2(dx, dy))
 
-    return range, azimuth_deg
+    return range, azimuth
