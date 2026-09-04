@@ -99,17 +99,8 @@ class SweepSector:
     def range_max(self) -> float:
         return float(self.array.coords["range"].values.max() + self.elevation.resolution.range)
 
-    def azimuthal_distance(self, ndim: int = 1) -> xarray.DataArray:
-        """
-        Calculate physical distance between adjacent pixels in azimuthal direction
-        """
-        if ndim == 1:
-            range_array = self.array.range
-        elif ndim == 2:
-            range_array = xarray.zeros_like(self.array)
-            range_array.data, _ = numpy.meshgrid(self.array.range, self.array.azimuth)
-        else:
-            logger.error("Expected number of dimension 1 or 2")
-
-        xr = range_array*numpy.deg2rad(self.elevation.resolution.azimuth)
-        return xr
+    def azimuthal_pixel_size(self) -> xarray.DataArray:
+        """Calculate the physical distance between adjacent pixels in azimuth."""
+        return self.array.range * numpy.deg2rad(
+            self.elevation.resolution.azimuth
+        )

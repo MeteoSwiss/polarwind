@@ -52,7 +52,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',
                                   radar = velocity.radar,
                                   elevation = velocity.elevation,
-                                  array = centered_difference_array/ (2* velocity.azimuthal_distance())
+                                  array = centered_difference_array/ (2* velocity.azimuthal_pixel_size())
     )
 
     #debug

@@ -19,36 +19,70 @@ logger = logging.getLogger(__name__)
 
 
 # TODO take care of different signs
-def calculate_pattern_vector_mask(azimuthal_shear: xarray.DataArray, azimuthal_distance: numpy.ndarray,
-                              elevation: Elevation, pattern_vector_settings: PatternVectorSettings) -> xarray.DataArray:
+def calculate_pattern_vector_mask(
+    azimuthal_shear: SweepSector,
+    elevation: Elevation,
+    settings: PatternVectorSettings,
+) -> xarray.DataArray:
 
-    _e = elevation
-    _s = pattern_vector_settings
-    if azimuthal_shear.dims[0] != azimuthal_shear.azimuth.name:
-        logger.error("Azimuthal direction expected along dimension 0")
+    shear = azimuthal_shear.array
 
-    range_dependent_thresholds = numpy.interp(
-        azimuthal_shear.range.data,
-        [numpy.min([_e.range_min, _s.range_near]), _s.range_near, _s.range_far, numpy.max([_s.range_far,_e.range_max])],
-        [_s.min_shear_near, _s.min_shear_near, _s.min_shear_far, _s.min_shear_far])
+    if shear.dims[0] != shear.azimuth.name:
+        raise ValueError("Azimuth dimension must be the first dimension")
 
+    ranges = shear.range.to_numpy()
 
-    threshold_mask = cast(numpy.ndarray,(azimuthal_shear >= range_dependent_thresholds))
+    # Set range-dependent threshold for azimuthal shear
+    range_threshold = numpy.interp(
+        ranges,
+        [
+            min(elevation.range_min, settings.range_near),
+            settings.range_near,
+            settings.range_far,
+            max(settings.range_far, elevation.range_max),
+        ],
+        [
+            settings.min_shear_near,
+            settings.min_shear_near,
+            settings.min_shear_far,
+            settings.min_shear_far,
+        ],
+    )
 
-    # Pylance warning if type not cast
-    labels, _ = cast(tuple[numpy.ndarray, numpy.ndarray], ndimage.label(threshold_mask, structure=[[0,1,0]]*3))
+    # Selct regions of high azimuthal shear based on the range-dependent threshold
+    threshold_mask: numpy.ndarray = (
+        shear.to_numpy() >= range_threshold
+    )
 
+    # Select connected components in the azimuthal direction (1D connectivity)
+    labels, _ = cast(
+        tuple[numpy.ndarray, int],
+        ndimage.label(
+            threshold_mask,
+            structure=[[0, 1, 0]] * settings.min_length_px,
+        ),
+    )
+
+    # Calculate the size of each labeled region in pixels and in physical units
     sizes_px = numpy.bincount(labels.ravel())
-    sizes_physical = numpy.bincount(labels.ravel(),
-                                    weights=(azimuthal_distance.ravel()))
 
-    pattern_vector_labels = (sizes_px >= pattern_vector_settings.min_length_px) & (sizes_physical >= pattern_vector_settings.min_length)
-    pattern_vector_labels[0] = False
+    azimuthal_pixel_size = azimuthal_shear.azimuthal_pixel_size()
+    sizes_physical = numpy.bincount(
+        labels.ravel(),
+        weights=azimuthal_pixel_size.broadcast_like(azimuthal_shear.array).to_numpy().ravel(),
+    )
 
-    pattern_vector_mask = xarray.zeros_like(azimuthal_shear)
-    pattern_vector_mask.data = pattern_vector_labels[labels]
+    # Select only the labels that meet the minimum size requirements in both pixels and physical units
+    valid_labels = (
+        (sizes_px >= settings.min_length_px)
+        & (sizes_physical >= settings.min_length)
+    )
+    valid_labels[0] = False
 
-    return pattern_vector_mask
+    mask = xarray.zeros_like(shear)
+    mask.data = valid_labels[labels]
+
+    return mask
 
 
 def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask: xarray.DataArray,
