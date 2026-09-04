@@ -175,8 +175,8 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
 
 def sweep_to_cartesian(range: numpy.ndarray, azimuth: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
 
-    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.sin(numpy.deg2rad(elevation_deg))
-    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.sin(numpy.deg2rad(elevation_deg))
+    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
+    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
 
     return x, y
 
@@ -186,7 +186,7 @@ def cartesian_to_sweep(x: numpy.ndarray, y: numpy.ndarray, elevation_deg: float,
     dx = x - x0
     dy = y - y0
 
-    range = numpy.sqrt(dx**2 + dy**2) * numpy.cos(numpy.deg2rad(elevation_deg))
-    azimuth = numpy.rad2deg(numpy.arctan2(dx, dy))
+    range = numpy.sqrt(dx**2 + dy**2) / numpy.cos(numpy.deg2rad(elevation_deg))
+    azimuth = numpy.rad2deg(numpy.arctan2(dx, dy)) % 360
 
     return range, azimuth
