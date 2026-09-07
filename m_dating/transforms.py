@@ -130,7 +130,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 
     range_grid, azimuth_grid = numpy.meshgrid(range_coords, azimuth_coords)
 
-    x_grid, y_grid = sweep_to_cartesian(range_grid, azimuth_grid, elevation.elevation_deg, radar.x, radar.y)
+    x_grid, y_grid, _ = sweep_to_cartesian(range_grid, azimuth_grid, elevation.elevation_deg, radar.x, radar.y)
 
     x_index = _coord_to_index(x_grid, lower_boundary=cartesian_mask.left_boundary, resolution=cartesian_mask.resolution)
     y_index = _coord_to_reversed_index(y_grid, upper_boundary=cartesian_mask.top_boundary, resolution=cartesian_mask.resolution)
@@ -172,16 +172,51 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
         array = data_sector_array,
     )
 
+def distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg):
+    """
+    Calculate the distance between two points on a sweep.
 
-def sweep_to_cartesian(range: numpy.ndarray, azimuth: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
+    Parameters
+    ----------
+    range_a : float
+        Range of point A in meters.
+    azimuth_a : float
+        Azimuth of point A in degrees.
+    range_b : float
+        Range of point B in meters.
+    azimuth_b : float
+        Azimuth of point B in degrees.
+    elevation_deg : float
+        Elevation angle of the sweep in degrees.
+
+    Returns
+    -------
+    float
+        Distance between the two points
+    """
+
+    x_a, y_a, z_a = sweep_to_cartesian(range_a, azimuth_a, elevation_deg)
+    x_b, y_b, z_b = sweep_to_cartesian(range_b, azimuth_b, elevation_deg)
+
+    return numpy.sqrt((x_b - x_a)**2 + (y_b - y_a)**2 + (z_b - z_a)**2)
+
+
+def sweep_to_cartesian(range: numpy.ndarray, azimuth: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0, z0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
+    """
+    Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z)
+    """
 
     x = x0 + range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
     y = y0 + range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
+    z = z0 + range * numpy.sin(numpy.deg2rad(elevation_deg))
 
-    return x, y
+    return x, y, z
 
 
 def cartesian_to_sweep(x: numpy.ndarray, y: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
+    """
+    Convert Cartesian coordinates (x, y) to polar coordinates (range, azimuth)
+    """
 
     dx = x - x0
     dy = y - y0

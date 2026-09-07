@@ -3,43 +3,93 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class CellMaskSettings(BaseModel):
-    cartesian_mask_dilation_px: int = 2
-    sector_dilation_px: int = 0
+    cartesian_mask_dilation_px: int = Field(
+        default=2,
+        description="Dilation applied to the cell mask in Cartesian coordinates [pixels].",
+    )
+    sector_dilation_px: int = Field(
+        default=0,
+        description="Dilation applied to the cell mask in polar (sector) coordinates [pixels].",
+    )
 
 
 class PreprocSettings(BaseModel):
-    convolution_kernel_size_px: int = 3
-    convolution_upper_range: float = 20500
+    convolution_kernel_size_px: int = Field(
+        default=3,
+        description="Size of the smoothing convolution kernel [pixels].",
+    )
+    convolution_upper_range: float = Field(
+        default=20500,
+        description="Upper range below which smoothing convolution is applied [m].",
+    )
 
 
 class AzimuthalShearSettings(BaseModel):
-    correction_nyquist_fraction_threshold: float = 0.8
-    correction_min_size_px: int = 3
+    correction_nyquist_fraction_threshold: float = Field(
+        default=0.8,
+        description="Fraction of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction.",
+    )
+    correction_min_size_px: int = Field(
+        default=3,
+        description="Minimum size of an anomalous shear region to be corrected [pixels].",
+    )
 
-class PatternVectorSettings(BaseModel):
-    """Configuration for pattern-vector detection."""
+class RangeThreshold(BaseModel):
+    """Base class for a threshold that varies between an inner, near, and far range knot."""
 
     range_near: float = Field(
         default=20_000.0,
         gt=0,
-        description="Range at which the near-range shear threshold applies [m].",
+        description="Range at which the near-range threshold applies [m].",
     )
+
     range_far: float = Field(
         default=100_000.0,
         gt=0,
-        description="Range at which the far-range shear threshold applies [m].",
+        description="Range at which the far-range threshold applies [m].",
     )
 
-    min_shear_near: float = Field(
-        default=0.003,
-        ge=0,
-        description="Minimum azimuthal shear at near range [s⁻¹].",
-    )
-    min_shear_far: float = Field(
+    @model_validator(mode="after")
+    def validate_ranges(self):
+        if self.range_near >= self.range_far:
+            raise ValueError("range_near must be smaller than range_far")
+        return self
+
+
+class InnerNearFarThreshold(RangeThreshold):
+    """Base class for a threshold that varies between an inner, near, and far range knot."""
+
+    inner: float = Field(ge=0, description="Threshold at inner range (< near range).")
+    near: float = Field(ge=0, description="Threshold at near range.")
+    far: float = Field(ge=0, description="Threshold at far range.")
+
+
+class PatternVectorShearThreshold(InnerNearFarThreshold):
+    """Range-dependent azimuthal shear threshold for pattern-vector detection."""
+
+    inner: float = Field(
         default=0.001,
         ge=0,
-        description="Minimum azimuthal shear at far range [s⁻¹].",
+        description="Azimuthal shear threshold at inner range (< near range) [s⁻¹].",
     )
+
+    near: float = Field(
+        default=0.003,
+        ge=0,
+        description="Azimuthal shear threshold at near range [s⁻¹].",
+    )
+
+    far: float = Field(
+        default=0.001,
+        ge=0,
+        description="Azimuthal shear threshold at far range [s⁻¹].",
+    )
+
+
+class PatternVectorSettings(BaseModel):
+    """Configuration for pattern-vector detection."""
+
+    min_shear: PatternVectorShearThreshold = PatternVectorShearThreshold()
 
     min_length_px: int = Field(
         default=3,
@@ -52,14 +102,79 @@ class PatternVectorSettings(BaseModel):
         description="Minimum pattern-vector length [m].",
     )
 
-    @model_validator(mode="after")
-    def validate_ranges(self):
-        if self.range_near >= self.range_far:
-            raise ValueError("range_near must be smaller than range_far")
-        return self
+class ShearGroupRotationalVelocityThreshold(InnerNearFarThreshold):
+    """Range-dependent rotational velocity threshold for shear-group detection."""
+
+    inner: float = Field(
+        default=6,
+        ge=0,
+        description="Rotational velocity threshold at inner range (< near range) [m/s].",
+    )
+    near: float = Field(
+        default=10,
+        ge=0,
+        description="Rotational velocity threshold at near range [m/s].",
+    )
+    far: float = Field(
+        default=6,
+        ge=0,
+        description="Rotational velocity threshold at far range [m/s].",
+    )
+
+class ShearGroupVorticityThreshold(InnerNearFarThreshold):
+    """Range-dependent vorticity threshold for shear-group detection."""
+
+    inner: float = Field(
+        default=0.006,
+        ge=0,
+        description="Vorticity threshold at inner range (< near range) [1/s].",
+    )
+    near: float = Field(
+        default=0.01,
+        ge=0,
+        description="Vorticity threshold at near range [1/s].",
+    )
+    far: float = Field(
+        default=0.006,
+        ge=0,
+        description="Vorticity threshold at far range [1/s].",
+    )
+
+class ShearGroupSizeSettings(BaseModel):
+    """Configuration for shear-group size thresholds."""
+
+    rotation_diameter_min: float = Field(
+        default=1_000.0,
+        ge=0,
+        description="Minimum rotation diameter for shear-group detection [m].",
+    )
+    rotation_diameter_max: float = Field(
+        default=10_000.0,
+        ge=0,
+        description="Maximum rotation diameter for shear-group detection [m].",
+    )
+
+    length_ratio_min: float = Field(
+        default=1.0 / 3.0,
+        ge=0,
+        description="Minimum length ratio (range/azimuth) for shear-group detection.",
+    )
+
+    length_ratio_max: float = Field(
+        default=3.0,
+        ge=0,
+        description="Maximum length ratio (range/azimuth) for shear-group detection.",
+    )
 
 class ShearGroupSettings(BaseModel):
-    size: float = 10
+    area: float = Field(
+        default=10,
+        description="Placeholder minimum shear-group size.",
+    )
+    rotational_velocity: ShearGroupRotationalVelocityThreshold = ShearGroupRotationalVelocityThreshold()
+    vorticity: ShearGroupVorticityThreshold = ShearGroupVorticityThreshold()
+    size: ShearGroupSizeSettings = ShearGroupSizeSettings()
+
 
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
