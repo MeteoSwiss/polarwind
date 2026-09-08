@@ -79,11 +79,13 @@ def calculate_pattern_vector_mask(
 
 def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
                            range_grid: numpy.ndarray, azimuth_grid: numpy.ndarray,
-                           x_grid: numpy.ndarray, y_grid: numpy.ndarray) -> ShearGroup:
+                           x_grid: numpy.ndarray, y_grid: numpy.ndarray,
+                           azimuthal_pixel_size: numpy.ndarray) -> ShearGroup:
 
     dealiased_velocity_group = dealiased_velocity.array.data[region_indices]
     range_group = range_grid[region_indices]
     azimuth_group = azimuth_grid[region_indices]
+    azimuthal_pixel_size_group = azimuthal_pixel_size[region_indices]
     x_group = x_grid[region_indices]
     y_group = y_grid[region_indices]
 
@@ -101,9 +103,9 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
         elevation_deg=dealiased_velocity.elevation.elevation_deg
     ))
 
-    area = float(dealiased_velocity.azimuthal_pixel_size().sel(range=range_group).sum() * dealiased_velocity.elevation.resolution.range)
+    area = float(azimuthal_pixel_size_group.sum() * dealiased_velocity.elevation.resolution.range)
     length_range = range_group.max() - range_group.min()
-    length_azimuth = float((azimuth_group.max() - azimuth_group.min()) * dealiased_velocity.azimuthal_pixel_size().mean())
+    length_azimuth = float((azimuth_group.max() - azimuth_group.min()) * azimuthal_pixel_size_group.mean())
     length_ratio = length_range / length_azimuth if length_azimuth > 0 else float("inf")
 
     geometry = ShearGroupGeometry(
@@ -151,21 +153,17 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
                                         dealiased_velocity.radar.x, dealiased_velocity.radar.y)
 
     shear_group_list = []
+    azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
     for label_id in range(1, nlabels + 1):
         region_indices = (labels == label_id)
 
-        shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid, x_grid, y_grid)
+        shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid,
+                                   x_grid, y_grid, azimuthal_pixel_size)
 
         if not _shear_group_passes_thresholds(shear_group, dealiased_velocity.elevation, shear_group_settings):
-            #print("")
-            #logger.debug(f"Radar {dealiased_velocity.radar.name}, elevation {dealiased_velocity.elevation.id}, shear group {label_id}: {shear_group} does not pass thresholds")
             continue
 
         logger.debug(f"Radar {dealiased_velocity.radar.name}, elevation {dealiased_velocity.elevation.id}, shear group {label_id}: {shear_group} passes thresholds")
-        geometry = shear_group.geometry
-        logger.debug((f"Radar {dealiased_velocity.radar.name}, elevation {dealiased_velocity.elevation.id}, shear group {label_id}: "
-                     f"length_ratio={geometry.length_ratio:.2f}, rotation_patch_diameter={geometry.rotation_patch_diameter:.2f} m"))
-
         shear_group_list.append(shear_group)
 
     return shear_group_list
