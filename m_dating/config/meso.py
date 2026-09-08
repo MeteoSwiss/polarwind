@@ -3,15 +3,24 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class CellMaskSettings(BaseModel):
+    cartesian_resolution: float = Field(
+        default=1000.0,
+        gt=0,
+        description="Resolution of the Cartesian cell mask [m].",
+    )
     cartesian_mask_dilation_px: int = Field(
         default=2,
         description="Dilation applied to the cell mask in Cartesian coordinates [pixels].",
     )
     sector_dilation_px: int = Field(
-        default=0,
+        default=2,
         description="Dilation applied to the cell mask in polar (sector) coordinates [pixels].",
     )
-
+    max_range: float = Field(
+        default=140_000.0,
+        gt=0,
+        description="Maximum range for cell mask application [m].",
+    )
 
 class PreprocSettings(BaseModel):
     convolution_kernel_size_px: int = Field(

@@ -52,27 +52,11 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',
                                   radar = velocity.radar,
                                   elevation = velocity.elevation,
+                                  timestamp = velocity.timestamp,
                                   array = centered_difference_array/ (2* velocity.azimuthal_pixel_size())
     )
-
-    #debug
-    # ===========================
-    arrays = {
-        "vel": velocity.array,
-        "vel_diff": velocity_diff_array,
-        "vel_diff_corr": velocity_diff_corr_array,
-        "cent_diff": centered_difference_array,
-        "az_shear": azimuthal_shear.array
-    }
-    for key, val in arrays.items():
-        val.plot()
-        plt.gca().invert_yaxis()
-        plt.savefig(f"debug/{velocity.radar.name}_el{velocity.elevation.id}_{key}.png")
-        plt.close()
-    # ===========================
-
-
     return azimuthal_shear
+
 
 def preprocess_dealiased_velocity(dv_sector: SweepSector, preproc_settings: PreprocSettings) -> SweepSector:
     """Apply convolution at low ranges"""

@@ -1,7 +1,5 @@
 from datetime import datetime
 from pydantic import BaseModel, model_validator
-class CellConfig(BaseModel):
-    resolution: float
 
 class CellPolygon(BaseModel):
     id: str

@@ -117,9 +117,25 @@ def _cell_sweep_boundaries(cartesian_mask: CellMask, radar: Radar, elevation: El
     )
 
 
-def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, dilate_px=0) -> SweepSector:
+def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation, max_allowed_range: float, dilate_px: int = 0) -> SweepSector:
 
     azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask, radar, elevation, dilate_px=dilate_px)
+
+    if range_min > max_allowed_range or range_min > elevation.range_max or range_max < elevation.range_min:
+        return SweepSector(
+            prod_name='cellmask',
+            cell_id=cartesian_mask.id,
+            array=xarray.DataArray(
+                numpy.zeros((0, 0), dtype=bool),
+                coords={
+                    "azimuth": [],
+                    "range": []
+                },
+                dims=["azimuth", "range"]
+            ),
+            radar=radar,
+            elevation=elevation
+        )
 
     azimuth_coords = numpy.arange(azimuth_min + elevation.resolution.azimuth/2,
                                    azimuth_max + elevation.resolution.azimuth*3/2,
@@ -158,7 +174,8 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 
 def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSector:
 
-    data_sector_array = sweep_data.array.sel(
+
+    data_sector_array = sweep_data.array.reindex(
         azimuth=cell_mask.array.azimuth,
         range=cell_mask.array.range)
 
@@ -169,6 +186,7 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
         cell_id=cell_mask.cell_id,
         radar = sweep_data.radar,
         elevation = sweep_data.elevation,
+        timestamp = sweep_data.timestamp,
         array = data_sector_array,
     )
 

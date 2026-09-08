@@ -81,6 +81,7 @@ class SweepSector:
     radar: Radar
     elevation: Elevation
     array: xarray.DataArray
+    timestamp: Optional[datetime] = None
     cell_id: Optional[str] = None
 
     @property
