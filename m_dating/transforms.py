@@ -190,7 +190,9 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
         array = data_sector_array,
     )
 
-def distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg):
+def distance_on_sweep(range_a: float, azimuth_a: float,
+                      range_b: float, azimuth_b: float,
+                        elevation_deg: float) -> float:
     """
     Calculate the distance between two points on a sweep.
 
@@ -216,17 +218,17 @@ def distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg):
     x_a, y_a, z_a = sweep_to_cartesian(range_a, azimuth_a, elevation_deg)
     x_b, y_b, z_b = sweep_to_cartesian(range_b, azimuth_b, elevation_deg)
 
-    return numpy.sqrt((x_b - x_a)**2 + (y_b - y_a)**2 + (z_b - z_a)**2)
+    return float(numpy.sqrt((x_b - x_a)**2 + (y_b - y_a)**2 + (z_b - z_a)**2))
 
 
-def sweep_to_cartesian(range: numpy.ndarray, azimuth: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0, z0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
+def sweep_to_cartesian(range: float | numpy.ndarray, azimuth: float | numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0, z0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
     """
     Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z)
     """
 
-    x = x0 + range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
-    y = y0 + range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg))
-    z = z0 + range * numpy.sin(numpy.deg2rad(elevation_deg))
+    x = x0 + (range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
+    y = y0 + (range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
+    z = z0 + (range * numpy.sin(numpy.deg2rad(elevation_deg)))
 
     return x, y, z
 

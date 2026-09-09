@@ -12,7 +12,8 @@ class ShearGroupGeometry:
     z: float
     distance: float
     area: float
-    length_ratio: float
+    coord_span_ratio: float
+    pca_axis_ratio: float
     rotation_patch_diameter: float
 
 
@@ -53,14 +54,15 @@ class ShearGroupPool:
                 "radar_name": sg.metadata.radar_name,
                 "elevation_id": sg.metadata.elevation_id,
                 "cell_id": sg.metadata.cell_id,
-                "timestamp": sg.metadata.timestamp,
                 "shear_group_id": sg.metadata.shear_group_id,
+                "timestamp": sg.metadata.timestamp,
                 "x": sg.geometry.x,
                 "y": sg.geometry.y,
                 "z": sg.geometry.z,
                 "distance": sg.geometry.distance,
                 "area": sg.geometry.area,
-                "length_ratio": sg.geometry.length_ratio,
+                "coord_span_ratio": sg.geometry.coord_span_ratio,
+                "pca_axis_ratio": sg.geometry.pca_axis_ratio,
                 "rotation_patch_diameter": sg.geometry.rotation_patch_diameter,
                 "rotational_velocity": sg.rotational_velocity,
                 "vorticity": sg.vorticity,
