@@ -244,7 +244,7 @@ def _shear_group_passes_thresholds(shear_group: ShearGroup, elevation: Elevation
 
 
 def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask: xarray.DataArray,
-                            shear_group_settings: ShearGroupSettings) -> list[ShearGroup]:
+                            shear_group_settings: ShearGroupSettings, rotation_type: RotationType) -> list[ShearGroup]:
 
 
     labels, nlabels = cast(tuple[numpy.ndarray, int], ndimage.label(pattern_vector_mask))
@@ -266,7 +266,8 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
             elevation_id=dealiased_velocity.elevation.id,
             cell_id=dealiased_velocity.cell_id,
             timestamp=dealiased_velocity.timestamp,
-            shear_group_id=label_id
+            shear_group_id=label_id,
+            rotation_type=rotation_type
         )
         shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid,
                                    x_grid, y_grid, z_grid, azimuthal_pixel_size,

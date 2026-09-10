@@ -81,8 +81,9 @@ class SweepSector:
     radar: Radar
     elevation: Elevation
     array: xarray.DataArray
-    timestamp: Optional[datetime] = None
-    cell_id: Optional[str] = None
+    cell_id: str
+    timestamp: datetime | None = None
+
 
     @property
     def azimuth_min_deg(self) -> float:

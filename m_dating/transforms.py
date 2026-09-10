@@ -165,10 +165,10 @@ def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevat
 
     return SweepSector(
         prod_name = 'cellmask',
-        cell_id = cartesian_mask.id,
         array=mask,
         radar=radar,
-        elevation=elevation
+        elevation=elevation,
+        cell_id = cartesian_mask.id,
     )
 
 
@@ -183,11 +183,11 @@ def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSect
     data_sector_array.data[masked_indices] = numpy.nan
     return SweepSector(
         prod_name=sweep_data.prod_name,
-        cell_id=cell_mask.cell_id,
         radar = sweep_data.radar,
-        elevation = sweep_data.elevation,
         timestamp = sweep_data.timestamp,
+        elevation = sweep_data.elevation,
         array = data_sector_array,
+        cell_id=cell_mask.cell_id
     )
 
 def distance_on_sweep(range_a: float, azimuth_a: float,

@@ -2,6 +2,7 @@ from datetime import datetime
 from datetime import datetime
 from dataclasses import dataclass
 
+from m_dating.data.rotation import RotationType
 import pandas
 
 
@@ -21,8 +22,9 @@ class ShearGroupGeometry:
 class ShearGroupMetadata:
     radar_name: str
     elevation_id: int
-    shear_group_id: int | None = None
-    cell_id: str | None = None
+    cell_id: str
+    shear_group_id: int
+    rotation_type: RotationType
     timestamp: datetime | None = None
 
 
@@ -56,6 +58,7 @@ class ShearGroupPool:
                 "cell_id": sg.metadata.cell_id,
                 "shear_group_id": sg.metadata.shear_group_id,
                 "timestamp": sg.metadata.timestamp,
+                "rotation_type": sg.metadata.rotation_type.value,
                 "x": sg.geometry.x,
                 "y": sg.geometry.y,
                 "z": sg.geometry.z,
