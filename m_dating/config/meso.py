@@ -79,7 +79,7 @@ class PatternVectorShearThreshold(InnerNearFarThreshold):
     inner: float = Field(
         default=0.001,
         ge=0,
-        description="Azimuthal shear threshold at inner range (< near range) [s⁻¹].",
+        description="Azimuthal shear threshold at zero range [s⁻¹].",
     )
 
     near: float = Field(
@@ -117,7 +117,7 @@ class ShearGroupRotationalVelocityThreshold(InnerNearFarThreshold):
     inner: float = Field(
         default=6,
         ge=0,
-        description="Rotational velocity threshold at inner range (< near range) [m/s].",
+        description="Rotational velocity threshold at zero range [m/s].",
     )
     near: float = Field(
         default=10,
@@ -178,16 +178,56 @@ class ShearGroupSizeSettings(BaseModel):
 class ShearGroupSettings(BaseModel):
     area: float = Field(
         default=10,
-        description="Placeholder minimum shear-group size.",
+        description="Shear group area",
     )
     rotational_velocity: ShearGroupRotationalVelocityThreshold = ShearGroupRotationalVelocityThreshold()
     vorticity: ShearGroupVorticityThreshold = ShearGroupVorticityThreshold()
     size: ShearGroupSizeSettings = ShearGroupSizeSettings()
 
 
+class VerticalDepthThreshold(InnerNearFarThreshold):
+    """Range-dependent vertical depth threshold for mesocyclone extraction"""
+
+    inner: float = Field(
+        default=0,
+        ge=0,
+        description="Vertical depth threshold at zero range [m].",
+    )
+
+    near: float = Field(
+        default=3000,
+        ge=0,
+        description="Vertical depth threshold at near range [m].",
+    )
+
+    far: float = Field(
+        default=1000,
+        ge=0,
+        description="Vertical depth threshold at far range [m].",
+    )
+
+class SecondRadarCriterion(RangeThreshold):
+    near : bool = Field(
+        default=True,
+        description="Whether to require a second radar detection for meso candidates within near range"
+    )
+
+class MesoDetectionSettings(BaseModel):
+    second_radar_criterion: SecondRadarCriterion = SecondRadarCriterion()
+    vertical_size_threshold : VerticalDepthThreshold = VerticalDepthThreshold()
+
+class MesoObjectSettings(BaseModel):
+    shear_group_quantile: float = Field(
+        default = 0.9,
+        ge=0,
+        le=1,
+        description="Quantile to extract properties as rotational velocity and vorticity from shear group pool"
+    )
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
     preproc_settings: PreprocSettings = PreprocSettings()
     azimuthal_shear_settings: AzimuthalShearSettings = AzimuthalShearSettings()
     pattern_vector_settings: PatternVectorSettings = PatternVectorSettings()
     shear_group_settings: ShearGroupSettings = ShearGroupSettings()
+    meso_detection_settings: MesoDetectionSettings = MesoDetectionSettings()
+    meso_extraction_settings: MesoObjectSettings = MesoObjectSettings()

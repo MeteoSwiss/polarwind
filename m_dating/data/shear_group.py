@@ -11,9 +11,10 @@ class ShearGroupGeometry:
     x: float
     y: float
     z: float
-    distance: float
+    range: float
+    azimuth: float
     area: float
-    coord_span_ratio: float
+    range_azimuth_span_ratio: float
     pca_axis_ratio: float
     rotation_patch_diameter: float
 
@@ -30,11 +31,20 @@ class ShearGroupMetadata:
 
 @dataclass
 class ShearGroup:
-    geometry: ShearGroupGeometry
     metadata: ShearGroupMetadata
     rotational_velocity: float
     vorticity: float
+    geometry: ShearGroupGeometry
 
+# Used in MesoObject class, where timestamp, cell_id, rotation_type are already defined
+@dataclass
+class ShearGroupEssentials:
+    radar_name: str
+    elevation_id: str
+    shear_group_id: int
+    rotational_velocity: float
+    vorticity: float
+    geometry: ShearGroupGeometry
 
 @dataclass
 class ShearGroupPool:
@@ -62,9 +72,10 @@ class ShearGroupPool:
                 "x": sg.geometry.x,
                 "y": sg.geometry.y,
                 "z": sg.geometry.z,
-                "distance": sg.geometry.distance,
+                "range": sg.geometry.range,
+                "azimuth": sg.geometry.azimuth,
                 "area": sg.geometry.area,
-                "coord_span_ratio": sg.geometry.coord_span_ratio,
+                "range_azimuth_span_ratio": sg.geometry.range_azimuth_span_ratio,
                 "pca_axis_ratio": sg.geometry.pca_axis_ratio,
                 "rotation_patch_diameter": sg.geometry.rotation_patch_diameter,
                 "rotational_velocity": sg.rotational_velocity,
@@ -74,3 +85,27 @@ class ShearGroupPool:
         ]
 
         return cls(pandas.DataFrame.from_records(records))
+
+
+    def to_shear_group_essentials(self) -> list[ShearGroupEssentials]:
+        return [
+            ShearGroupEssentials(
+                radar_name=row.radar_name,
+                elevation_id=row.elevation_id,
+                shear_group_id=row.shear_group_id,
+                rotational_velocity=row.rotational_velocity,
+                vorticity=row.vorticity,
+                geometry=ShearGroupGeometry(
+                    x=row.x,
+                    y=row.y,
+                    z=row.z,
+                    range=row.range,
+                    azimuth=row.azimuth,
+                    area=row.area,
+                    range_azimuth_span_ratio=row.range_azimuth_span_ratio,
+                    pca_axis_ratio=row.pca_axis_ratio,
+                    rotation_patch_diameter=row.rotation_patch_diameter,
+                ),
+            )
+            for row in self.df.itertuples(index=False)
+        ]

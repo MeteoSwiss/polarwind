@@ -18,40 +18,37 @@ def replicate_along_dimensions(array: numpy.ndarray, shape: tuple[int, ...]) -> 
     return numpy.ones(shape)*array
 
 
-def range_dependent_thresholds(ranges: numpy.ndarray, range_knots: list, thresholds: list,
-                                min_range: float, max_range: float) -> numpy.ndarray:
+
+def range_dependent_thresholds(
+    ranges: numpy.ndarray,
+    threshold_ranges: list,
+    thresholds: list,
+) -> numpy.ndarray:
     """
-    Calculate range-dependent thresholds for azimuthal shear. Add knots at the beginning and end of the range_knots
-      list to ensure that the thresholds are defined for all ranges.
+    Calculate range-dependent thresholds for azimuthal shear.
 
     Parameters
     ----------
     ranges : numpy.ndarray
         Array of ranges.
-    range_knots : list
-        List of range knots.
+    threshold_ranges : list
+        Range values at which the thresholds are defined.
     thresholds : list
-        List of thresholds.
+        Threshold values corresponding to each threshold range.
 
     Returns
     -------
     numpy.ndarray
         Array of range-dependent thresholds.
     """
-
-    range_knots = [min(min_range, range_knots[0])] + range_knots + [max(range_knots[-1], max_range)]
-    thresholds = thresholds + [thresholds[-1]]
-
-    # Set range-dependent threshold for azimuthal shear
-    return numpy.interp(ranges, range_knots, thresholds)
+    return numpy.interp(ranges, threshold_ranges, thresholds)
 
 
-def threshold_for_ranges(ranges: numpy.ndarray, elevation: Elevation,
+def threshold_for_ranges(ranges: numpy.ndarray,
                           threshold_settings: InnerNearFarThreshold) -> numpy.ndarray:
     """Calculate the range-dependent threshold defined by an inner/near/far threshold config."""
     return range_dependent_thresholds(
         ranges,
-        [threshold_settings.range_near, threshold_settings.range_far],
-        [threshold_settings.inner, threshold_settings.near, threshold_settings.far],
-        elevation.range_min, elevation.range_max,
+        [0, threshold_settings.range_near, threshold_settings.range_far],
+        [threshold_settings.inner, threshold_settings.near, threshold_settings.far]
     )

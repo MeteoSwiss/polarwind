@@ -41,7 +41,7 @@ def calculate_pattern_vector_mask(
 
     # Set range-dependent threshold for azimuthal shear
     ranges = shear.range.to_numpy()
-    range_threshold = threshold_for_ranges(ranges, elevation, settings.min_shear)
+    range_threshold = threshold_for_ranges(ranges, settings.min_shear)
 
 
     # Cyclonic rotation corresponds to positive shear, anticyclonic to negative shear
@@ -197,22 +197,21 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     max_azimuth_index = numpy.argmax(azimuth_group)
     min_azimuth_index = numpy.argmin(azimuth_group)
     span_azimuth = float((azimuth_group[max_azimuth_index] - azimuth_group[min_azimuth_index]) * azimuthal_pixel_size_group[[max_azimuth_index, min_azimuth_index]].mean())
-    coord_span_ratio = span_range / span_azimuth if span_azimuth > 0 else float("inf")
+    range_azimuth_span_ratio = span_range / span_azimuth if span_azimuth > 0 else float("inf")
 
     # Length ratio calculation in Cartesian coordinates using PCA
     min_axis, max_axis = _get_principal_axes_length(x_group, y_group, shear_group_metadata, span_range, span_azimuth)
     pca_axis_ratio = max_axis / min_axis
 
-
-
     geometry = ShearGroupGeometry(
         x=x_group.mean(),
         y=y_group.mean(),
         z=z_group.mean(),
-        distance=range_group.mean(),
+        range=range_group.mean(),
+        azimuth=azimuth_group.mean(),
         area=area,
         pca_axis_ratio=pca_axis_ratio,
-        coord_span_ratio=coord_span_ratio,
+        range_azimuth_span_ratio=range_azimuth_span_ratio,
         rotation_patch_diameter=rotation_patch_diameter,
     )
 
@@ -225,16 +224,16 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
 
 def _shear_group_passes_thresholds(shear_group: ShearGroup, elevation: Elevation, shear_group_settings: ShearGroupSettings) -> bool:
 
-    rotational_velocity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.distance), elevation, shear_group_settings.rotational_velocity))
+    rotational_velocity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.range), shear_group_settings.rotational_velocity))
     if shear_group.rotational_velocity < rotational_velocity_threshold:
         return False
 
-    vorticity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.distance), elevation, shear_group_settings.vorticity))
+    vorticity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.range), shear_group_settings.vorticity))
     if shear_group.vorticity < vorticity_threshold:
         return False
 
     size_settings = shear_group_settings.size
-    if not (size_settings.length_ratio_min <= shear_group.geometry.coord_span_ratio <= size_settings.length_ratio_max):
+    if not (size_settings.length_ratio_min <= shear_group.geometry.range_azimuth_span_ratio <= size_settings.length_ratio_max):
         return False
     if not (shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max):
         return False
@@ -257,7 +256,6 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
     shear_group_list = []
     azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
 
-
     for label_id in range(1, nlabels + 1):
         region_indices = (labels == label_id)
 
@@ -269,6 +267,7 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
             shear_group_id=label_id,
             rotation_type=rotation_type
         )
+
         shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid,
                                    x_grid, y_grid, z_grid, azimuthal_pixel_size,
                                    shear_group_metadata)
