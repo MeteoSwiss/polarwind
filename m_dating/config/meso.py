@@ -22,6 +22,7 @@ class CellMaskSettings(BaseModel):
         description="Maximum range for cell mask application [m].",
     )
 
+
 class PreprocSettings(BaseModel):
     convolution_kernel_size_px: int = Field(
         default=3,
@@ -42,6 +43,7 @@ class AzimuthalShearSettings(BaseModel):
         default=3,
         description="Minimum size of an anomalous shear region to be corrected [pixels].",
     )
+
 
 class RangeThreshold(BaseModel):
     """Base class for a threshold that varies between an inner, near, and far range knot."""
@@ -111,6 +113,7 @@ class PatternVectorSettings(BaseModel):
         description="Minimum pattern-vector length [m].",
     )
 
+
 class ShearGroupRotationalVelocityThreshold(InnerNearFarThreshold):
     """Range-dependent rotational velocity threshold for shear-group detection."""
 
@@ -130,6 +133,7 @@ class ShearGroupRotationalVelocityThreshold(InnerNearFarThreshold):
         description="Rotational velocity threshold at far range [m/s].",
     )
 
+
 class ShearGroupVorticityThreshold(InnerNearFarThreshold):
     """Range-dependent vorticity threshold for shear-group detection."""
 
@@ -148,6 +152,7 @@ class ShearGroupVorticityThreshold(InnerNearFarThreshold):
         ge=0,
         description="Vorticity threshold at far range [1/s].",
     )
+
 
 class ShearGroupSizeSettings(BaseModel):
     """Configuration for shear-group size thresholds."""
@@ -174,6 +179,7 @@ class ShearGroupSizeSettings(BaseModel):
         ge=0,
         description="Maximum length ratio (range/azimuth) for shear-group detection.",
     )
+
 
 class ShearGroupSettings(BaseModel):
     area: float = Field(
@@ -206,23 +212,25 @@ class VerticalDepthThreshold(InnerNearFarThreshold):
         description="Vertical depth threshold at far range [m].",
     )
 
+
 class SecondRadarCriterion(RangeThreshold):
-    near : bool = Field(
-        default=True,
-        description="Whether to require a second radar detection for meso candidates within near range"
-    )
+    near: bool = Field(default=True,
+                       description="Whether to require a second radar detection for meso candidates within near range")
+
 
 class MesoDetectionSettings(BaseModel):
     second_radar_criterion: SecondRadarCriterion = SecondRadarCriterion()
-    vertical_size_threshold : VerticalDepthThreshold = VerticalDepthThreshold()
+    vertical_size_threshold: VerticalDepthThreshold = VerticalDepthThreshold()
+
 
 class MesoObjectSettings(BaseModel):
     shear_group_quantile: float = Field(
-        default = 0.9,
+        default=0.9,
         ge=0,
         le=1,
-        description="Quantile to extract properties as rotational velocity and vorticity from shear group pool"
-    )
+        description="Quantile to extract properties as rotational velocity and vorticity from shear group pool")
+
+
 class MesoConfig(BaseModel):
     cell_mask_settings: CellMaskSettings = CellMaskSettings()
     preproc_settings: PreprocSettings = PreprocSettings()

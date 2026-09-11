@@ -1,11 +1,13 @@
 from datetime import datetime
 from pydantic import BaseModel, model_validator
 
+
 class CellPolygon(BaseModel):
     id: str
     timestamp: datetime
     x: list[float]
     y: list[float]
+
 
 class CellPolygonCluster(BaseModel):
     cells: dict[str, CellPolygon]

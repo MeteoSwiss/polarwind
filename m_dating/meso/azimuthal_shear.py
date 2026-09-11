@@ -8,11 +8,12 @@ from m_dating.config.meso import PreprocSettings, AzimuthalShearSettings
 
 import matplotlib.pyplot as plt
 
-def _shear_correction(velocity_diff: numpy.ndarray,  nyquist: float, threshold: float, min_size: int) -> numpy.ndarray:
+
+def _shear_correction(velocity_diff: numpy.ndarray, nyquist: float, threshold: float, min_size: int) -> numpy.ndarray:
 
     sign = numpy.sign(threshold)
 
-    anomalous_shear_mask = (sign*velocity_diff >= sign*threshold*nyquist)
+    anomalous_shear_mask = (sign * velocity_diff >= sign * threshold * nyquist)
     labels, _ = ndimage.label(anomalous_shear_mask)
 
     sizes = numpy.bincount(labels.ravel())
@@ -22,9 +23,8 @@ def _shear_correction(velocity_diff: numpy.ndarray,  nyquist: float, threshold: 
     labels_to_correct[0] = False
     indices_to_correct = numpy.where(labels_to_correct[labels])
 
-    velocity_diff[indices_to_correct] -= (sign) * 2*nyquist
+    velocity_diff[indices_to_correct] -= (sign) * 2 * nyquist
     return velocity_diff
-
 
 
 def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalShearSettings) -> SweepSector:
@@ -35,48 +35,55 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
 
     velocity_diff_corr_array = xarray.zeros_like(velocity_diff_array)
 
-    velocity_diff_corr_array.data = _shear_correction(velocity_diff_array.data,
-                                           velocity.elevation.nyquist,
-                                           shear_settings.correction_nyquist_fraction_threshold,
-                                           shear_settings.correction_min_size_px,
-                                           )
-    velocity_diff_corr_array.data = _shear_correction(velocity_diff_corr_array.data,
-                                           velocity.elevation.nyquist,
-                                           -shear_settings.correction_nyquist_fraction_threshold,
-                                           shear_settings.correction_min_size_px,
-                                           )
+    velocity_diff_corr_array.data = _shear_correction(
+        velocity_diff_array.data,
+        velocity.elevation.nyquist,
+        shear_settings.correction_nyquist_fraction_threshold,
+        shear_settings.correction_min_size_px,
+    )
+    velocity_diff_corr_array.data = _shear_correction(
+        velocity_diff_corr_array.data,
+        velocity.elevation.nyquist,
+        -shear_settings.correction_nyquist_fraction_threshold,
+        shear_settings.correction_min_size_px,
+    )
 
     centered_difference_array = velocity_diff_corr_array.shift(azimuth=-1) + velocity_diff_corr_array
 
     # Take care of correct legnth unit, maybe have to adapt the threshold
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',
-                                  radar = velocity.radar,
-                                  elevation = velocity.elevation,
-                                  timestamp = velocity.timestamp,
-                                  cell_id = velocity.cell_id,
-                                  array = centered_difference_array/ (2* velocity.azimuthal_pixel_size())
-    )
+                                  radar=velocity.radar,
+                                  elevation=velocity.elevation,
+                                  timestamp=velocity.timestamp,
+                                  cell_id=velocity.cell_id,
+                                  array=centered_difference_array / (2 * velocity.azimuthal_pixel_size()))
     return azimuthal_shear
 
 
 def preprocess_dealiased_velocity(dv_sector: SweepSector, preproc_settings: PreprocSettings) -> SweepSector:
     """Apply convolution at low ranges"""
-    _upper_range =  preproc_settings.convolution_upper_range
+    _upper_range = preproc_settings.convolution_upper_range
     if dv_sector.range_min > _upper_range:
         return dv_sector
 
     _kernel_size = preproc_settings.convolution_kernel_size_px
 
     # apply convolution on subset with buffer so as to correctly calculate boundaries
-    short_range_mask_with_buffer = dv_sector.array.range <= _upper_range + dv_sector.elevation.resolution.range*(_kernel_size // 2)
+    short_range_mask_with_buffer = dv_sector.array.range <= _upper_range + dv_sector.elevation.resolution.range * (
+        _kernel_size // 2)
     short_range_mask = dv_sector.array.range <= _upper_range
 
     short_range_subset_with_buffer = dv_sector.array.where(short_range_mask_with_buffer, drop=True)
     short_range_subset = dv_sector.array.where(short_range_mask, drop=True)
 
-    kernel = numpy.ones([_kernel_size]*2) / _kernel_size**2
-    subset_conv = xarray.apply_ufunc(convolve2d, short_range_subset_with_buffer, kernel,
-                                                   kwargs={"mode": "same", "boundary": "symm"})
+    kernel = numpy.ones([_kernel_size] * 2) / _kernel_size**2
+    subset_conv = xarray.apply_ufunc(convolve2d,
+                                     short_range_subset_with_buffer,
+                                     kernel,
+                                     kwargs={
+                                         "mode": "same",
+                                         "boundary": "symm"
+                                     })
 
     dv_sector.array.loc[{'range': short_range_subset.range}] = subset_conv.loc[{'range': short_range_subset.range}]
 

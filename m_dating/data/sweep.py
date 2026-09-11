@@ -9,7 +9,9 @@ from pydantic import BaseModel, model_validator, ConfigDict
 from m_dating.config.radar import Elevation, Radar
 
 import logging
+
 logger = logging.getLogger(__name__)
+
 
 class SweepDataInput(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -30,6 +32,7 @@ class SweepDataInput(BaseModel):
         object.__setattr__(self, "array", self.array.astype(numpy.float64))
         return self
 
+
 @dataclass
 class SweepData:
     prod_name: str
@@ -46,26 +49,24 @@ class SweepData:
         r_res = elevation.resolution.range
 
         azimuth_coords = numpy.arange(
-            elevation.azimuth_min_deg + az_res/2,
-            elevation.azimuth_max_deg + az_res/2,
+            elevation.azimuth_min_deg + az_res / 2,
+            elevation.azimuth_max_deg + az_res / 2,
             az_res,
         )
 
         range_coords = numpy.arange(
-            elevation.range_min + r_res/2,
-            elevation.range_max + r_res/2,
+            elevation.range_min + r_res / 2,
+            elevation.range_max + r_res / 2,
             r_res,
         )
 
         # Build DataArray
-        array = xarray.DataArray(
-            input.array,
-            dims=("azimuth", "range"),
-            coords={
-                "azimuth": azimuth_coords,
-                "range": range_coords,
-            }
-        )
+        array = xarray.DataArray(input.array,
+                                 dims=("azimuth", "range"),
+                                 coords={
+                                     "azimuth": azimuth_coords,
+                                     "range": range_coords,
+                                 })
 
         return cls(
             prod_name=input.prod_name,
@@ -75,6 +76,7 @@ class SweepData:
             array=array,
         )
 
+
 @dataclass(frozen=True)
 class SweepSector:
     prod_name: str
@@ -83,7 +85,6 @@ class SweepSector:
     array: xarray.DataArray
     cell_id: str
     timestamp: datetime | None = None
-
 
     @property
     def azimuth_min_deg(self) -> float:
@@ -103,6 +104,4 @@ class SweepSector:
 
     def azimuthal_pixel_size(self) -> xarray.DataArray:
         """Calculate the physical distance between adjacent pixels in azimuth."""
-        return self.array.range * numpy.deg2rad(
-            self.elevation.resolution.azimuth
-        )
+        return self.array.range * numpy.deg2rad(self.elevation.resolution.azimuth)

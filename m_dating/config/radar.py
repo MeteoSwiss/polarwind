@@ -3,6 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, computed_field, field_validator, ConfigDict
 
+
 class PolarResolution(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -25,17 +26,12 @@ class Elevation(BaseModel):
     @computed_field
     @property
     def range_nbins(self) -> int:
-        return int(
-            (self.range_max - self.range_min)
-            // self.resolution.range
-        )
+        return int((self.range_max - self.range_min) // self.resolution.range)
 
     @computed_field
     @property
     def azimuth_nbins(self) -> int:
-        return int((self.azimuth_max_deg - self.azimuth_min_deg)
-            // self.resolution.azimuth
-        )
+        return int((self.azimuth_max_deg - self.azimuth_min_deg) // self.resolution.azimuth)
 
 
 class Radar(BaseModel):

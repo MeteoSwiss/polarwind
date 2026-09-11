@@ -6,6 +6,7 @@ from typing import Any
 from m_dating.data.shear_group import ShearGroupEssentials
 from m_dating.data.rotation import RotationType
 
+
 @dataclass
 class MesoGeometry:
     x: float
@@ -15,6 +16,7 @@ class MesoGeometry:
     vertical_depth: float
     area: float
     rotation_patch_diameter: float
+
 
 @dataclass
 class MesoObject:

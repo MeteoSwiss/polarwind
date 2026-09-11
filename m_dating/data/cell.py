@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 import xarray
 
+
 @dataclass(frozen=True)
 class CellMask:
     id: str
