@@ -11,20 +11,14 @@ from skimage.measure import regionprops
 from m_dating.config.radar import Elevation
 from m_dating.config.meso import PatternVectorSettings, ShearGroupSettings
 from m_dating.data.sweep import SweepSector
-
-from m_dating.transforms import sweep_to_cartesian, distance_on_sweep
-
 from m_dating.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata
 from m_dating.data.rotation import RotationType
-
+from m_dating.transforms import sweep_to_cartesian, distance_on_sweep
 from m_dating.meso.utils import threshold_for_ranges
 
 import logging
 logger = logging.getLogger(__name__)
 
-#debug
-from matplotlib.patches import Ellipse
-import matplotlib.pyplot as plt;
 
 def calculate_pattern_vector_mask(
     azimuthal_shear: SweepSector,
@@ -80,87 +74,21 @@ def calculate_pattern_vector_mask(
 
     return mask
 
-def _shear_group_and_ellipse_plot(x_group_centered, y_group_centered, major_axis,
-                                  eigenvalues, length_range, length_azimuth, shear_group_metadata):
-    """
-    DEBUG plot
-    Scatter + PCA ellipse in cartesian.
-    Tells whether the polar and PCA criterion accept or reject the shear group
-    """
 
-    radar = shear_group_metadata.radar_name
-    elevation = shear_group_metadata.elevation_id
-    cell_id = shear_group_metadata.cell_id
-    shear_group_id = shear_group_metadata.shear_group_id
-    timestamp = datetime.strftime(shear_group_metadata.timestamp, "%Y%m%d%H%M")
-
-    fig, ax = plt.subplots();
-    ax.scatter(x_group_centered, y_group_centered)
-    ax.set_aspect("equal", adjustable="box")
-    angle = numpy.degrees(numpy.arctan2(major_axis[1], major_axis[0]))
-
-    ellipse = Ellipse(
-        xy=(x_group_centered.mean(), y_group_centered.mean()),
-        width=2 * numpy.sqrt(eigenvalues[-1]),
-        height=2 * numpy.sqrt(eigenvalues[0]),
-        angle=angle,
-        fill=False,
-    )
-    ax.add_patch(ellipse)
-
-    polar_ratio = length_range / length_azimuth
-    if 0 < polar_ratio < 1 :
-        polar_ratio = 1./polar_ratio
-    if polar_ratio > 3 or polar_ratio == 0:
-        polar_ratio_status = 'REJECTED'
-    else:
-        polar_ratio_status = 'ACCEPTED'
-    pca_ratio = numpy.sqrt(eigenvalues[-1]) / numpy.sqrt(eigenvalues[0])
-    if pca_ratio > 3:
-        pca_ratio_status = 'REJECTED'
-    else:
-        pca_ratio_status = 'ACCEPTED'
-    text = (f"{timestamp=}, {radar=}, {elevation=}, {cell_id=}, {shear_group_id=}\n"
-            f"{length_range=:.1f}, {length_azimuth=:.1f}, {polar_ratio=:.1f}, {polar_ratio_status=}\n"
-            f"{pca_ratio=:.1f}, {pca_ratio_status=}")
-
-    ax.text(0.5,1.05, text, horizontalalignment='center', transform=ax.transAxes,fontsize=6)
-
-
-
-    plt.savefig(f'debug/shear_group_scatter_and_pca/scatter_{timestamp}_{radar}_el{elevation}_{cell_id}_{shear_group_id}.png')
-    plt.close()
-
-
-# TODO: unsure it is a good criterion
-def _get_principal_axes_length(x_group, y_group, shear_group_metadata, length_range, length_azimuth):
+def _get_principal_axes_length(x_group, y_group) -> tuple[float, float]:
 
     x_group_centered = x_group - x_group.mean()
     y_group_centered = y_group -y_group.mean()
 
     cov = numpy.cov(x_group_centered, y_group_centered)
 
-    eigenvalues, eigenvectors = numpy.linalg.eigh(cov)
+    eigenvalues, _ = numpy.linalg.eigh(cov)
 
-    minor_axis = eigenvectors[:, 0]
-    major_axis = eigenvectors[:, -1]
+    minor_axis = numpy.sqrt(eigenvalues[0])
+    major_axis = numpy.sqrt(eigenvalues[-1])
 
-    # debug
-    #if shear_group_metadata.radar_name == 'L':
-    #    _shear_group_and_ellipse_plot(x_group_centered, y_group_centered, major_axis,
-    #                                  eigenvalues, length_range, length_azimuth,shear_group_metadata)
+    return minor_axis, major_axis
 
-    return numpy.sqrt(eigenvalues[0]), numpy.sqrt(eigenvalues[-1])
-
-    coords = numpy.column_stack((x_group_centered, y_group_centered))
-
-    minor_projection = coords @ minor_axis
-    major_projection = coords @ major_axis
-
-    minor_length = minor_projection.max() - minor_projection.min()
-    major_length = major_projection.max() - major_projection.min()
-
-    return minor_length, major_length
 
 def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
                            range_grid: numpy.ndarray, azimuth_grid: numpy.ndarray,
@@ -192,15 +120,16 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
 
     area = float(azimuthal_pixel_size_group.sum() * dealiased_velocity.elevation.resolution.range)
 
-    # Length ratio calculation in the old way, using polar coordinates
+    # Length ratio calculation using range / azimuth coordinate span
     span_range = range_group.max() - range_group.min()
     max_azimuth_index = numpy.argmax(azimuth_group)
     min_azimuth_index = numpy.argmin(azimuth_group)
-    span_azimuth = float((azimuth_group[max_azimuth_index] - azimuth_group[min_azimuth_index]) * azimuthal_pixel_size_group[[max_azimuth_index, min_azimuth_index]].mean())
+    span_azimuth = float((azimuth_group[max_azimuth_index] - azimuth_group[min_azimuth_index])
+                         * azimuthal_pixel_size_group[[max_azimuth_index, min_azimuth_index]].mean())
     range_azimuth_span_ratio = span_range / span_azimuth if span_azimuth > 0 else float("inf")
 
     # Length ratio calculation in Cartesian coordinates using PCA
-    min_axis, max_axis = _get_principal_axes_length(x_group, y_group, shear_group_metadata, span_range, span_azimuth)
+    min_axis, max_axis = _get_principal_axes_length(x_group, y_group)
     pca_axis_ratio = max_axis / min_axis
 
     geometry = ShearGroupGeometry(
@@ -222,22 +151,35 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
                       metadata=shear_group_metadata)
 
 
-def _shear_group_passes_thresholds(shear_group: ShearGroup, elevation: Elevation, shear_group_settings: ShearGroupSettings) -> bool:
+def _shear_group_passes_thresholds(
+    shear_group: ShearGroup, elevation: Elevation, shear_group_settings: ShearGroupSettings
+) -> bool:
 
-    rotational_velocity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.range), shear_group_settings.rotational_velocity))
+    shear_group_range = numpy.asarray(shear_group.geometry.range)
+    rotational_velocity_threshold = float(
+        threshold_for_ranges(shear_group_range, shear_group_settings.rotational_velocity)
+    )
     if shear_group.rotational_velocity < rotational_velocity_threshold:
         return False
 
-    vorticity_threshold = float(threshold_for_ranges(numpy.asarray(shear_group.geometry.range), shear_group_settings.vorticity))
+    vorticity_threshold = float(threshold_for_ranges(shear_group_range, shear_group_settings.vorticity))
     if shear_group.vorticity < vorticity_threshold:
         return False
 
     size_settings = shear_group_settings.size
-    if not (size_settings.length_ratio_min <= shear_group.geometry.range_azimuth_span_ratio <= size_settings.length_ratio_max):
+    if not (
+        size_settings.length_ratio_min
+        <= shear_group.geometry.range_azimuth_span_ratio
+        <= size_settings.length_ratio_max
+    ):
         return False
     if not (shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max):
         return False
-    if not (size_settings.rotation_diameter_min <= shear_group.geometry.rotation_patch_diameter <= size_settings.rotation_diameter_max):
+    if not (
+        size_settings.rotation_diameter_min
+        <= shear_group.geometry.rotation_patch_diameter
+        <= size_settings.rotation_diameter_max
+    ):
         return False
     return True
 
@@ -250,8 +192,10 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
 
 
     range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth)
-    x_grid, y_grid, z_grid = sweep_to_cartesian(range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
-                                        dealiased_velocity.radar.x, dealiased_velocity.radar.y, dealiased_velocity.radar.height)
+    x_grid, y_grid, z_grid = sweep_to_cartesian(
+        range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
+        dealiased_velocity.radar.x, dealiased_velocity.radar.y, dealiased_velocity.radar.height
+    )
 
     shear_group_list = []
     azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
@@ -275,7 +219,6 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
         if not _shear_group_passes_thresholds(shear_group, dealiased_velocity.elevation, shear_group_settings):
             continue
 
-        #logger.debug(f"Radar {dealiased_velocity.radar.name}, elevation {dealiased_velocity.elevation.id}, shear group {label_id}: {shear_group} passes thresholds")
         shear_group_list.append(shear_group)
 
     return shear_group_list

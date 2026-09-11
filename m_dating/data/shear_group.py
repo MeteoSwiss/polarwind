@@ -36,6 +36,7 @@ class ShearGroup:
     vorticity: float
     geometry: ShearGroupGeometry
 
+
 # Used in MesoObject class, where timestamp, cell_id, rotation_type are already defined
 @dataclass
 class ShearGroupEssentials:
@@ -45,6 +46,7 @@ class ShearGroupEssentials:
     rotational_velocity: float
     vorticity: float
     geometry: ShearGroupGeometry
+
 
 @dataclass
 class ShearGroupPool:
@@ -61,31 +63,27 @@ class ShearGroupPool:
         cls,
         shear_groups: list[ShearGroup],
     ) -> "ShearGroupPool":
-        records = [
-            {
-                "radar_name": sg.metadata.radar_name,
-                "elevation_id": sg.metadata.elevation_id,
-                "cell_id": sg.metadata.cell_id,
-                "shear_group_id": sg.metadata.shear_group_id,
-                "timestamp": sg.metadata.timestamp,
-                "rotation_type": sg.metadata.rotation_type.value,
-                "x": sg.geometry.x,
-                "y": sg.geometry.y,
-                "z": sg.geometry.z,
-                "range": sg.geometry.range,
-                "azimuth": sg.geometry.azimuth,
-                "area": sg.geometry.area,
-                "range_azimuth_span_ratio": sg.geometry.range_azimuth_span_ratio,
-                "pca_axis_ratio": sg.geometry.pca_axis_ratio,
-                "rotation_patch_diameter": sg.geometry.rotation_patch_diameter,
-                "rotational_velocity": sg.rotational_velocity,
-                "vorticity": sg.vorticity,
-            }
-            for sg in shear_groups
-        ]
+        records = [{
+            "radar_name": sg.metadata.radar_name,
+            "elevation_id": sg.metadata.elevation_id,
+            "cell_id": sg.metadata.cell_id,
+            "shear_group_id": sg.metadata.shear_group_id,
+            "timestamp": sg.metadata.timestamp,
+            "rotation_type": sg.metadata.rotation_type.value,
+            "x": sg.geometry.x,
+            "y": sg.geometry.y,
+            "z": sg.geometry.z,
+            "range": sg.geometry.range,
+            "azimuth": sg.geometry.azimuth,
+            "area": sg.geometry.area,
+            "range_azimuth_span_ratio": sg.geometry.range_azimuth_span_ratio,
+            "pca_axis_ratio": sg.geometry.pca_axis_ratio,
+            "rotation_patch_diameter": sg.geometry.rotation_patch_diameter,
+            "rotational_velocity": sg.rotational_velocity,
+            "vorticity": sg.vorticity,
+        } for sg in shear_groups]
 
         return cls(pandas.DataFrame.from_records(records))
-
 
     def to_shear_group_essentials(self) -> list[ShearGroupEssentials]:
         return [
@@ -106,6 +104,5 @@ class ShearGroupPool:
                     pca_axis_ratio=row.pca_axis_ratio,
                     rotation_patch_diameter=row.rotation_patch_diameter,
                 ),
-            )
-            for row in self.df.itertuples(index=False)
+            ) for row in self.df.itertuples(index=False)
         ]
