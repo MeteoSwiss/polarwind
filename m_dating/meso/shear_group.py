@@ -11,7 +11,7 @@ from skimage.measure import regionprops
 from m_dating.config.radar import Elevation
 from m_dating.config.meso import PatternVectorSettings, ShearGroupSettings
 from m_dating.data.sweep import SweepSector
-from m_dating.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata
+from m_dating.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata, ShearGroupThreshold
 from m_dating.data.rotation import RotationType
 from m_dating.transforms import sweep_to_cartesian, distance_on_sweep
 from m_dating.meso.utils import threshold_for_ranges
@@ -86,7 +86,8 @@ def _get_principal_axes_length(x_group, y_group) -> tuple[float, float]:
 
 def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray, range_grid: numpy.ndarray,
                  azimuth_grid: numpy.ndarray, x_grid: numpy.ndarray, y_grid: numpy.ndarray, z_grid: numpy.ndarray,
-                 azimuthal_pixel_size: numpy.ndarray, shear_group_metadata: ShearGroupMetadata) -> ShearGroup:
+                 azimuthal_pixel_size: numpy.ndarray, shear_group_metadata: ShearGroupMetadata,
+                 shear_group_settings: ShearGroupSettings) -> ShearGroup:
 
     dealiased_velocity_group = dealiased_velocity.array.data[region_indices]
     range_group = range_grid[region_indices]
@@ -102,11 +103,11 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     min_velocity = dealiased_velocity_group[velocity_min_index]
     max_velocity = dealiased_velocity_group[velocity_max_index]
 
-    rotation_patch_diameter = distance_on_sweep(range_a=range_group[velocity_min_index],
-                                                azimuth_a=azimuth_group[velocity_min_index],
-                                                range_b=range_group[velocity_max_index],
-                                                azimuth_b=azimuth_group[velocity_max_index],
-                                                elevation_deg=dealiased_velocity.elevation.elevation_deg)
+    rotation_diameter = distance_on_sweep(range_a=range_group[velocity_min_index],
+                                          azimuth_a=azimuth_group[velocity_min_index],
+                                          range_b=range_group[velocity_max_index],
+                                          azimuth_b=azimuth_group[velocity_max_index],
+                                          elevation_deg=dealiased_velocity.elevation.elevation_deg)
 
     area = float(azimuthal_pixel_size_group.sum() * dealiased_velocity.elevation.resolution.range)
 
@@ -122,38 +123,55 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     min_axis, max_axis = _get_principal_axes_length(x_group, y_group)
     pca_axis_ratio = max_axis / min_axis
 
+    range_mean = range_group.mean()
+    rotational_velocity_threshold = float(
+            threshold_for_ranges(range_mean, shear_group_settings.rotational_velocity))
+
+    vorticity_threshold = float(
+            threshold_for_ranges(range_mean, shear_group_settings.vorticity))
+
     geometry = ShearGroupGeometry(
         x=x_group.mean(),
         y=y_group.mean(),
         z=z_group.mean(),
-        range=range_group.mean(),
+        range=range_mean,
         azimuth=azimuth_group.mean(),
         area=area,
         pca_axis_ratio=pca_axis_ratio,
         range_azimuth_span_ratio=range_azimuth_span_ratio,
-        rotation_patch_diameter=rotation_patch_diameter,
+        rotation_diameter=rotation_diameter,
+    )
+
+    threshold = ShearGroupThreshold(
+        rotational_velocity=rotational_velocity_threshold,
+        vorticity=vorticity_threshold
     )
 
     rotational_velocity = (max_velocity - min_velocity) / 2
-    vorticity = 4 * rotational_velocity / rotation_patch_diameter
+    vorticity = 4 * rotational_velocity / rotation_diameter
+    #rankvel=(dvel-min_rvel)/(min_rvel)
+    #rankvort=(vort-min_vort)/(4*min_vort)
+    #rank=np.nanmean([rankvel,rankvort])*5
+    rank = numpy.average([
+        rotational_velocity / rotational_velocity_threshold - 1,
+        vorticity / vorticity_threshold -1
+    ], weights = [1, 0.25]) * 5
 
     return ShearGroup(geometry=geometry,
                       rotational_velocity=rotational_velocity,
                       vorticity=vorticity,
+                      rank=rank,
+                      threshold=threshold,
                       metadata=shear_group_metadata)
 
 
-def _shear_group_passes_thresholds(shear_group: ShearGroup, elevation: Elevation,
+def _shear_group_passes_thresholds(shear_group: ShearGroup,
                                    shear_group_settings: ShearGroupSettings) -> bool:
 
-    shear_group_range = numpy.asarray(shear_group.geometry.range)
-    rotational_velocity_threshold = float(
-        threshold_for_ranges(shear_group_range, shear_group_settings.rotational_velocity))
-    if shear_group.rotational_velocity < rotational_velocity_threshold:
+    if shear_group.rotational_velocity < shear_group.threshold.rotational_velocity:
         return False
 
-    vorticity_threshold = float(threshold_for_ranges(shear_group_range, shear_group_settings.vorticity))
-    if shear_group.vorticity < vorticity_threshold:
+    if shear_group.vorticity < shear_group.threshold.vorticity:
         return False
 
     size_settings = shear_group_settings.size
@@ -162,7 +180,7 @@ def _shear_group_passes_thresholds(shear_group: ShearGroup, elevation: Elevation
         return False
     if not (shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max):
         return False
-    if not (size_settings.rotation_diameter_min <= shear_group.geometry.rotation_patch_diameter <=
+    if not (size_settings.rotation_diameter_min <= shear_group.geometry.rotation_diameter <=
             size_settings.rotation_diameter_max):
         return False
     return True
@@ -184,17 +202,19 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
     for label_id in range(1, nlabels + 1):
         region_indices = (labels == label_id)
 
+        shear_group_id = f"{dealiased_velocity.radar.name}_{dealiased_velocity.elevation.id}_{label_id}"
+
         shear_group_metadata = ShearGroupMetadata(radar_name=dealiased_velocity.radar.name,
                                                   elevation_id=dealiased_velocity.elevation.id,
                                                   cell_id=dealiased_velocity.cell_id,
                                                   timestamp=dealiased_velocity.timestamp,
-                                                  shear_group_id=label_id,
+                                                  shear_group_id=shear_group_id,
                                                   rotation_type=rotation_type)
 
         shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid, x_grid, y_grid, z_grid,
-                                   azimuthal_pixel_size, shear_group_metadata)
+                                   azimuthal_pixel_size, shear_group_metadata, shear_group_settings)
 
-        if not _shear_group_passes_thresholds(shear_group, dealiased_velocity.elevation, shear_group_settings):
+        if not _shear_group_passes_thresholds(shear_group, shear_group_settings):
             continue
 
         shear_group_list.append(shear_group)

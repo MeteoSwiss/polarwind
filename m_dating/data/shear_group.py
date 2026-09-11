@@ -16,7 +16,7 @@ class ShearGroupGeometry:
     area: float
     range_azimuth_span_ratio: float
     pca_axis_ratio: float
-    rotation_patch_diameter: float
+    rotation_diameter: float
 
 
 @dataclass
@@ -24,16 +24,22 @@ class ShearGroupMetadata:
     radar_name: str
     elevation_id: int
     cell_id: str
-    shear_group_id: int
+    shear_group_id: str
     rotation_type: RotationType
     timestamp: datetime | None = None
 
+@dataclass
+class ShearGroupThreshold:
+    rotational_velocity: float
+    vorticity:float
 
 @dataclass
 class ShearGroup:
     metadata: ShearGroupMetadata
     rotational_velocity: float
     vorticity: float
+    rank: float
+    threshold: ShearGroupThreshold
     geometry: ShearGroupGeometry
 
 
@@ -45,6 +51,8 @@ class ShearGroupEssentials:
     shear_group_id: int
     rotational_velocity: float
     vorticity: float
+    rank: float
+    threshold: ShearGroupThreshold
     geometry: ShearGroupGeometry
 
 
@@ -78,9 +86,12 @@ class ShearGroupPool:
             "area": sg.geometry.area,
             "range_azimuth_span_ratio": sg.geometry.range_azimuth_span_ratio,
             "pca_axis_ratio": sg.geometry.pca_axis_ratio,
-            "rotation_patch_diameter": sg.geometry.rotation_patch_diameter,
+            "rotation_diameter": sg.geometry.rotation_diameter,
             "rotational_velocity": sg.rotational_velocity,
             "vorticity": sg.vorticity,
+            "rank": sg.rank,
+            "rotational_velocity_threshold" : sg.threshold.rotational_velocity,
+            "vorticity_threshold": sg.threshold.vorticity
         } for sg in shear_groups]
 
         return cls(pandas.DataFrame.from_records(records))
@@ -93,6 +104,11 @@ class ShearGroupPool:
                 shear_group_id=row.shear_group_id,
                 rotational_velocity=row.rotational_velocity,
                 vorticity=row.vorticity,
+                rank=row.rank,
+                threshold = ShearGroupThreshold(
+                    rotational_velocity=row.rotational_velocity_threshold,
+                    vorticity=row.vorticity_threshold
+                ),
                 geometry=ShearGroupGeometry(
                     x=row.x,
                     y=row.y,
@@ -102,7 +118,7 @@ class ShearGroupPool:
                     area=row.area,
                     range_azimuth_span_ratio=row.range_azimuth_span_ratio,
                     pca_axis_ratio=row.pca_axis_ratio,
-                    rotation_patch_diameter=row.rotation_patch_diameter,
+                    rotation_diameter=row.rotation_diameter,
                 ),
             ) for row in self.df.itertuples(index=False)
         ]

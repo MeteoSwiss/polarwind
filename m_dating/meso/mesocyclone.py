@@ -5,7 +5,7 @@ import pandas
 
 from m_dating.config.meso import MesoObjectSettings, MesoDetectionSettings
 from m_dating.data.shear_group import ShearGroup, ShearGroupPool
-from m_dating.data.mesocyclone import MesoObject, MesoGeometry
+from m_dating.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
 from m_dating.data.rotation import RotationType
 from m_dating.meso.utils import threshold_for_ranges
 
@@ -29,6 +29,34 @@ def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settin
 
     return True
 
+def _normalize(x: numpy.ndarray) -> numpy.ndarray:
+    return (x - numpy.mean(x)) / numpy.std(x)
+
+def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool, percentile: float) -> pandas.Series:
+    """Select a representative using a multi-dimensional distance function with equal weights, and
+     minimizing the distance from the corresponding percentiles.
+    """
+
+    _df = meso_object_shear_group_pool.df.copy(deep=True)
+
+    _df.reset_index(drop=True, inplace=True)
+
+    # Normalize data
+    rotv = _normalize(numpy.asarray(_df.rotational_velocity))
+    vort = _normalize(numpy.asarray(_df.vorticity))
+    area = _normalize(numpy.asarray(_df.area))
+
+    # rows: shear_group members, columns: parameters
+    z = numpy.array([rotv, vort, area]).transpose()
+
+    percentile_mediod = numpy.percentile(z, percentile, axis=0)
+    z_shifted = z - percentile_mediod
+
+    # Give equal wieght to all parameters
+    distances = numpy.diag(z_shifted @ z_shifted.transpose())
+
+    return _df.iloc[numpy.argmin(distances)]
+
 
 def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                        meso_object_settings: MesoObjectSettings) -> MesoObject:
@@ -50,11 +78,40 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
     vertical_depth = zmax - zmin
     range_min = _df.range.min()
     range_max = _df.range.max()
-    area = numpy.quantile(_df.area, meso_object_settings.shear_group_quantile)
-    rotation_patch_diameter = numpy.quantile(_df.rotation_patch_diameter, meso_object_settings.shear_group_quantile)
 
-    rotational_velocity = numpy.quantile(_df.rotational_velocity, meso_object_settings.shear_group_quantile)
-    vorticity = numpy.quantile(_df.vorticity, meso_object_settings.shear_group_quantile)
+
+
+    percentiles = meso_object_settings.shear_group_percentiles
+    repr_at_percentile = {
+        percentile: _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
+        for percentile in percentiles
+    }
+
+    representatives = {
+        int(percentile): ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
+                                                   rotational_velocity=repr_row.rotational_velocity,
+                                                   vorticity=repr_row.vorticity,
+                                                   area=repr_row.area,
+                                                   rank=repr_row['rank'])
+
+        for percentile, repr_row in repr_at_percentile.items()
+    }
+
+    area_percentile = dict(zip(percentiles, numpy.percentile(_df.area, percentiles)))
+    area_mean = _df.area.mean()
+
+    rotation_diameter_percentile = dict(zip(percentiles, numpy.percentile(_df.rotation_diameter, percentiles)))
+    rotation_diameter_mean = _df.rotation_diameter.mean()
+
+    rotational_velocity_percentile = dict(zip(percentiles, numpy.percentile(_df.rotational_velocity, percentiles)))
+    rotational_velocity_mean = _df.rotational_velocity.mean()
+
+    vorticity_percentile = dict(zip(percentiles, numpy.percentile(_df.vorticity, percentiles)))
+    vorticity_mean = _df.vorticity.mean()
+
+    rank_percentile = dict(zip(percentiles, numpy.percentile(_df['rank'], percentiles)))
+    rank_mean = _df['rank'].mean()
+
     radars = list(_df.radar_name.unique())
     n_radars = len(radars)
 
@@ -66,15 +123,22 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                                  zmin=zmin,
                                  zmax=zmax,
                                  vertical_depth=vertical_depth,
-                                 area=area,
-                                 rotation_patch_diameter=rotation_patch_diameter)
+                                 area_mean=area_mean,
+                                 area_percentile=area_percentile,
+                                 rotation_diameter_mean=rotation_diameter_mean,
+                                 rotation_diameter_percentile=rotation_diameter_percentile)
 
     return MesoObject(timestamp=timestamp,
                       cell_id=cell_id,
                       rotation_type=rotation_type,
-                      rotational_velocity=rotational_velocity,
-                      vorticity=vorticity,
+                      rotational_velocity_percentile=rotational_velocity_percentile,
+                      rotational_velocity_mean=rotational_velocity_mean,
+                      vorticity_percentile=vorticity_percentile,
+                      vorticity_mean=vorticity_mean,
+                      rank_mean=rank_mean,
+                      rank_percentile=rank_percentile,
                       geometry=meso_geometry,
+                      representatives=representatives,
                       radars=radars,
                       n_radars=n_radars,
                       n_groups=n_groups,

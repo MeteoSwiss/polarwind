@@ -224,11 +224,11 @@ class MesoDetectionSettings(BaseModel):
 
 
 class MesoObjectSettings(BaseModel):
-    shear_group_quantile: float = Field(
-        default=0.9,
+    shear_group_percentiles: list[float] = Field(
+        default=[75, 90],
         ge=0,
-        le=1,
-        description="Quantile to extract properties as rotational velocity and vorticity from shear group pool")
+        le=100,
+        description="Percentile to extract properties as rotational velocity and vorticity from shear group pool")
 
 
 class MesoConfig(BaseModel):

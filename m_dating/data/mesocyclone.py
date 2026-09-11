@@ -14,24 +14,40 @@ class MesoGeometry:
     zmin: float
     zmax: float
     vertical_depth: float
-    area: float
-    rotation_patch_diameter: float
+    area_mean: float
+    area_percentile: dict[float, float]
+    rotation_diameter_mean: float
+    rotation_diameter_percentile: dict[float, float]
 
+@dataclass
+class ShearGroupRepresentative:
+    shear_group_id: str
+    rotational_velocity: float
+    vorticity: float
+    area: float
+    rank: float
 
 @dataclass
 class MesoObject:
     timestamp: datetime
     cell_id: str
     rotation_type: RotationType
-    rotational_velocity: float
-    vorticity: float
+    rotational_velocity_mean: float
+    rotational_velocity_percentile: dict[float, float]
+    vorticity_mean: float
+    vorticity_percentile: dict[float, float]
+    rank_mean: float
+    rank_percentile: dict[float, float]
     geometry: MesoGeometry
+    representatives: dict[int, ShearGroupRepresentative]
     range_min: float
     range_max: float
     n_radars: int
     radars: list[str]
     n_groups: int
     shear_groups: list[ShearGroupEssentials]
+
+
 
 
 def _json_default(value: Any) -> Any:
