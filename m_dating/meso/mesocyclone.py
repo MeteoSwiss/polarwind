@@ -17,7 +17,7 @@ def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settin
 
     # Second radar criterion
     if (detection_settings.second_radar_criterion.near
-            and (meso_candidate_df.range.min() <= detection_settings.second_radar_criterion.range_near)
+            and (meso_candidate_df.range.median() <= detection_settings.second_radar_criterion.range_near)
             and len(meso_candidate_df.radar_name.unique()) == 1):
         return False
 
