@@ -1,6 +1,8 @@
 import numpy
 from scipy.signal import convolve2d
 from scipy import ndimage
+from typing import Literal
+
 import xarray
 
 from m_dating.data.sweep import SweepSector
@@ -8,8 +10,16 @@ from m_dating.config.meso import PreprocSettings, AzimuthalShearSettings
 
 import matplotlib.pyplot as plt
 
+def _shear_correction(velocity_diff: xarray.DataArray, nyquist: float, threshold: float, min_size: int) -> xarray.DataArray:
 
-def _shear_correction(velocity_diff: numpy.ndarray, nyquist: float, threshold: float, min_size: int) -> numpy.ndarray:
+    _partial_correction = lambda _array, _threshold: _shear_correction_single_sign(_array, nyquist, _threshold, min_size)
+    return xarray.DataArray(
+        _partial_correction(_partial_correction(velocity_diff.data, numpy.abs(threshold)), -numpy.abs(threshold)),
+        dims = velocity_diff.dims,
+        coords = velocity_diff.coords
+    )
+
+def _shear_correction_single_sign(velocity_diff: numpy.ndarray, nyquist: float, threshold: float, min_size: int) -> numpy.ndarray:
 
     sign = numpy.sign(threshold)
 
@@ -29,26 +39,30 @@ def _shear_correction(velocity_diff: numpy.ndarray, nyquist: float, threshold: f
 
 def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalShearSettings) -> SweepSector:
     """
-    Calculate azimuthal shear
+    Calculate azimuthal shear applying shear correction to centered derivative
     """
-    velocity_diff_array = velocity.array - velocity.array.shift(azimuth=1)
+    velocity_1bin_diff_array = velocity.array - velocity.array.shift(azimuth=1)
+    velocity_2bin_diff_array = (velocity.array.shift(azimuth=-1) - velocity.array.shift(azimuth=1)) / 2
 
-    velocity_diff_corr_array = xarray.zeros_like(velocity_diff_array)
+    velocity_1bin_diff_corr_array = _shear_correction(velocity_1bin_diff_array,
+                                                 velocity.elevation.nyquist,
+                                                 shear_settings.correction_nyquist_fraction_threshold,
+                                                 shear_settings.correction_min_size_px)
 
-    velocity_diff_corr_array.data = _shear_correction(
-        velocity_diff_array.data,
-        velocity.elevation.nyquist,
-        shear_settings.correction_nyquist_fraction_threshold,
-        shear_settings.correction_min_size_px,
-    )
-    velocity_diff_corr_array.data = _shear_correction(
-        velocity_diff_corr_array.data,
-        velocity.elevation.nyquist,
-        -shear_settings.correction_nyquist_fraction_threshold,
-        shear_settings.correction_min_size_px,
-    )
+    velocity_2bin_diff_corr_array = _shear_correction(velocity_2bin_diff_array,
+                                                 velocity.elevation.nyquist,
+                                                 shear_settings.correction_nyquist_fraction_threshold,
+                                                 shear_settings.correction_min_size_px)
 
-    centered_difference_array = velocity_diff_corr_array.shift(azimuth=-1) + velocity_diff_corr_array
+
+    _left = velocity_1bin_diff_corr_array
+    _right = velocity_1bin_diff_corr_array.shift(azimuth=-1)
+
+    #centered_difference_array = ((_left.fillna(0) + _right.fillna(0)) / 2).where(_left.notnull() | _right.notnull())
+    centered_difference_array = (_left + _right) / 2
+
+    # Use 2bin shear correction only when 1bin is not available
+    centered_difference_array = centered_difference_array.fillna(velocity_2bin_diff_corr_array)
 
     # Take care of correct legnth unit, maybe have to adapt the threshold
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',
@@ -56,7 +70,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
                                   elevation=velocity.elevation,
                                   timestamp=velocity.timestamp,
                                   cell_id=velocity.cell_id,
-                                  array=centered_difference_array / (2 * velocity.azimuthal_pixel_size()))
+                                  array=centered_difference_array / velocity.azimuthal_pixel_size())
     return azimuthal_shear
 
 
