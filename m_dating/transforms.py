@@ -13,41 +13,19 @@ from m_dating.data.cell import CellMask
 from m_dating.data.sweep import SweepData, SweepSector
 
 
-def _coord_to_index(coord: float | ArrayLike,
-                    lower_boundary: float,
-                    resolution: float,
-                    offset: float = 0) -> numpy.ndarray:
-    coord = numpy.asarray(coord)
-    return ((coord - lower_boundary + offset) // resolution).astype(int)
-
-
-def _coord_to_reversed_index(coord: float | ArrayLike,
-                             upper_boundary: float,
-                             resolution: float,
-                             offset: float = 0) -> numpy.ndarray:
-    coord = numpy.asarray(coord)
-    return ((upper_boundary - coord - offset) // resolution).astype(int)
-
-
-def _index_to_coord(index: int | ArrayLike,
-                    lower_boundary: float,
-                    resolution: float,
-                    offset: float = 0) -> numpy.ndarray:
-    index = numpy.asarray(index).astype(float)
-    return index * resolution + lower_boundary + offset
-
-
-def _raw_to_grid_coordinates(coord: float | ArrayLike,
-                             lower_boundary: float,
-                             resolution: float,
-                             offset: float = 0) -> numpy.ndarray:
-    return _index_to_coord(_coord_to_index(coord, lower_boundary, resolution),
-                           lower_boundary,
-                           resolution,
-                           offset=offset)
-
-
 def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int = 0) -> CellMask:
+    """
+    Build a Cartesian boolean mask covering a cell polygon.
+
+    :param cell_polygon: Polygon describing the cell outline in Cartesian coordinates.
+    :type cell_polygon: CellPolygon
+    :param resolution: Grid resolution, in the same units as the polygon coordinates.
+    :type resolution: float
+    :param dilate_px: Number of pixels to dilate the mask by with 2-connectivity, defaults to 0,
+    :type dilate_px: int, optional
+    :return: Boolean mask of the cell on a Cartesian grid.
+    :rtype: CellMask
+    """
 
     # Set mask borders as multiples of resolution
     x_min = float(
@@ -95,38 +73,15 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
     mask.data[y_index, x_index] = True
 
     if dilate_px > 0:
-        mask.data = binary_dilation(mask.data, iterations=dilate_px)
+        structure = numpy.ones(
+            (2 * dilate_px + 1, 2 * dilate_px + 1),
+            dtype=bool,
+)
+        mask.data = binary_dilation(mask.data, structure=structure)
 
     plt.savefig('debug/prova_2.png')
     plt.close()
     return CellMask(id=cell_polygon.id, array=mask, resolution=resolution)
-
-
-def _cell_sweep_boundaries(cartesian_mask: CellMask,
-                           radar: Radar,
-                           elevation: Elevation,
-                           dilate_px=0) -> tuple[float, float, float, float]:
-
-    x_grid, y_grid = numpy.meshgrid(cartesian_mask.array.x, cartesian_mask.array.y)
-
-    raw_range_grid, raw_azimuth_grid = cartesian_to_sweep(x_grid, y_grid, elevation.elevation_deg, radar.x, radar.y)
-
-    mask_indices = numpy.where(cartesian_mask.array.data)
-
-    range_min, range_max = _raw_to_grid_coordinates(numpy.asarray(
-        [raw_range_grid[mask_indices].min(), raw_range_grid[mask_indices].max()]),
-                                                    lower_boundary=elevation.range_min,
-                                                    resolution=elevation.resolution.range)
-
-    azimuth_min, azimuth_max = _raw_to_grid_coordinates(numpy.asarray(
-        [raw_azimuth_grid[mask_indices].min(), raw_azimuth_grid[mask_indices].max()]),
-                                                        lower_boundary=elevation.azimuth_min_deg,
-                                                        resolution=elevation.resolution.azimuth)
-
-    return (numpy.max([azimuth_min - dilate_px * elevation.resolution.azimuth, elevation.azimuth_min_deg]),
-            numpy.min([azimuth_max + dilate_px * elevation.resolution.azimuth, elevation.azimuth_max_deg]),
-            numpy.max([range_min - dilate_px * elevation.resolution.range, elevation.range_min]),
-            numpy.min([range_max + dilate_px * elevation.resolution.range, elevation.range_max]))
 
 
 def cell_mask_to_sweep(cartesian_mask: CellMask,
@@ -134,6 +89,22 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
                        elevation: Elevation,
                        max_allowed_range: float,
                        dilate_px: int = 0) -> SweepSector:
+    """
+    Project a Cartesian cell mask onto a radar sweep sector.
+
+    :param cartesian_mask: Boolean mask of the cell on a Cartesian grid.
+    :type cartesian_mask: CellMask
+    :param radar: Radar station the sweep belongs to.
+    :type radar: Radar
+    :param elevation: Elevation of the sweep to project onto.
+    :type elevation: Elevation
+    :param max_allowed_range: Maximum range, beyond which the mask is considered out of range.
+    :type max_allowed_range: float
+    :param dilate_px: Number of pixels to pad the sweep sector by, defaults to 0.
+    :type dilate_px: int, optional
+    :return: Sweep sector containing the projected mask.
+    :rtype: SweepSector
+    """
 
     azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask,
                                                                             radar,
@@ -187,6 +158,16 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
 
 
 def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSector:
+    """
+    Mask sweep data with a sweep sector mask, setting masked-out values to NaN.
+
+    :param sweep_data: Sweep data to mask.
+    :type sweep_data: SweepData
+    :param cell_mask: Sweep sector mask to apply.
+    :type cell_mask: SweepSector
+    :return: Sweep sector containing the masked data.
+    :rtype: SweepSector
+    """
 
     data_sector_array = sweep_data.array.reindex(azimuth=cell_mask.array.azimuth, range=cell_mask.array.range)
 
@@ -205,23 +186,18 @@ def distance_on_sweep(range_a: float, azimuth_a: float, range_b: float, azimuth_
     """
     Calculate the distance between two points on a sweep.
 
-    Parameters
-    ----------
-    range_a : float
-        Range of point A in meters.
-    azimuth_a : float
-        Azimuth of point A in degrees.
-    range_b : float
-        Range of point B in meters.
-    azimuth_b : float
-        Azimuth of point B in degrees.
-    elevation_deg : float
-        Elevation angle of the sweep in degrees.
-
-    Returns
-    -------
-    float
-        Distance between the two points
+    :param range_a: Range of point A, in meters.
+    :type range_a: float
+    :param azimuth_a: Azimuth of point A, in degrees.
+    :type azimuth_a: float
+    :param range_b: Range of point B, in meters.
+    :type range_b: float
+    :param azimuth_b: Azimuth of point B, in degrees.
+    :type azimuth_b: float
+    :param elevation_deg: Elevation angle of the sweep, in degrees.
+    :type elevation_deg: float
+    :return: Distance between the two points.
+    :rtype: float
     """
 
     x_a, y_a, z_a = sweep_to_cartesian(range_a, azimuth_a, elevation_deg)
@@ -237,7 +213,22 @@ def sweep_to_cartesian(range: float | numpy.ndarray,
                        y0: float = 0,
                        z0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
     """
-    Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z)
+    Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z).
+
+    :param range: Range, in meters.
+    :type range: float | numpy.ndarray
+    :param azimuth: Azimuth, in degrees.
+    :type azimuth: float | numpy.ndarray
+    :param elevation_deg: Elevation angle, in degrees.
+    :type elevation_deg: float
+    :param x0: Origin x coordinate, defaults to 0.
+    :type x0: float, optional
+    :param y0: Origin y coordinate, defaults to 0.
+    :type y0: float, optional
+    :param z0: Origin z coordinate, defaults to 0.
+    :type z0: float, optional
+    :return: Tuple of x, y, z Cartesian coordinates.
+    :rtype: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
     """
 
     x = x0 + (range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
@@ -253,7 +244,20 @@ def cartesian_to_sweep(x: numpy.ndarray,
                        x0: float = 0,
                        y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]:
     """
-    Convert Cartesian coordinates (x, y) to polar coordinates (range, azimuth)
+    Convert Cartesian coordinates (x, y) to polar coordinates (range, azimuth).
+
+    :param x: Cartesian x coordinate.
+    :type x: numpy.ndarray
+    :param y: Cartesian y coordinate.
+    :type y: numpy.ndarray
+    :param elevation_deg: Elevation angle, in degrees.
+    :type elevation_deg: float
+    :param x0: Origin x coordinate, defaults to 0.
+    :type x0: float, optional
+    :param y0: Origin y coordinate, defaults to 0.
+    :type y0: float, optional
+    :return: Tuple of range and azimuth polar coordinates.
+    :rtype: tuple[numpy.ndarray, numpy.ndarray]
     """
 
     dx = x - x0
@@ -263,3 +267,64 @@ def cartesian_to_sweep(x: numpy.ndarray,
     azimuth = numpy.rad2deg(numpy.arctan2(dx, dy)) % 360
 
     return range, azimuth
+
+
+def _coord_to_index(coord: float | ArrayLike,
+                    lower_boundary: float,
+                    resolution: float,
+                    offset: float = 0) -> numpy.ndarray:
+    coord = numpy.asarray(coord)
+    return ((coord - lower_boundary + offset) // resolution).astype(int)
+
+
+def _coord_to_reversed_index(coord: float | ArrayLike,
+                             upper_boundary: float,
+                             resolution: float,
+                             offset: float = 0) -> numpy.ndarray:
+    coord = numpy.asarray(coord)
+    return ((upper_boundary - coord - offset) // resolution).astype(int) - 1
+
+
+def _index_to_coord(index: int | ArrayLike,
+                    lower_boundary: float,
+                    resolution: float,
+                    offset: float = 0) -> numpy.ndarray:
+    index = numpy.asarray(index).astype(float)
+    return index * resolution + lower_boundary + offset
+
+
+def _raw_to_grid_coordinates(coord: float | ArrayLike,
+                             lower_boundary: float,
+                             resolution: float,
+                             offset: float = 0) -> numpy.ndarray:
+    return _index_to_coord(_coord_to_index(coord, lower_boundary, resolution),
+                           lower_boundary,
+                           resolution,
+                           offset=offset)
+
+
+def _cell_sweep_boundaries(cartesian_mask: CellMask,
+                           radar: Radar,
+                           elevation: Elevation,
+                           dilate_px=0) -> tuple[float, float, float, float]:
+
+    x_grid, y_grid = numpy.meshgrid(cartesian_mask.array.x, cartesian_mask.array.y)
+
+    raw_range_grid, raw_azimuth_grid = cartesian_to_sweep(x_grid, y_grid, elevation.elevation_deg, radar.x, radar.y)
+
+    mask_indices = numpy.where(cartesian_mask.array.data)
+
+    range_min, range_max = _raw_to_grid_coordinates(numpy.asarray(
+        [raw_range_grid[mask_indices].min(), raw_range_grid[mask_indices].max()]),
+                                                    lower_boundary=elevation.range_min,
+                                                    resolution=elevation.resolution.range)
+
+    azimuth_min, azimuth_max = _raw_to_grid_coordinates(numpy.asarray(
+        [raw_azimuth_grid[mask_indices].min(), raw_azimuth_grid[mask_indices].max()]),
+                                                        lower_boundary=elevation.azimuth_min_deg,
+                                                        resolution=elevation.resolution.azimuth)
+
+    return (numpy.max([azimuth_min - dilate_px * elevation.resolution.azimuth, elevation.azimuth_min_deg]),
+            numpy.min([azimuth_max + dilate_px * elevation.resolution.azimuth, elevation.azimuth_max_deg]),
+            numpy.max([range_min - dilate_px * elevation.resolution.range, elevation.range_min]),
+            numpy.min([range_max + dilate_px * elevation.resolution.range, elevation.range_max]))
