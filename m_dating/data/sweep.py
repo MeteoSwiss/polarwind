@@ -88,19 +88,19 @@ class SweepSector:
 
     @property
     def azimuth_min_deg(self) -> float:
-        return float(self.array.coords["azimuth"].values.min() - self.elevation.resolution.azimuth)
+        return float(self.array.coords["azimuth"].values.min() - self.elevation.resolution.azimuth / 2)
 
     @property
     def azimuth_max_deg(self) -> float:
-        return float(self.array.coords["azimuth"].values.max() + self.elevation.resolution.azimuth)
+        return float(self.array.coords["azimuth"].values.max() + self.elevation.resolution.azimuth / 2)
 
     @property
     def range_min(self) -> float:
-        return float(self.array.coords["range"].values.min() - self.elevation.resolution.range)
+        return float(self.array.coords["range"].values.min() - self.elevation.resolution.range / 2)
 
     @property
     def range_max(self) -> float:
-        return float(self.array.coords["range"].values.max() + self.elevation.resolution.range)
+        return float(self.array.coords["range"].values.max() + self.elevation.resolution.range / 2)
 
     def azimuthal_pixel_size(self) -> xarray.DataArray:
         """Calculate the physical distance between adjacent pixels in azimuth."""

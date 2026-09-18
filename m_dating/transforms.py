@@ -5,7 +5,6 @@ import xarray
 from scipy.ndimage import binary_dilation
 from skimage.draw import polygon
 
-import matplotlib.pyplot as plt
 
 from m_dating.config.cell import CellPolygon
 from m_dating.config.radar import Elevation, Radar
@@ -79,8 +78,6 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
 )
         mask.data = binary_dilation(mask.data, structure=structure)
 
-    plt.savefig('debug/prova_2.png')
-    plt.close()
     return CellMask(id=cell_polygon.id, array=mask, resolution=resolution)
 
 
@@ -282,7 +279,7 @@ def _coord_to_reversed_index(coord: float | ArrayLike,
                              resolution: float,
                              offset: float = 0) -> numpy.ndarray:
     coord = numpy.asarray(coord)
-    return ((upper_boundary - coord - offset) // resolution).astype(int) - 1
+    return ((upper_boundary - coord - offset) // resolution).astype(int)
 
 
 def _index_to_coord(index: int | ArrayLike,
