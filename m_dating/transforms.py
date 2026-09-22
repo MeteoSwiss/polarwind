@@ -84,8 +84,7 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
 def cell_mask_to_sweep(cartesian_mask: CellMask,
                        radar: Radar,
                        elevation: Elevation,
-                       max_allowed_range: float,
-                       dilate_px: int = 0) -> SweepSector:
+                       max_allowed_range: float) -> SweepSector:
     """
     Project a Cartesian cell mask onto a radar sweep sector.
 
@@ -105,8 +104,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
 
     azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask,
                                                                             radar,
-                                                                            elevation,
-                                                                            dilate_px=dilate_px)
+                                                                            elevation)
 
     if range_min > max_allowed_range or range_min > elevation.range_max or range_max < elevation.range_min:
         return SweepSector(prod_name='cellmask',

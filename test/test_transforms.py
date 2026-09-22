@@ -21,9 +21,9 @@ def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> Cel
     return CellPolygon(id=cell_id, timestamp=datetime.now(), x=x, y=y)
 
 
-def _make_elevation(range_max: float = 50, azimuth_max_deg: float = 360) -> Elevation:
+def _make_elevation(elevation_deg: float = 0.0, range_max: float = 50, azimuth_max_deg: float = 360) -> Elevation:
     return Elevation(id=1,
-                     elevation_deg=0.0,
+                     elevation_deg=elevation_deg,
                      resolution=PolarResolution(range=1.0, azimuth=1.0),
                      nyquist=10.0,
                      range_min=0,
@@ -81,7 +81,6 @@ def test_make_cell_mask_dilation(dilate_px):
     # Test actual mask
     assert numpy.all(cell_mask.array.data)
 
-
 def test_make_cell_mask_grid_aligned_to_resolution_multiples():
     """Grid boundaries are aligned to multiples of the resolution, regardless of polygon offset."""
 
@@ -93,13 +92,14 @@ def test_make_cell_mask_grid_aligned_to_resolution_multiples():
     assert cell_mask.bottom_boundary % 1.0 == 0
 
 
-def test_cell_mask_to_sweep_projects_rectangular_mask():
+@pytest.mark.parametrize("elevation_deg", [pytest.param(0.0, id="elevation 0 deg"), pytest.param(45.0, id="elevation 45 deg")])
+def test_cell_mask_to_sweep_projects_rectangular_mask(elevation_deg):
     """The cell mask should be projected onto the sweep grid, preserving the masked region.
     The cell mask is rectangular both in cartesian and in polar coordinates"""
 
     # given
     radar = Radar(name="r1", x=-4.5, y=1.5, height=0.0)
-    elevation = _make_elevation()
+    elevation = _make_elevation(elevation_deg)
     _az_res = elevation.resolution.azimuth
     _rg_res = elevation.resolution.range
 
@@ -119,8 +119,8 @@ def test_cell_mask_to_sweep_projects_rectangular_mask():
     assert sector.azimuth_min_deg == (90 - numpy.rad2deg(numpy.arctan2(_dy, _dx_min))) // _az_res
     assert sector.azimuth_max_deg == (90 - numpy.rad2deg(numpy.arctan2(-_dy,_dx_min))) // _az_res + _az_res
 
-    assert sector.range_min == _dx_min
-    assert sector.range_max ==  numpy.sqrt(_dx_max**2 + _dy*2) // _rg_res + _rg_res
+    assert sector.range_min == (_dx_min / numpy.cos(numpy.deg2rad(elevation_deg))) // _rg_res
+    assert sector.range_max ==  (numpy.sqrt(_dx_max**2 + _dy*2) / numpy.cos(numpy.deg2rad(elevation_deg))) // _rg_res + _rg_res
 
     _expected_ranges = numpy.arange(sector.range_min + _rg_res / 2, sector.range_max, _rg_res)
     _expected_azimuths =  numpy.arange(sector.azimuth_min_deg + _az_res / 2, sector.azimuth_max_deg, _az_res)
@@ -129,11 +129,10 @@ def test_cell_mask_to_sweep_projects_rectangular_mask():
 
     assert numpy.all(sector.array.data)
 
-
 def test_cell_mask_to_sweep_projects_not_rectangular_mask():
     """The cell mask should be projected onto the sweep grid, preserving the masked region.
     The cell mask is rectangular in cartesian coordinates, but not in polar ones.
-    Along the x-direction, the radar is close to the cartesian rectangle, which is elongated"""
+    The radar is close to the cartesian rectangle, which is elongated in the x-direction"""
 
     # given
     radar = Radar(name="r1", x=-4.5, y=1.5, height=0.0)
@@ -180,12 +179,10 @@ def test_cell_mask_to_sweep_projects_not_rectangular_mask():
     numpy.all(~sector.array.sel(range=sector.array.range.max(), azimuth=slice(_max_masked_azimuth_far_range + _az_res, sector.array.azimuth.max())))
 
 
-
-
 def test_cell_mask_to_sweep_out_of_range_returns_empty_sector():
     """When the mask is beyond max_allowed_range, an empty sector should be returned."""
 
-    cell_polygon = _make_polygon([0, 2, 2, 0], [0, 0, 2, 2])
+    cell_polygon = _make_polygon([0.5, 2.5, 2.5, 0], [0.5, 0.5, 2.5, 2.5])
     cell_mask = make_cell_mask(cell_polygon, resolution=1.0)
     radar = Radar(name="r1", x=0.0, y=-10.0, height=0.0)
     elevation = _make_elevation()
@@ -194,18 +191,3 @@ def test_cell_mask_to_sweep_out_of_range_returns_empty_sector():
 
     assert sector.array.shape == (0, 0)
     assert sector.cell_id == "cell1"
-
-
-def test_cell_mask_to_sweep_dilate_px_pads_sector():
-    """Dilating the sweep sector should widen the azimuth/range extent of the projected mask."""
-
-    cell_polygon = _make_polygon([0, 2, 2, 0], [0, 0, 2, 2])
-    cell_mask = make_cell_mask(cell_polygon, resolution=1.0)
-    radar = Radar(name="r1", x=0.0, y=-10.0, height=0.0)
-    elevation = _make_elevation()
-
-    undilated = cell_mask_to_sweep(cell_mask, radar, elevation, max_allowed_range=50, dilate_px=0)
-    dilated = cell_mask_to_sweep(cell_mask, radar, elevation, max_allowed_range=50, dilate_px=2)
-
-    assert dilated.array.range.size >= undilated.array.range.size
-    assert dilated.array.azimuth.size >= undilated.array.azimuth.size
