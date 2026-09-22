@@ -11,10 +11,12 @@ from datetime import datetime
 import numpy
 import matplotlib
 import pytest
+import xarray
 
 from m_dating.config.cell import CellPolygon
 from m_dating.config.radar import Elevation, PolarResolution, Radar
-from m_dating.transforms import cell_mask_to_sweep, make_cell_mask
+from m_dating.data.sweep import SweepData, SweepSector
+from m_dating.transforms import apply_sweep_mask, cell_mask_to_sweep, make_cell_mask
 
 
 def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> CellPolygon:
@@ -129,6 +131,7 @@ def test_cell_mask_to_sweep_projects_rectangular_mask(elevation_deg):
 
     assert numpy.all(sector.array.data)
 
+
 def test_cell_mask_to_sweep_projects_not_rectangular_mask():
     """The cell mask should be projected onto the sweep grid, preserving the masked region.
     The cell mask is rectangular in cartesian coordinates, but not in polar ones.
@@ -191,3 +194,99 @@ def test_cell_mask_to_sweep_out_of_range_returns_empty_sector():
 
     assert sector.array.shape == (0, 0)
     assert sector.cell_id == "cell1"
+
+
+def _make_sweep_data(azimuths, ranges, data, radar=None, elevation=None, prod_name="prod", timestamp=None):
+    array = xarray.DataArray(numpy.asarray(data, dtype=float),
+                             coords={
+                                 "azimuth": azimuths,
+                                 "range": ranges
+                             },
+                             dims=["azimuth", "range"])
+    return SweepData(prod_name=prod_name,
+                     timestamp=timestamp or datetime.now(),
+                     radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
+                     elevation=elevation or _make_elevation(),
+                     array=array)
+
+
+def _make_sweep_sector_mask(azimuths, ranges, mask_data, cell_id="cell1", radar=None, elevation=None):
+    array = xarray.DataArray(numpy.asarray(mask_data, dtype=bool),
+                             coords={
+                                 "azimuth": azimuths,
+                                 "range": ranges
+                             },
+                             dims=["azimuth", "range"])
+    return SweepSector(prod_name="cellmask",
+                       radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
+                       elevation=elevation or _make_elevation(),
+                       array=array,
+                       cell_id=cell_id)
+
+
+def test_apply_sweep_mask_cuts_coordinate_span_and_sets_masked_values_to_nan():
+    """Mask cuts array to mask given coordinate span;
+    then, values outside the mask should be set to NaN,
+    masked-in values preserved."""
+
+    # given
+    azimuths = [0.5,1.5, 2.5, 3.5,4.5]
+    ranges = [5,10,15,20]
+    sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2, 3, 4]]*5)
+
+    # when
+    cell_azimuths = [1.5, 2.5, 3.5]
+    cell_ranges = [10,15]
+    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges,
+                                        [[True, False], [False, True], [False, False]])
+
+    # then
+    result = apply_sweep_mask(sweep_data, cell_mask)
+    expected = numpy.array([[2.0, numpy.nan], [numpy.nan, 3.0], [numpy.nan, numpy.nan]])
+    numpy.testing.assert_array_equal(result.array.data, expected)
+
+
+def test_apply_sweep_mask_reindexes_to_mask_grid():
+    """Sweep data should be reindexed onto the mask's azimuth/range grid, filling gaps with NaN."""
+
+    # given
+    azimuths = [1.5, 2.5]
+    ranges = [10,15]
+    sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2], [3, 4]])
+
+    # when
+    # cell mask contains azimuth 100 and range 100 which are not present in sweep_data
+    cell_azimuths = [2.5, 100]
+    cell_ranges = [10, 15, 100]
+    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges,
+                                        [[True, True, True]]*2)
+
+    # then
+    result = apply_sweep_mask(sweep_data, cell_mask)
+    expected = numpy.array([[3.0, 4.0, numpy.nan], [numpy.nan, numpy.nan, numpy.nan]])
+    numpy.testing.assert_array_equal(result.array.data, expected)
+
+
+def test_apply_sweep_mask_preserves_metadata():
+    """The resulting sector should carry over the sweep data's metadata and the mask's cell id."""
+
+    azimuths = [1.0, 2.0]
+    ranges = [10.0, 20.0]
+
+    radar = Radar(name="r2", x=1.0, y=2.0, height=3.0)
+    elevation = _make_elevation()
+    timestamp = datetime(2024, 1, 1)
+
+    sweep_data = _make_sweep_data(azimuths, ranges, [[1.0, 2.0], [3.0, 4.0]],
+                                  radar=radar, elevation=elevation,
+                                  prod_name="myprod", timestamp=timestamp)
+    cell_mask = _make_sweep_sector_mask(azimuths, ranges, [[True, True], [True, True]],
+                                        cell_id="cell42")
+
+    result = apply_sweep_mask(sweep_data, cell_mask)
+
+    assert result.prod_name == "myprod"
+    assert result.radar == radar
+    assert result.elevation == elevation
+    assert result.timestamp == timestamp
+    assert result.cell_id == "cell42"
