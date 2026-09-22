@@ -9,14 +9,14 @@ SPDX-License-Identifier: BSD-3-Clause
 from datetime import datetime
 
 import numpy
-import matplotlib
 import pytest
 import xarray
 
 from m_dating.config.cell import CellPolygon
 from m_dating.config.radar import Elevation, PolarResolution, Radar
 from m_dating.data.sweep import SweepData, SweepSector
-from m_dating.transforms import apply_sweep_mask, cell_mask_to_sweep, make_cell_mask
+from m_dating.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
+                                 make_cell_mask, sweep_to_cartesian)
 
 
 def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> CellPolygon:
@@ -32,6 +32,40 @@ def _make_elevation(elevation_deg: float = 0.0, range_max: float = 50, azimuth_m
                      range_max=range_max,
                      azimuth_min_deg=0,
                      azimuth_max_deg=azimuth_max_deg)
+
+
+def _make_sweep_data(azimuths, ranges, data, radar=None, elevation=None, prod_name="prod", timestamp=None):
+    array = xarray.DataArray(numpy.asarray(data, dtype=float),
+                             coords={
+                                 "azimuth": azimuths,
+                                 "range": ranges
+                             },
+                             dims=["azimuth", "range"])
+    return SweepData(prod_name=prod_name,
+                     timestamp=timestamp or datetime.now(),
+                     radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
+                     elevation=elevation or _make_elevation(),
+                     array=array)
+
+
+def _make_sweep_sector_mask(azimuths, ranges, mask_data, cell_id="cell1", radar=None, elevation=None):
+    array = xarray.DataArray(numpy.asarray(mask_data, dtype=bool),
+                             coords={
+                                 "azimuth": azimuths,
+                                 "range": ranges
+                             },
+                             dims=["azimuth", "range"])
+    return SweepSector(prod_name="cellmask",
+                       radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
+                       elevation=elevation or _make_elevation(),
+                       array=array,
+                       cell_id=cell_id)
+
+
+def _cartesian_distance(range_a, azimuth_a, range_b, azimuth_b, elevation_deg):
+    x_a, y_a, z_a = sweep_to_cartesian(range_a, azimuth_a, elevation_deg)
+    x_b, y_b, z_b = sweep_to_cartesian(range_b, azimuth_b, elevation_deg)
+    return float(numpy.sqrt((x_b - x_a)**2 + (y_b - y_a)**2 + (z_b - z_a)**2))
 
 
 @pytest.mark.parametrize("polygon_x, polygon_y, resolution, expected_x, expected_y, expected_data", [
@@ -82,6 +116,7 @@ def test_make_cell_mask_dilation(dilate_px):
 
     # Test actual mask
     assert numpy.all(cell_mask.array.data)
+
 
 def test_make_cell_mask_grid_aligned_to_resolution_multiples():
     """Grid boundaries are aligned to multiples of the resolution, regardless of polygon offset."""
@@ -196,47 +231,19 @@ def test_cell_mask_to_sweep_out_of_range_returns_empty_sector():
     assert sector.cell_id == "cell1"
 
 
-def _make_sweep_data(azimuths, ranges, data, radar=None, elevation=None, prod_name="prod", timestamp=None):
-    array = xarray.DataArray(numpy.asarray(data, dtype=float),
-                             coords={
-                                 "azimuth": azimuths,
-                                 "range": ranges
-                             },
-                             dims=["azimuth", "range"])
-    return SweepData(prod_name=prod_name,
-                     timestamp=timestamp or datetime.now(),
-                     radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
-                     elevation=elevation or _make_elevation(),
-                     array=array)
-
-
-def _make_sweep_sector_mask(azimuths, ranges, mask_data, cell_id="cell1", radar=None, elevation=None):
-    array = xarray.DataArray(numpy.asarray(mask_data, dtype=bool),
-                             coords={
-                                 "azimuth": azimuths,
-                                 "range": ranges
-                             },
-                             dims=["azimuth", "range"])
-    return SweepSector(prod_name="cellmask",
-                       radar=radar or Radar(name="r1", x=0.0, y=0.0, height=0.0),
-                       elevation=elevation or _make_elevation(),
-                       array=array,
-                       cell_id=cell_id)
-
-
 def test_apply_sweep_mask_cuts_coordinate_span_and_sets_masked_values_to_nan():
     """Mask cuts array to mask given coordinate span;
     then, values outside the mask should be set to NaN,
     masked-in values preserved."""
 
     # given
-    azimuths = [0.5,1.5, 2.5, 3.5,4.5]
-    ranges = [5,10,15,20]
+    azimuths = [0.5, 1.5, 2.5, 3.5, 4.5]
+    ranges = [5, 10, 15, 20]
     sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2, 3, 4]]*5)
 
     # when
     cell_azimuths = [1.5, 2.5, 3.5]
-    cell_ranges = [10,15]
+    cell_ranges = [10, 15]
     cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges,
                                         [[True, False], [False, True], [False, False]])
 
@@ -290,3 +297,119 @@ def test_apply_sweep_mask_preserves_metadata():
     assert result.elevation == elevation
     assert result.timestamp == timestamp
     assert result.cell_id == "cell42"
+
+
+@pytest.mark.parametrize("range_a, azimuth_a, range_b, azimuth_b, elevation_deg, expected", [
+    pytest.param(10.0, 45.0, 10.0, 45.0, 0.0, 0.0, id="same point is zero"),
+    pytest.param(5.0, 90.0, 15.0, 90.0, 0.0, 10.0, id="same azimuth equals range difference"),
+    pytest.param(10.0, 0.0, 10.0, 180.0, 0.0, 20.0, id="opposite azimuths at zero elevation"),
+    pytest.param(10.0, 0.0, 10.0, 90.0, 0.0, 10.0 * numpy.sqrt(2), id="perpendicular azimuths"),
+    pytest.param(12.0, 30.0, 8.0, 200.0, 15.0,
+                 _cartesian_distance(12.0, 30.0, 8.0, 200.0, 15.0), id="matches cartesian conversion"),
+])
+def test_distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg, expected):
+    """Distance between two points on a sweep should match the expected Euclidean distance."""
+
+    distance = distance_on_sweep(range_a=range_a, azimuth_a=azimuth_a, range_b=range_b, azimuth_b=azimuth_b,
+                                 elevation_deg=elevation_deg)
+
+    assert distance == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("range, azimuth, elevation_deg, expected_x, expected_y, expected_z", [
+    pytest.param(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, id="zero range is origin"),
+    pytest.param(10.0, 0.0, 0.0, 0.0, 10.0, 0.0, id="azimuth 0 points north (+y)"),
+    pytest.param(10.0, 90.0, 0.0, 10.0, 0.0, 0.0, id="azimuth 90 points east (+x)"),
+    pytest.param(10.0, 180.0, 0.0, 0.0, -10.0, 0.0, id="azimuth 180 points south (-y)"),
+    pytest.param(10.0, 270.0, 0.0, -10.0, 0.0, 0.0, id="azimuth 270 points west (-x)"),
+    pytest.param(10.0, 0.0, 45.0, 0.0, 10.0 * numpy.cos(numpy.deg2rad(45.0)), 10.0 * numpy.sin(numpy.deg2rad(45.0)),
+                 id="elevation 45 splits horizontal and vertical components"),
+    pytest.param(10.0, 30.0, 40.0,
+                 10.0 * numpy.sin(numpy.deg2rad(30.0)) * numpy.cos(numpy.deg2rad(40.0)),
+                 10.0 * numpy.cos(numpy.deg2rad(30.0)) * numpy.cos(numpy.deg2rad(40.0)),
+                 10.0 * numpy.sin(numpy.deg2rad(40.0)),
+                 id="elevation 40 azimuth 30"),
+])
+def test_sweep_to_cartesian(range, azimuth, elevation_deg, expected_x, expected_y, expected_z):
+    """Polar coordinates should convert to the expected Cartesian axes."""
+
+    x, y, z = sweep_to_cartesian(range, azimuth, elevation_deg)
+
+    assert x == pytest.approx(expected_x, abs=1e-9)
+    assert y == pytest.approx(expected_y, abs=1e-9)
+    assert z == pytest.approx(expected_z, abs=1e-9)
+
+
+def test_sweep_to_cartesian_applies_origin_offset():
+    """The origin offset should be added to the converted coordinates."""
+
+    x, y, z = sweep_to_cartesian(range=10.0, azimuth=90.0, elevation_deg=0.0, x0=1.0, y0=2.0, z0=3.0)
+
+    assert x == pytest.approx(11.0)
+    assert y == pytest.approx(2.0)
+    assert z == pytest.approx(3.0)
+
+
+def test_sweep_to_cartesian_accepts_arrays():
+    """Array inputs should be converted element-wise."""
+
+    ranges = numpy.array([10.0, 10.0])
+    azimuths = numpy.array([0.0, 90.0])
+
+    x, y, z = sweep_to_cartesian(ranges, azimuths, elevation_deg=0.0)
+
+    numpy.testing.assert_allclose(x, [0.0, 10.0], atol=1e-9)
+    numpy.testing.assert_allclose(y, [10.0, 0.0], atol=1e-9)
+    numpy.testing.assert_allclose(z, [0.0, 0.0], atol=1e-9)
+
+
+@pytest.mark.parametrize("x, y, elevation_deg, expected_range, expected_azimuth", [
+    pytest.param(0.0, 10.0, 0.0, 10.0, 0.0, id="+y is azimuth 0"),
+    pytest.param(10.0, 0.0, 0.0, 10.0, 90.0, id="+x is azimuth 90"),
+    pytest.param(0.0, -10.0, 0.0, 10.0, 180.0, id="-y is azimuth 180"),
+    pytest.param(-10.0, 0.0, 0.0, 10.0, 270.0, id="-x is azimuth 270"),
+    pytest.param(0.0, 0.0, 0.0, 0.0, 0.0, id="origin has zero range"),
+    pytest.param(0.0, 10.0, 45.0, 10.0 / numpy.cos(numpy.deg2rad(45.0)), 0.0, id="elevation increases range"),
+    pytest.param(3.0, 4.0, 30.0, 5.0 / numpy.cos(numpy.deg2rad(30.0)), numpy.rad2deg(numpy.arctan2(3.0, 4.0)),
+                 id="mixed x and y with elevation"),
+])
+def test_cartesian_to_sweep(x, y, elevation_deg, expected_range, expected_azimuth):
+    """Cartesian coordinates should convert to the expected polar range and azimuth."""
+
+    range_, azimuth = cartesian_to_sweep(numpy.asarray(x), numpy.asarray(y), elevation_deg)
+
+    assert range_ == pytest.approx(expected_range, abs=1e-9)
+    assert azimuth == pytest.approx(expected_azimuth, abs=1e-9)
+
+
+def test_cartesian_to_sweep_applies_origin_offset():
+    """The origin offset should be subtracted before converting to polar coordinates."""
+
+    range_, azimuth = cartesian_to_sweep(x=numpy.asarray(11.0), y=numpy.asarray(2.0), elevation_deg=0.0, x0=1.0, y0=2.0)
+
+    assert range_ == pytest.approx(10.0)
+    assert azimuth == pytest.approx(90.0)
+
+
+def test_cartesian_to_sweep_accepts_arrays():
+    """Array inputs should be converted element-wise."""
+
+    x = numpy.array([0.0, 10.0])
+    y = numpy.array([10.0, 0.0])
+
+    range_, azimuth = cartesian_to_sweep(x, y, elevation_deg=0.0)
+
+    numpy.testing.assert_allclose(range_, [10.0, 10.0], atol=1e-9)
+    numpy.testing.assert_allclose(azimuth, [0.0, 90.0], atol=1e-9)
+
+
+def test_cartesian_to_sweep_is_inverse_of_sweep_to_cartesian():
+    """Round-tripping through sweep_to_cartesian and back should recover the original range/azimuth."""
+
+    range_in, azimuth_in, elevation_deg = 12.0, 233.0, 20.0
+
+    x, y, _ = sweep_to_cartesian(range_in, azimuth_in, elevation_deg)
+    range_out, azimuth_out = cartesian_to_sweep(numpy.asarray(x), numpy.asarray(y), elevation_deg)
+
+    assert range_out == pytest.approx(range_in)
+    assert azimuth_out == pytest.approx(azimuth_in)
