@@ -14,10 +14,6 @@ class CellMaskSettings(BaseModel):
         default=2,
         description="Dilation applied to the cell mask in Cartesian coordinates [pixels].",
     )
-    sector_dilation_px: int = Field(
-        default=2,
-        description="Dilation applied to the cell mask in polar (sector) coordinates [pixels].",
-    )
     max_range: float = Field(
         default=140_000.0,
         gt=0,
