@@ -69,7 +69,7 @@ def calculate_pattern_vector_mask(
     return mask
 
 
-def _get_principal_axes_length(x_group, y_group) -> tuple[float, float]:
+def _get_principal_axes_length(x_group: numpy.ndarray, y_group: numpy.ndarray) -> tuple[float, float]:
 
     x_group_centered = x_group - x_group.mean()
     y_group_centered = y_group - y_group.mean()

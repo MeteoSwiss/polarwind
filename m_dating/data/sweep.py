@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import numpy
 import xarray
-from typing import Optional
+from typing import Self
 
 from pydantic import BaseModel, model_validator, ConfigDict
 
@@ -22,7 +22,7 @@ class SweepDataInput(BaseModel):
     array: numpy.ndarray
 
     @model_validator(mode="after")
-    def validate(self):
+    def validate_array(self) -> Self:
         if not numpy.issubdtype(self.array.dtype, numpy.number):
             raise ValueError("Expected a numeric array")
         if self.array.ndim != 2:

@@ -343,7 +343,7 @@ def test_sweep_to_cartesian(range, azimuth, elevation_deg, expected_x, expected_
 def test_sweep_to_cartesian_applies_origin_offset():
     """The origin offset should be added to the converted coordinates."""
 
-    x, y, z = sweep_to_cartesian(range=10.0, azimuth=90.0, elevation_deg=0.0, x0=1.0, y0=2.0, z0=3.0)
+    x, y, z = sweep_to_cartesian(range_=10.0, azimuth=90.0, elevation_deg=0.0, x0=1.0, y0=2.0, z0=3.0)
 
     assert x == pytest.approx(11.0)
     assert y == pytest.approx(2.0)

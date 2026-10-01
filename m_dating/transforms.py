@@ -3,7 +3,7 @@ from numpy.typing import ArrayLike
 import xarray
 
 from scipy.ndimage import binary_dilation
-from skimage.draw import polygon
+from skimage.draw import polygon # pylint: disable=no-name-in-module
 
 
 from m_dating.config.cell import CellPolygon
@@ -27,39 +27,32 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
     """
 
     # Set mask borders as multiples of resolution
-    x_min = float(
-        _raw_to_grid_coordinates(min(cell_polygon.x),
-                                 lower_boundary=0,
-                                 resolution=resolution,
-                                 offset=-dilate_px * resolution))
-
-    x_max = float(
-        _raw_to_grid_coordinates(max(cell_polygon.x),
-                                 lower_boundary=0,
-                                 resolution=resolution,
-                                 offset=(1 + dilate_px) * resolution))
-
-    y_min = float(
-        _raw_to_grid_coordinates(min(cell_polygon.y),
-                                 lower_boundary=0,
-                                 resolution=resolution,
-                                 offset=-dilate_px * resolution))
-
-    y_max = float(
-        _raw_to_grid_coordinates(max(cell_polygon.y),
-                                 lower_boundary=0,
-                                 resolution=resolution,
-                                 offset=(1 + dilate_px) * resolution))
+    x_min, x_max = _axis_bounds(cell_polygon.x, resolution, dilate_px)
+    y_min, y_max = _axis_bounds(cell_polygon.y, resolution, dilate_px)
 
     x_coords = numpy.arange(x_min + 0.5 * resolution, x_max + 0.5 * resolution, resolution)
     y_coords = numpy.arange(y_min + 0.5 * resolution, y_max + 0.5 * resolution, resolution)
+
+    mask = _rasterize_cell_polygon(cell_polygon, x_min, y_max, resolution, x_coords, y_coords)
+
+    if dilate_px > 0:
+        structure = numpy.ones(
+            (2 * dilate_px + 1, 2 * dilate_px + 1),
+            dtype=bool,
+)
+        mask.data = binary_dilation(mask.data, structure=structure)
+
+    return CellMask(id=cell_polygon.id, array=mask, resolution=resolution)
+
+
+def _rasterize_cell_polygon(cell_polygon: CellPolygon, x_min: float, y_max: float, resolution: float,
+                            x_coords: numpy.ndarray, y_coords: numpy.ndarray) -> xarray.DataArray:
     shape = (len(y_coords), len(x_coords))
 
-    polygon_x = numpy.asarray(cell_polygon.x)
-    polygon_y = numpy.asarray(cell_polygon.y)
-
-    polygon_x_index = _coord_to_index(polygon_x, lower_boundary=x_min, resolution=resolution)
-    polygon_y_index = _coord_to_reversed_index(polygon_y, upper_boundary=y_max, resolution=resolution)
+    polygon_x_index = _coord_to_index(numpy.asarray(cell_polygon.x), lower_boundary=x_min, resolution=resolution)
+    polygon_y_index = _coord_to_reversed_index(numpy.asarray(cell_polygon.y),
+                                               upper_boundary=y_max,
+                                               resolution=resolution)
 
     y_index, x_index = polygon(polygon_y_index, polygon_x_index, shape=shape)
 
@@ -71,14 +64,7 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
                             dims=["y", "x"])
     mask.data[y_index, x_index] = True
 
-    if dilate_px > 0:
-        structure = numpy.ones(
-            (2 * dilate_px + 1, 2 * dilate_px + 1),
-            dtype=bool,
-)
-        mask.data = binary_dilation(mask.data, structure=structure)
-
-    return CellMask(id=cell_polygon.id, array=mask, resolution=resolution)
+    return mask
 
 
 def cell_mask_to_sweep(cartesian_mask: CellMask,
@@ -123,6 +109,20 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
     range_coords = numpy.arange(range_min + elevation.resolution.range / 2,
                                 range_max + elevation.resolution.range * 3 / 2, elevation.resolution.range)
 
+    mask = _project_cartesian_mask_onto_sector(cartesian_mask, radar, elevation, azimuth_coords, range_coords)
+
+    return SweepSector(
+        prod_name='cellmask',
+        array=mask,
+        radar=radar,
+        elevation=elevation,
+        cell_id=cartesian_mask.id,
+    )
+
+
+def _project_cartesian_mask_onto_sector(cartesian_mask: CellMask, radar: Radar, elevation: Elevation,
+                                        azimuth_coords: numpy.ndarray,
+                                        range_coords: numpy.ndarray) -> xarray.DataArray:
     range_grid, azimuth_grid = numpy.meshgrid(range_coords, azimuth_coords)
 
     x_grid, y_grid, _ = sweep_to_cartesian(range_grid, azimuth_grid, elevation.elevation_deg, radar.x, radar.y)
@@ -143,13 +143,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
                             dims=["azimuth", "range"])
     mask.data[numpy.where(valid_indices)] = cartesian_mask.array.data[y_index[valid_indices], x_index[valid_indices]]
 
-    return SweepSector(
-        prod_name='cellmask',
-        array=mask,
-        radar=radar,
-        elevation=elevation,
-        cell_id=cartesian_mask.id,
-    )
+    return mask
 
 
 def apply_sweep_mask(sweep_data: SweepData, cell_mask: SweepSector) -> SweepSector:
@@ -201,7 +195,7 @@ def distance_on_sweep(range_a: float, azimuth_a: float, range_b: float, azimuth_
     return float(numpy.sqrt((x_b - x_a)**2 + (y_b - y_a)**2 + (z_b - z_a)**2))
 
 
-def sweep_to_cartesian(range: float | numpy.ndarray,
+def sweep_to_cartesian(range_: float | numpy.ndarray,
                        azimuth: float | numpy.ndarray,
                        elevation_deg: float,
                        x0: float = 0,
@@ -210,8 +204,8 @@ def sweep_to_cartesian(range: float | numpy.ndarray,
     """
     Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z).
 
-    :param range: Range, in meters.
-    :type range: float | numpy.ndarray
+    :param range_: Range, in meters.
+    :type range_: float | numpy.ndarray
     :param azimuth: Azimuth, in degrees.
     :type azimuth: float | numpy.ndarray
     :param elevation_deg: Elevation angle, in degrees.
@@ -226,9 +220,9 @@ def sweep_to_cartesian(range: float | numpy.ndarray,
     :rtype: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
     """
 
-    x = x0 + (range * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
-    y = y0 + (range * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
-    z = z0 + (range * numpy.sin(numpy.deg2rad(elevation_deg)))
+    x = x0 + (range_ * numpy.sin(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
+    y = y0 + (range_ * numpy.cos(numpy.deg2rad(azimuth)) * numpy.cos(numpy.deg2rad(elevation_deg)))
+    z = z0 + (range_ * numpy.sin(numpy.deg2rad(elevation_deg)))
 
     return x, y, z
 
@@ -258,10 +252,10 @@ def cartesian_to_sweep(x: numpy.ndarray,
     dx = x - x0
     dy = y - y0
 
-    range = numpy.sqrt(dx**2 + dy**2) / numpy.cos(numpy.deg2rad(elevation_deg))
+    range_ = numpy.sqrt(dx**2 + dy**2) / numpy.cos(numpy.deg2rad(elevation_deg))
     azimuth = numpy.rad2deg(numpy.arctan2(dx, dy)) % 360
 
-    return range, azimuth
+    return range_, azimuth
 
 
 def _coord_to_index(coord: float | ArrayLike,
@@ -298,10 +292,20 @@ def _raw_to_grid_coordinates(coord: float | ArrayLike,
                            offset=offset)
 
 
+def _axis_bounds(coords: ArrayLike, resolution: float, dilate_px: int) -> tuple[float, float]:
+    axis_min = float(
+        _raw_to_grid_coordinates(numpy.min(coords), lower_boundary=0, resolution=resolution,
+                                 offset=-dilate_px * resolution))
+    axis_max = float(
+        _raw_to_grid_coordinates(numpy.max(coords), lower_boundary=0, resolution=resolution,
+                                 offset=(1 + dilate_px) * resolution))
+    return axis_min, axis_max
+
+
 def _cell_sweep_boundaries(cartesian_mask: CellMask,
                            radar: Radar,
                            elevation: Elevation,
-                           dilate_px=0) -> tuple[float, float, float, float]:
+                           dilate_px: int = 0) -> tuple[float, float, float, float]:
 
     x_grid, y_grid = numpy.meshgrid(cartesian_mask.array.x, cartesian_mask.array.y)
 

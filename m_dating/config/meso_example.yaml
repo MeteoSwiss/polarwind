@@ -3,4 +3,13 @@ preproc_settings:
   convolution_upper_range: 20500
 
 azimuthal_shear_settings:
-  correction_nyquist_fraction_threshold: 1.0
+    correction_nyquist_fraction_threshold: 1.0
+    correction_min_size_px: 3
+
+
+meso_detection_settings:
+  second_radar_criterion:
+    near: False
+
+cell_mask_settings:
+  cartesian_mask_dilation_px: 2

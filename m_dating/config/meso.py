@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 from pydantic import BaseModel, Field, model_validator
+from typing import Self
+
 
 
 class CellMaskSettings(BaseModel):
@@ -61,7 +63,7 @@ class RangeThreshold(BaseModel):
     )
 
     @model_validator(mode="after")
-    def validate_ranges(self):
+    def validate_ranges(self) -> Self:
         if self.range_near >= self.range_far:
             raise ValueError("range_near must be smaller than range_far")
         return self

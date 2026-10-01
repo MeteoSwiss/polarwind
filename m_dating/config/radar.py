@@ -23,12 +23,12 @@ class Elevation(BaseModel):
     azimuth_min_deg: float = 0
     azimuth_max_deg: float = 360
 
-    @computed_field
+    @computed_field # type: ignore[prop-decorator]
     @property
     def range_nbins(self) -> int:
         return int((self.range_max - self.range_min) // self.resolution.range)
 
-    @computed_field
+    @computed_field # type: ignore[prop-decorator]
     @property
     def azimuth_nbins(self) -> int:
         return int((self.azimuth_max_deg - self.azimuth_min_deg) // self.resolution.azimuth)
