@@ -13,25 +13,15 @@ import pytest
 import xarray
 
 from m_dating.config.cell import CellPolygon
-from m_dating.config.radar import Elevation, PolarResolution, Radar
+from m_dating.config.radar import Radar
 from m_dating.data.sweep import SweepData, SweepSector
 from m_dating.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
                                  make_cell_mask, sweep_to_cartesian)
+from test.utils import make_elevation as _make_elevation
 
 
 def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> CellPolygon:
     return CellPolygon(id=cell_id, timestamp=datetime.now(), x=x, y=y)
-
-
-def _make_elevation(elevation_deg: float = 0.0, range_max: float = 50, azimuth_max_deg: float = 360) -> Elevation:
-    return Elevation(id=1,
-                     elevation_deg=elevation_deg,
-                     resolution=PolarResolution(range=1.0, azimuth=1.0),
-                     nyquist=10.0,
-                     range_min=0,
-                     range_max=range_max,
-                     azimuth_min_deg=0,
-                     azimuth_max_deg=azimuth_max_deg)
 
 
 def _make_sweep_data(azimuths, ranges, data, radar=None, elevation=None, prod_name="prod", timestamp=None):
