@@ -7,26 +7,26 @@ SPDX-License-Identifier: BSD-3-Clause
 """
 
 import numpy
+import pytest
 import xarray
 
-from m_dating.config.meso import PreprocSettings
+from m_dating.config.meso import AzimuthalShearSettings, PreprocSettings
 from m_dating.data.sweep import SweepSector
-from m_dating.meso.azimuthal_shear import preprocess_dealiased_velocity
+from m_dating.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
 from test.utils import make_elevation, make_radar
 
 
-def _make_sector(azimuths, ranges, data) -> SweepSector:
+def _make_sector(azimuths, ranges, data, resolution_azimuth: float = 1.0) -> SweepSector:
     array = xarray.DataArray(numpy.asarray(data, dtype=float),
                              dims=("azimuth", "range"),
                              coords={
                                  "azimuth": azimuths,
                                  "range": ranges,
                              })
-    return SweepSector(prod_name="DV",
-                       radar=make_radar(),
-                       elevation=make_elevation(range_max=max(ranges) + 0.5, azimuth_max_deg=max(azimuths) + 0.5),
-                       array=array,
-                       cell_id="cell1")
+    elevation = make_elevation(range_max=max(ranges) + 0.5,
+                               azimuth_max_deg=max(azimuths) + 0.5,
+                               resolution_azimuth=resolution_azimuth)
+    return SweepSector(prod_name="DV", radar=make_radar(), elevation=elevation, array=array, cell_id="cell1")
 
 
 def test_preprocess_dealiased_velocity_skips_convolution_when_out_of_range():
@@ -51,3 +51,55 @@ def test_preprocess_dealiased_velocity_convolves_short_range_bins_only():
 
     expected = numpy.array([[4 / 3, 24 / 9, 5.0, 7.0]] * 3)
     numpy.testing.assert_allclose(result.array.data, expected)
+
+
+@pytest.mark.parametrize(
+    "data, correction_min_size_px, expected",
+    [
+        pytest.param([[1.0], [1.0], [2.0], [3.0], [4.0]], 3, [0, 0.5, 1, 1, 1],
+                    id="linear_ramp_no_correction"),
+        pytest.param([[0], [10], [20], [30], [40]], 3, [10, 10, 10, 10, 10],
+                    id="linear_derivative_at_nyquist_velocity_no_correction"),
+        pytest.param([[0.0], [1.0], [2.0], [1.0], [0.0]], 3, [1, 1, 0, -1, -1], id="peak_no_correction"),
+        pytest.param([[0.0], [0.0], [0.0], [0.0], [0.0]], 3, [0]*5, id="constant_zero_shear"),
+        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]], 1, [0, 4.5, 0, -4.5, 0],
+                    id="dealiasing_correction_applied_in_both_directions"),
+        pytest.param([[0.0], [11.0], [22.0], [33.0], [44.0]], 1, [-9, -9, -9, -9, -9],
+                    id="multiple_dealiasing_corrections"),
+        pytest.param([[0.0], [19.0], [41.0], [0.0], [0.0]], 1, [-1, 0.5, 0.5, -0.5, 0],
+                    id="higher_order_dealiasing_corrections_in_both_directions"),
+        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]], 2, [0, -5.5, 0, 5.5, 0],
+                    id="min_size_not_reached_dealiasing_correction_not_applied"),
+        pytest.param([[1.0], [1.0], [numpy.nan], [3.0], [5.0]], 1, [0, 0, 1, 2, 2],
+                    id="isolated_nan_is_filled"),
+        pytest.param([[0.0], [0.0], [numpy.nan], [22.0], [22.0]], 1, [0, 0, -9, 0, 0],
+                    id="isolated_nan_is_filled_by_centered_derivative_with_2bins_dealiasing_correction"),
+    ],
+)
+def test_calculate_azimuthal_shear(data, correction_min_size_px, expected):
+    """Interior bins should hold the centered azimuthal derivative, scaled by pixel size; edges are NaN."""
+
+    sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0], ranges=[1.0], data=data)
+    settings = AzimuthalShearSettings(correction_nyquist_multiple_threshold=1.0,
+                                      correction_min_size_px=correction_min_size_px)
+
+    result = calculate_azimuthal_shear(sector, settings)
+
+    pixel_size = 1.0 * numpy.deg2rad(1.0)
+    expected_array = numpy.asarray(expected).reshape(-1, 1) / pixel_size
+    numpy.testing.assert_allclose(result.array.data, expected_array)
+
+
+def test_calculate_azimuthal_shear_preserves_sector_metadata():
+    """The resulting sector should keep the source radar/elevation/cell metadata but renamed product."""
+
+    sector = _make_sector(azimuths=[1.0, 2.0, 3.0], ranges=[10.0], data=[[0.0], [1.0], [2.0]])
+    settings = AzimuthalShearSettings(correction_nyquist_multiple_threshold=1.0, correction_min_size_px=3)
+
+    result = calculate_azimuthal_shear(sector, settings)
+
+    assert result.prod_name == "AZ_SHEAR"
+    assert result.radar == sector.radar
+    assert result.elevation == sector.elevation
+    assert result.cell_id == sector.cell_id
+    assert result.timestamp == sector.timestamp

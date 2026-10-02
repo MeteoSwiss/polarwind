@@ -2,6 +2,7 @@ import numpy
 from scipy.signal import convolve2d
 from scipy import ndimage
 from typing import Literal
+from dataclasses import replace
 
 import xarray
 
@@ -10,30 +11,64 @@ from m_dating.config.meso import PreprocSettings, AzimuthalShearSettings
 
 import matplotlib.pyplot as plt
 
-def _shear_correction(velocity_diff: xarray.DataArray, nyquist: float, threshold: float, min_size: int) -> xarray.DataArray:
+def _shear_correction(
+    velocity_diff: xarray.DataArray,
+    nyquist: float,
+    threshold: float,
+    min_size: int,
+) -> xarray.DataArray:
+    """Correct anomalous shear without modifying the input."""
+    corrected = velocity_diff.data.copy()
 
-    _partial_correction = lambda _array, _threshold: _shear_correction_single_sign(_array, nyquist, _threshold, min_size)
-    return xarray.DataArray(
-        _partial_correction(_partial_correction(velocity_diff.data, numpy.abs(threshold)), -numpy.abs(threshold)),
-        dims = velocity_diff.dims,
-        coords = velocity_diff.coords
+    corrected = _shear_correction_single_sign(
+        corrected,
+        nyquist,
+        numpy.abs(threshold),
+        min_size,
+    )
+    corrected = _shear_correction_single_sign(
+        corrected,
+        nyquist,
+        -numpy.abs(threshold),
+        min_size,
     )
 
-def _shear_correction_single_sign(velocity_diff: numpy.ndarray, nyquist: float, threshold: float, min_size: int) -> numpy.ndarray:
+    return xarray.DataArray(
+        corrected,
+        dims=velocity_diff.dims,
+        coords=velocity_diff.coords,
+    )
+
+def _shear_correction_single_sign(
+    velocity_diff: numpy.ndarray,
+    nyquist: float,
+    threshold: float,
+    min_size: int,
+) -> numpy.ndarray:
+    """Correct anomalous shear in-place and return the corrected array."""
 
     sign = numpy.sign(threshold)
 
-    anomalous_shear_mask = (sign * velocity_diff >= sign * threshold * nyquist)
+    anomalous_shear_mask = (
+        sign * velocity_diff > sign * threshold * nyquist
+    )
     labels, _ = ndimage.label(anomalous_shear_mask)
 
     sizes = numpy.bincount(labels.ravel())
-    labels_to_correct = sizes >= min_size
+    component_is_large = sizes >= min_size
+    component_is_large[0] = False
 
-    # background must not be corrected
-    labels_to_correct[0] = False
-    indices_to_correct = numpy.where(labels_to_correct[labels])
+    correction_mask = component_is_large[labels]
 
-    velocity_diff[indices_to_correct] -= (sign) * 2 * nyquist
+    correction_order = numpy.round(
+        numpy.abs(velocity_diff[correction_mask])
+        / (2 * nyquist)
+    )
+
+    velocity_diff[correction_mask] -= (
+        sign * correction_order * 2 * nyquist
+    )
+
     return velocity_diff
 
 
@@ -46,22 +81,27 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
 
     velocity_1bin_diff_corr_array = _shear_correction(velocity_1bin_diff_array,
                                                  velocity.elevation.nyquist,
-                                                 shear_settings.correction_nyquist_fraction_threshold,
+                                                 shear_settings.correction_nyquist_multiple_threshold,
                                                  shear_settings.correction_min_size_px)
 
     velocity_2bin_diff_corr_array = _shear_correction(velocity_2bin_diff_array,
                                                  velocity.elevation.nyquist,
-                                                 shear_settings.correction_nyquist_fraction_threshold,
+                                                 shear_settings.correction_nyquist_multiple_threshold,
                                                  shear_settings.correction_min_size_px)
-
 
     _left = velocity_1bin_diff_corr_array
     _right = velocity_1bin_diff_corr_array.shift(azimuth=-1)
 
-    #centered_difference_array = ((_left.fillna(0) + _right.fillna(0)) / 2).where(_left.notnull() | _right.notnull())
-    centered_difference_array = (_left + _right) / 2
+    centered_difference_array = (_left / 2 + _right / 2).where(_left.notnull() & _right.notnull())
 
-    # Use 2bin shear correction only when 1bin is not available
+    # Alternative derivative implementations to fill isolated gaps in the array
+    # Use left derivative when right pixel is nan
+    centered_difference_array = centered_difference_array.fillna((_left ).where(_left.notnull() &  _right.isnull()))
+
+    # Use right derivative when left pixel is nan
+    centered_difference_array = centered_difference_array.fillna((_right ).where(_left.isnull() &  _right.notnull()))
+
+    # Use centered derivative with 2bins dealiasing correction when central pixel is nan
     centered_difference_array = centered_difference_array.fillna(velocity_2bin_diff_corr_array)
 
     # Take care of correct legnth unit, maybe have to adapt the threshold
@@ -77,7 +117,7 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
 def preprocess_dealiased_velocity(dv_sector: SweepSector, preproc_settings: PreprocSettings) -> SweepSector:
     """Apply convolution at low ranges"""
     _upper_range = preproc_settings.convolution_upper_range
-    if dv_sector.range_min > _upper_range:
+    if dv_sector.range_min >= _upper_range:
         return dv_sector
 
     _kernel_size = preproc_settings.convolution_kernel_size_px
@@ -98,7 +138,7 @@ def preprocess_dealiased_velocity(dv_sector: SweepSector, preproc_settings: Prep
                                          "mode": "same",
                                          "boundary": "symm"
                                      })
-
+    dv_sector = replace(dv_sector, array=dv_sector.array.copy())
     dv_sector.array.loc[{'range': short_range_subset.range}] = subset_conv.loc[{'range': short_range_subset.range}]
 
     return dv_sector

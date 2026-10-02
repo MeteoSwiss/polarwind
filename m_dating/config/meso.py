@@ -33,8 +33,9 @@ class PreprocSettings(BaseModel):
 
 
 class AzimuthalShearSettings(BaseModel):
-    correction_nyquist_fraction_threshold: float = Field(
-        default=0.8,
+    correction_nyquist_multiple_threshold: float = Field(
+        default=1.0,
+        ge=1.0,
         description="Fraction of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction.",
     )
     correction_min_size_px: int = Field(
