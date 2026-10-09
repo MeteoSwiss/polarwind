@@ -4,13 +4,39 @@ import numpy
 import pandas
 
 from m_dating.config.meso import MesoObjectSettings, MesoDetectionSettings
-from m_dating.data.shear_group import ShearGroup, ShearGroupPool
+from m_dating.data.shear_group import ShearGroupPool
 from m_dating.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
-from m_dating.data.rotation import RotationType
 from m_dating.meso.utils import threshold_for_ranges
 
 
+def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: MesoDetectionSettings,
+                         meso_object_settings: MesoObjectSettings) -> list[MesoObject]:
+    """Group shear groups by timestamp, cell and rotation type, confirm each candidate
+    rotation against the detection settings, and build the resulting `MesoObject` list.
+
+    :param shear_group_pool: Pool of shear groups to extract meso objects from.
+    :param detection_settings: Settings used to confirm rotation candidates.
+    :param meso_object_settings: Settings used to build each meso object.
+    :return: The list of extracted meso objects.
+    """
+
+    _pool_df = shear_group_pool.df
+
+    meso_object_list = []
+    for (timestamp, cell_id,
+         rotation_type), meso_candidate_df in _pool_df.groupby(["timestamp", "cell_id", "rotation_type"]):
+
+        if not _rotation_is_confirmed(meso_candidate_df, detection_settings):
+            continue
+
+        meso_object_shear_group_pool = ShearGroupPool(meso_candidate_df)
+        meso_object_list.append(_build_meso_object(meso_object_shear_group_pool, meso_object_settings))
+
+    return meso_object_list
+
+
 def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settings: MesoDetectionSettings) -> bool:
+    """Check a rotation candidate against the second radar and vertical depth criteria."""
 
     if len(meso_candidate_df) == 0:
         return False
@@ -29,37 +55,10 @@ def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settin
 
     return True
 
-def _normalize(x: numpy.ndarray) -> numpy.ndarray:
-    return (x - numpy.mean(x)) / numpy.std(x)
-
-def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool, percentile: float) -> pandas.Series:
-    """Select a representative using a multi-dimensional distance function with equal weights, and
-     minimizing the distance from the corresponding percentiles.
-    """
-
-    _df = meso_object_shear_group_pool.df.copy(deep=True)
-
-    _df.reset_index(drop=True, inplace=True)
-
-    # Normalize data
-    rotv = _normalize(numpy.asarray(_df.rotational_velocity))
-    vort = _normalize(numpy.asarray(_df.vorticity))
-    area = _normalize(numpy.asarray(_df.area))
-
-    # rows: shear_group members, columns: parameters
-    z = numpy.array([rotv, vort, area]).transpose()
-
-    percentile_mediod = numpy.percentile(z, percentile, axis=0)
-    z_shifted = z - percentile_mediod
-
-    # Give equal wieght to all parameters
-    distances = numpy.diag(z_shifted @ z_shifted.transpose())
-
-    return _df.iloc[numpy.argmin(distances)]
-
 
 def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                        meso_object_settings: MesoObjectSettings) -> MesoObject:
+    """Aggregate a pool of shear groups belonging to the same meso object into a `MesoObject`."""
 
     _df = meso_object_shear_group_pool.df
 
@@ -147,19 +146,32 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                       shear_groups=meso_object_shear_groups)
 
 
-def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: MesoDetectionSettings,
-                         meso_object_settings: MesoObjectSettings) -> list[MesoObject]:
+def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool, percentile: float) -> pandas.Series:
+    """Select a representative using a multi-dimensional distance function with equal weights, and
+     minimizing the distance from the corresponding percentiles.
+    """
 
-    _pool_df = shear_group_pool.df
+    _df = meso_object_shear_group_pool.df.copy(deep=True)
 
-    meso_object_list = []
-    for (timestamp, cell_id,
-         rotation_type), meso_candidate_df in _pool_df.groupby(["timestamp", "cell_id", "rotation_type"]):
+    _df.reset_index(drop=True, inplace=True)
 
-        if not _rotation_is_confirmed(meso_candidate_df, detection_settings):
-            continue
+    # Normalize data
+    rotv = _normalize(numpy.asarray(_df.rotational_velocity))
+    vort = _normalize(numpy.asarray(_df.vorticity))
+    area = _normalize(numpy.asarray(_df.area))
 
-        meso_object_shear_group_pool = ShearGroupPool(meso_candidate_df)
-        meso_object_list.append(_build_meso_object(meso_object_shear_group_pool, meso_object_settings))
+    # rows: shear_group members, columns: parameters
+    z = numpy.array([rotv, vort, area]).transpose()
 
-    return meso_object_list
+    percentile_mediod = numpy.percentile(z, percentile, axis=0)
+    z_shifted = z - percentile_mediod
+
+    # Give equal wieght to all parameters
+    distances = numpy.diag(z_shifted @ z_shifted.transpose())
+
+    return _df.iloc[numpy.argmin(distances)]
+
+
+def _normalize(x: numpy.ndarray) -> numpy.ndarray:
+    """Return `x` standardized to zero mean and unit standard deviation."""
+    return (x - numpy.mean(x)) / numpy.std(x)

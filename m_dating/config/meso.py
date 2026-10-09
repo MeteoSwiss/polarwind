@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from pydantic import BaseModel, Field, model_validator
-from typing import Self
+from typing import Annotated, Self
 
 
 
@@ -223,10 +223,8 @@ class MesoDetectionSettings(BaseModel):
 
 
 class MesoObjectSettings(BaseModel):
-    shear_group_percentiles: list[float] = Field(
+    shear_group_percentiles: list[Annotated[float, Field(ge=0, le=100)]] = Field(
         default=[75, 90],
-        ge=0,
-        le=100,
         description="Percentile to extract properties as rotational velocity and vorticity from shear group pool")
 
 
