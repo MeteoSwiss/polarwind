@@ -20,14 +20,8 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     :return: Sector holding the azimuthal shear, in the same units as ``velocity`` per meter.
     """
     velocity_1bin_diff_array = velocity.array - velocity.array.shift(azimuth=1)
-    velocity_2bin_diff_array = (velocity.array.shift(azimuth=-1) - velocity.array.shift(azimuth=1)) / 2
 
     velocity_1bin_diff_corr_array = _shear_correction(velocity_1bin_diff_array,
-                                                 velocity.elevation.nyquist,
-                                                 shear_settings.correction_nyquist_multiple_threshold,
-                                                 shear_settings.correction_min_size_px)
-
-    velocity_2bin_diff_corr_array = _shear_correction(velocity_2bin_diff_array,
                                                  velocity.elevation.nyquist,
                                                  shear_settings.correction_nyquist_multiple_threshold,
                                                  shear_settings.correction_min_size_px)
@@ -36,16 +30,6 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     _right = velocity_1bin_diff_corr_array.shift(azimuth=-1)
 
     centered_difference_array = (_left / 2 + _right / 2).where(_left.notnull() & _right.notnull())
-
-    # Alternative derivative implementations to fill isolated gaps in the array
-    # Use left derivative when right pixel is nan
-    centered_difference_array = centered_difference_array.fillna((_left ).where(_left.notnull() &  _right.isnull()))
-
-    # Use right derivative when left pixel is nan
-    centered_difference_array = centered_difference_array.fillna((_right ).where(_left.isnull() &  _right.notnull()))
-
-    # Use centered derivative with 2bins dealiasing correction when central pixel is nan
-    centered_difference_array = centered_difference_array.fillna(velocity_2bin_diff_corr_array)
 
     # Take care of correct length unit, maybe have to adapt the threshold
     azimuthal_shear = SweepSector(prod_name='AZ_SHEAR',
