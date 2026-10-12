@@ -1,5 +1,3 @@
-from datetime import datetime
-from typing import cast
 import numpy
 import pandas
 
@@ -37,9 +35,6 @@ def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: M
 
 def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settings: MesoDetectionSettings) -> bool:
     """Check a rotation candidate against the second radar and vertical depth criteria."""
-
-    if len(meso_candidate_df) == 0:
-        return False
 
     # Second radar criterion
     if (detection_settings.second_radar_criterion.near
