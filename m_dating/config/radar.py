@@ -1,14 +1,14 @@
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Optional, Self
 
-from pydantic import BaseModel, ConfigDict, computed_field, field_validator, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field, field_validator, model_validator, ConfigDict, Field
 
 
 class PolarResolution(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    range: float
-    azimuth: float
+    range: float = Field(gt=0)
+    azimuth: float = Field(gt=0)
 
 
 class Elevation(BaseModel):
@@ -22,6 +22,14 @@ class Elevation(BaseModel):
     range_max: float
     azimuth_min_deg: float = 0
     azimuth_max_deg: float = 360
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> Self:
+        if self.range_min >= self.range_max:
+            raise ValueError("range_min must be smaller than range_max")
+        if self.azimuth_min_deg >= self.azimuth_max_deg:
+            raise ValueError("azimuth_min_deg must be smaller than azimuth_max_deg")
+        return self
 
     @computed_field # type: ignore[prop-decorator]
     @property
