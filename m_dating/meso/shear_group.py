@@ -1,14 +1,9 @@
-from datetime import datetime
 import numpy
-import pandas
-from dataclasses import dataclass
 from typing import cast
 import xarray
 
 from scipy import ndimage
-from skimage.measure import regionprops
 
-from m_dating.config.radar import Elevation
 from m_dating.config.meso import PatternVectorSettings, ShearGroupSettings
 from m_dating.data.sweep import SweepSector
 from m_dating.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata, ShearGroupThreshold
@@ -24,9 +19,15 @@ logger = logging.getLogger(__name__)
 def calculate_pattern_vector_mask(
     azimuthal_shear: SweepSector,
     rotation_type: RotationType,
-    elevation: Elevation,
     settings: PatternVectorSettings,
 ) -> xarray.DataArray:
+    """Build a mask selecting regions of high azimuthal shear consistent with the given rotation type.
+
+    :param azimuthal_shear: Sweep sector containing the azimuthal shear field.
+    :param rotation_type: Rotation type to select for (cyclonic or anticyclonic).
+    :param settings: Settings controlling the shear threshold and minimum region size.
+    :return: Boolean mask with the same shape as `azimuthal_shear`, true where a valid pattern vector region is found.
+    """
 
     shear = azimuthal_shear.array
 
@@ -69,7 +70,52 @@ def calculate_pattern_vector_mask(
     return mask
 
 
+def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask: xarray.DataArray,
+                           shear_group_settings: ShearGroupSettings, rotation_type: RotationType) -> list[ShearGroup]:
+    """Build the list of shear groups found within a pattern vector mask.
+
+    :param dealiased_velocity: Sweep sector containing the dealiased velocity field.
+    :param pattern_vector_mask: Boolean mask selecting candidate pattern vector regions.
+    :param shear_group_settings: Settings used to compute and filter shear groups.
+    :param rotation_type: Rotation type associated with the mask (cyclonic or anticyclonic).
+    :return: The list of shear groups that pass the configured thresholds.
+    """
+
+    labels, nlabels = cast(tuple[numpy.ndarray, int], ndimage.label(pattern_vector_mask))
+
+    range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth)
+    x_grid, y_grid, z_grid = sweep_to_cartesian(range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
+                                                dealiased_velocity.radar.x, dealiased_velocity.radar.y,
+                                                dealiased_velocity.radar.height)
+
+    shear_group_list = []
+    azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
+
+    for label_id in range(1, nlabels + 1):
+        region_indices = (labels == label_id)
+
+        shear_group_id = f"{dealiased_velocity.radar.name}_{dealiased_velocity.elevation.id}_{label_id}"
+
+        shear_group_metadata = ShearGroupMetadata(radar_name=dealiased_velocity.radar.name,
+                                                  elevation_id=dealiased_velocity.elevation.id,
+                                                  cell_id=dealiased_velocity.cell_id,
+                                                  timestamp=dealiased_velocity.timestamp,
+                                                  shear_group_id=shear_group_id,
+                                                  rotation_type=rotation_type)
+
+        shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid, x_grid, y_grid, z_grid,
+                                   azimuthal_pixel_size, shear_group_metadata, shear_group_settings)
+
+        if not _shear_group_passes_thresholds(shear_group, shear_group_settings):
+            continue
+
+        shear_group_list.append(shear_group)
+
+    return shear_group_list
+
+
 def _get_principal_axes_length(x_group: numpy.ndarray, y_group: numpy.ndarray) -> tuple[float, float]:
+    """Return the minor and major axis lengths of the PCA ellipse fitted to the given points."""
 
     x_group_centered = x_group - x_group.mean()
     y_group_centered = y_group - y_group.mean()
@@ -88,6 +134,7 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
                  azimuth_grid: numpy.ndarray, x_grid: numpy.ndarray, y_grid: numpy.ndarray, z_grid: numpy.ndarray,
                  azimuthal_pixel_size: numpy.ndarray, shear_group_metadata: ShearGroupMetadata,
                  shear_group_settings: ShearGroupSettings) -> ShearGroup:
+    """Build a single `ShearGroup` from the pixels of one labeled pattern vector region."""
 
     dealiased_velocity_group = dealiased_velocity.array.data[region_indices]
     range_group = range_grid[region_indices]
@@ -149,9 +196,6 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
 
     rotational_velocity = (max_velocity - min_velocity) / 2
     vorticity = 4 * rotational_velocity / rotation_diameter
-    #rankvel=(dvel-min_rvel)/(min_rvel)
-    #rankvort=(vort-min_vort)/(4*min_vort)
-    #rank=np.nanmean([rankvel,rankvort])*5
     rank = numpy.average([
         rotational_velocity / rotational_velocity_threshold - 1,
         vorticity / vorticity_threshold -1
@@ -167,6 +211,7 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
 
 def _shear_group_passes_thresholds(shear_group: ShearGroup,
                                    shear_group_settings: ShearGroupSettings) -> bool:
+    """Return whether a shear group meets the configured rotation and size thresholds."""
 
     if shear_group.rotational_velocity < shear_group.threshold.rotational_velocity:
         return False
@@ -184,39 +229,3 @@ def _shear_group_passes_thresholds(shear_group: ShearGroup,
             size_settings.rotation_diameter_max):
         return False
     return True
-
-
-def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask: xarray.DataArray,
-                           shear_group_settings: ShearGroupSettings, rotation_type: RotationType) -> list[ShearGroup]:
-
-    labels, nlabels = cast(tuple[numpy.ndarray, int], ndimage.label(pattern_vector_mask))
-
-    range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth)
-    x_grid, y_grid, z_grid = sweep_to_cartesian(range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
-                                                dealiased_velocity.radar.x, dealiased_velocity.radar.y,
-                                                dealiased_velocity.radar.height)
-
-    shear_group_list = []
-    azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
-
-    for label_id in range(1, nlabels + 1):
-        region_indices = (labels == label_id)
-
-        shear_group_id = f"{dealiased_velocity.radar.name}_{dealiased_velocity.elevation.id}_{label_id}"
-
-        shear_group_metadata = ShearGroupMetadata(radar_name=dealiased_velocity.radar.name,
-                                                  elevation_id=dealiased_velocity.elevation.id,
-                                                  cell_id=dealiased_velocity.cell_id,
-                                                  timestamp=dealiased_velocity.timestamp,
-                                                  shear_group_id=shear_group_id,
-                                                  rotation_type=rotation_type)
-
-        shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid, x_grid, y_grid, z_grid,
-                                   azimuthal_pixel_size, shear_group_metadata, shear_group_settings)
-
-        if not _shear_group_passes_thresholds(shear_group, shear_group_settings):
-            continue
-
-        shear_group_list.append(shear_group)
-
-    return shear_group_list
