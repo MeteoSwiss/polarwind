@@ -174,4 +174,5 @@ def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGrou
 
 def _normalize(x: numpy.ndarray) -> numpy.ndarray:
     """Return `x` standardized to zero mean and unit standard deviation."""
-    return (x - numpy.mean(x)) / numpy.std(x)
+    norm = numpy.std(x) if numpy.std(x) > 0 else 1
+    return (x - numpy.mean(x)) / norm
