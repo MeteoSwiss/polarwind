@@ -1,10 +1,88 @@
+from collections.abc import Iterable
+
 import numpy
 import pandas
 
-from m_dating.config.meso import MesoObjectSettings, MesoDetectionSettings
-from m_dating.data.shear_group import ShearGroupPool
+from m_dating.config.cell import CellPolygon
+from m_dating.config.meso import MesoConfig, MesoObjectSettings, MesoDetectionSettings
+from m_dating.data.cell import CellMask
+from m_dating.data.rotation import RotationType
+from m_dating.data.shear_group import ShearGroup, ShearGroupPool
 from m_dating.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
+from m_dating.data.sweep import SweepData, SweepDataInput, SweepSector
+from m_dating.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
+from m_dating.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
 from m_dating.meso.utils import threshold_for_ranges
+from m_dating.transforms import apply_sweep_mask, cell_mask_to_sweep, make_cell_mask
+
+
+def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cells: Iterable[CellPolygon],
+                        meso_config: MesoConfig) -> list[MesoObject]:
+    """Run the mesocyclone detection algorithm for a single timestamp.
+
+    :param dealiased_velocity_sweeps: Dealiased radial velocity sweeps for the timestamp, one per radar and elevation.
+        Loading the underlying arrays (e.g. from the filesystem) is left to the caller.
+    :param cells: Thunderstorm cells to search for rotation within, at the same timestamp.
+    :param meso_config: Settings controlling every stage of the detection algorithm.
+    :return: The list of mesocyclone objects detected at the timestamp.
+    """
+
+    cell_masks = {
+        cell.id: make_cell_mask(cell, meso_config.cell_mask_settings.cartesian_resolution,
+                                meso_config.cell_mask_settings.cartesian_mask_dilation_px)
+        for cell in cells
+    }
+
+    shear_groups: list[ShearGroup] = []
+    for dealiased_velocity_sweep in dealiased_velocity_sweeps:
+        shear_groups += _detect_shear_groups(dealiased_velocity_sweep, cell_masks, meso_config)
+
+    shear_group_pool = ShearGroupPool.from_shear_groups(shear_groups)
+    return extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
+                               meso_config.meso_extraction_settings)
+
+
+def _detect_shear_groups(dealiased_velocity_sweep: SweepDataInput, cell_masks: dict[str, CellMask],
+                         meso_config: MesoConfig) -> list[ShearGroup]:
+    """Detect cyclonic and anticyclonic shear groups for every cell within a single sweep."""
+
+    dv_data = SweepData.from_input(dealiased_velocity_sweep)
+
+    shear_groups: list[ShearGroup] = []
+    for cell_mask in cell_masks.values():
+        dv_sector = _mask_sweep_for_cell(dv_data, cell_mask, meso_config)
+        if dv_sector is None:
+            continue
+        shear_groups += _detect_shear_groups_in_sector(dv_sector, meso_config)
+
+    return shear_groups
+
+
+def _mask_sweep_for_cell(dv_data: SweepData, cell_mask: CellMask, meso_config: MesoConfig) -> SweepSector | None:
+    """Mask a sweep to a cell's extent, or return None if the resulting sector is empty."""
+
+    sweep_mask = cell_mask_to_sweep(cell_mask, dv_data.radar, dv_data.elevation,
+                                    meso_config.cell_mask_settings.max_range)
+    dv_sector = apply_sweep_mask(dv_data, sweep_mask)
+    if dv_sector.array.size == 0 or not dv_sector.array.any():
+        return None
+    return dv_sector
+
+
+def _detect_shear_groups_in_sector(dv_sector: SweepSector, meso_config: MesoConfig) -> list[ShearGroup]:
+    """Run azimuthal shear and pattern-vector detection, returning shear groups of both rotation types."""
+
+    preprocessed_dv = preprocess_dealiased_velocity(dv_sector, meso_config.preproc_settings)
+    azimuthal_shear = calculate_azimuthal_shear(preprocessed_dv, meso_config.azimuthal_shear_settings)
+
+    shear_groups: list[ShearGroup] = []
+    for rotation_type in RotationType:
+        pattern_vector_mask = calculate_pattern_vector_mask(azimuthal_shear, rotation_type,
+                                                            meso_config.pattern_vector_settings)
+        shear_groups += calculate_shear_groups(preprocessed_dv, pattern_vector_mask, meso_config.shear_group_settings,
+                                              rotation_type)
+
+    return shear_groups
 
 
 def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: MesoDetectionSettings,
@@ -21,8 +99,7 @@ def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: M
     _pool_df = shear_group_pool.df
 
     meso_object_list = []
-    for (timestamp, cell_id,
-         rotation_type), meso_candidate_df in _pool_df.groupby(["timestamp", "cell_id", "rotation_type"]):
+    for _, meso_candidate_df in _pool_df.groupby(["timestamp", "cell_id", "rotation_type"]):
 
         if not _rotation_is_confirmed(meso_candidate_df, detection_settings):
             continue
@@ -49,6 +126,11 @@ def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settin
         return False
 
     return True
+
+
+def _percentile_and_mean(series: pandas.Series, percentiles: list[float]) -> tuple[dict[float, float], float]:
+    """Compute the percentile mapping and mean of a shear-group pool column."""
+    return dict(zip(percentiles, numpy.percentile(series, percentiles))), series.mean()
 
 
 def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
@@ -89,20 +171,12 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
         for percentile, repr_row in repr_at_percentile.items()
     }
 
-    area_percentile = dict(zip(percentiles, numpy.percentile(_df.area, percentiles)))
-    area_mean = _df.area.mean()
-
-    rotation_diameter_percentile = dict(zip(percentiles, numpy.percentile(_df.rotation_diameter, percentiles)))
-    rotation_diameter_mean = _df.rotation_diameter.mean()
-
-    rotational_velocity_percentile = dict(zip(percentiles, numpy.percentile(_df.rotational_velocity, percentiles)))
-    rotational_velocity_mean = _df.rotational_velocity.mean()
-
-    vorticity_percentile = dict(zip(percentiles, numpy.percentile(_df.vorticity, percentiles)))
-    vorticity_mean = _df.vorticity.mean()
-
-    rank_percentile = dict(zip(percentiles, numpy.percentile(_df['rank'], percentiles)))
-    rank_mean = _df['rank'].mean()
+    area_percentile, area_mean = _percentile_and_mean(_df.area, percentiles)
+    rotation_diameter_percentile, rotation_diameter_mean = _percentile_and_mean(_df.rotation_diameter, percentiles)
+    rotational_velocity_percentile, rotational_velocity_mean = _percentile_and_mean(_df.rotational_velocity,
+                                                                                   percentiles)
+    vorticity_percentile, vorticity_mean = _percentile_and_mean(_df.vorticity, percentiles)
+    rank_percentile, rank_mean = _percentile_and_mean(_df['rank'], percentiles)
 
     radars = list(_df.radar_name.unique())
     n_radars = len(radars)

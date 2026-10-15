@@ -24,8 +24,3 @@ class CellMask:
     @property
     def top_boundary(self) -> float:
         return float(self.array.y.values.max() + self.resolution / 2)
-
-
-@dataclass(frozen=True)
-class CellMaskCluster:
-    rasters: dict[str, CellMask]
