@@ -92,9 +92,9 @@ def test_calculate_pattern_vector_mask_range_dependent_shear_thresholds(range_: 
         pytest.param(523.0, True, id="above_min_length"),
     ],
 )
-def test_calculate_pattern_vector_mask_rejects_region_shorter_than_min_length(min_length: float,
+def test_calculate_pattern_vector_mask_rejects_correctly_handles_min_length(min_length: float,
                                                                               selected: bool):
-    """A region meeting the minimum pixel length but not the minimum physical length is rejected."""
+    """A region is selected only when meeting the minimal length"""
 
     data = [[10.0], [10.0], [10.0], [0.0], [0.0]]
     sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0], ranges=[10_000.0], data=data)
@@ -116,8 +116,8 @@ def test_calculate_pattern_vector_mask_rejects_region_shorter_than_min_length(mi
         pytest.param(3, True, id="at_min_length_px"),
     ],
 )
-def test_calculate_pattern_vector_mask_rejects_region_shorter_than_min_length_px(run_length: int, selected: bool):
-    """A region meeting the minimum physical length but not the minimum pixel length is rejected."""
+def test_calculate_pattern_vector_mask_rcorrectly_handles_min_length_px(run_length: int, selected: bool):
+    """A region is selected only when meeting the minimal pixel length"""
 
     data = [[10.0]] * run_length + [[0.0]] * (5 - run_length)
     sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0], ranges=[10_000.0], data=data)
@@ -342,7 +342,7 @@ def test_calculate_shear_groups_correctly_implements_rotational_velocity_thresho
 )
 def test_calculate_shear_groups_correctly_implements_vorticity_threshold(range_: float, vorticity: float,
                                                                          selected: bool):
-    """A region with vorticity below the range-dependent threshold is rejected."""
+    """A region with vorticity below/above the range-dependent threshold is rejected/accepted."""
 
     # Vorticity is 4 * rotational_velocity / rotation_diameter, so derive the rotational velocity
     # that produces a vorticity just above/below the threshold for this region's rotation diameter.
@@ -375,13 +375,59 @@ def test_calculate_shear_groups_correctly_implements_vorticity_threshold(range_:
 def test_calculate_shear_groups_correctly_implements_rotation_diameter_thresholds(diameter_threshold_min: float,
                                                                            diameter_threshold_max: float,
                                                                            selected: bool):
-    """A region with a rotation diameter below the configured minimum is rejected."""
+    """A region with a rotation diameter below/above the configured minimum is rejected/accepted."""
 
     sector = _make_sector(azimuths=[0.0, 1.0], ranges=[10_000.0, 10_500, 11_000],
                           data=[[-20.0, 0.0, 20.0],[0.0, 0.0, 0.0]])
     mask = _make_mask(sector, [[True, True, True],[True, True, True]])
     settings = _make_shear_group_settings(rotation_diameter_min=diameter_threshold_min,
                                           rotation_diameter_max=diameter_threshold_max)
+
+    shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
+
+    assert bool(shear_groups) == selected
+
+
+# Each shape has a distinct range_azimuth_span_ratio / pca_axis_ratio pair, used below to target
+# a specific bound of the axis-span/pca-ratio criterion.
+# shape_1: range_azimuth_span_ratio ≃ 2.865, pca_axis_ratio ≃ 3.628
+# shape_2: range_azimuth_span_ratio ≃ 0.573, pca_axis_ratio ≃ 1.372
+# shape_3: range_azimuth_span_ratio ≃ 3.016, pca_axis_ratio ≃ 2.862
+_AXIS_RATIO_SHAPES = {
+    "shape_1": ([10_000.0, 10_100, 10_200],
+               [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0, 20.0]],
+               [[True, False, False], [True, True, True], [True, False, False]]),
+    "shape_2": ([10_000.0, 10_500, 11_000],
+               [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0, 20.0]],
+               [[True, False, False], [True, True, True], [True, False, False]]),
+    "shape_3": ([9_500.0, 10_000, 10_500],
+               [[-20.0, 10.0, 10.0], [10.0, 19.0, 10.0], [10.0, 10.0, 20.0]],
+               [[True, True, True], [True, True, True], [True, True, True]]),
+}
+
+
+@pytest.mark.parametrize(
+    "shape, length_ratio_min, length_ratio_max, selected",
+    [
+        pytest.param("shape_1", 0.574, 3.0, False, id="length_ratio_min_too_large_for_span_ratio"),
+        pytest.param("shape_1", 0.572, 3.0, True, id="length_ratio_min_small_enough"),
+        pytest.param("shape_2", 0.3, 3.627, False, id="length_ratio_max_too_small_for_pca_axis_ratio"),
+        pytest.param("shape_2", 0.3, 3.629, True, id="length_ratio_max_large_enough"),
+        pytest.param("shape_3", 0.3, 3.01, False, id="length_ratio_max_too_small_for_range_azimuth_span_ratio"),
+        pytest.param("shape_3", 0.3, 3.02, True, id="length_ratio_max_large_enough"),
+    ],
+)
+def test_calculate_shear_groups_correctly_implements_axis_span_and_pca_ratio_criterion(shape: str,
+                                                                                       length_ratio_min: float,
+                                                                                       length_ratio_max: float,
+                                                                                       selected: bool):
+    """A region with an axis ratio below/above the configured minimum is rejected/accepted."""
+
+    ranges, data, mask_data = _AXIS_RATIO_SHAPES[shape]
+    sector = _make_sector(azimuths=[0.0, 1.0, 2.0], ranges=ranges, data=data)
+    mask = _make_mask(sector, mask_data)
+    settings = _make_shear_group_settings(length_ratio_min=length_ratio_min,
+                                          length_ratio_max=length_ratio_max)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
 

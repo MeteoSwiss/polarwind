@@ -170,12 +170,13 @@ class ShearGroupSizeSettings(BaseModel):
     length_ratio_min: float = Field(
         default=1.0 / 3.0,
         ge=0,
+        le=1,
         description="Minimum length ratio (range/azimuth) for shear-group detection.",
     )
 
     length_ratio_max: float = Field(
         default=3.0,
-        ge=0,
+        ge=1,
         description="Maximum length ratio (range/azimuth) for shear-group detection.",
     )
 
