@@ -8,6 +8,8 @@ SPDX-License-Identifier: BSD-3-Clause
 
 from datetime import datetime
 
+from test.utils import make_elevation as _make_elevation
+
 import numpy
 import pytest
 import xarray
@@ -17,7 +19,6 @@ from m_dating.config.radar import Radar
 from m_dating.data.sweep import SweepData, SweepSector
 from m_dating.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
                                  make_cell_mask, sweep_to_cartesian)
-from test.utils import make_elevation as _make_elevation
 
 
 def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> CellPolygon:
@@ -322,7 +323,7 @@ def test_distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg
     assert distance == pytest.approx(expected)
 
 
-@pytest.mark.parametrize("range, azimuth, elevation_deg, expected_x, expected_y, expected_z", [
+@pytest.mark.parametrize("range_, azimuth, elevation_deg, expected_x, expected_y, expected_z", [
     pytest.param(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, id="zero range is origin"),
     pytest.param(10.0, 0.0, 0.0, 0.0, 10.0, 0.0, id="azimuth 0 points north (+y)"),
     pytest.param(10.0, 90.0, 0.0, 10.0, 0.0, 0.0, id="azimuth 90 points east (+x)"),
@@ -343,10 +344,10 @@ def test_distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg
                  10.0 * numpy.sin(numpy.deg2rad(40.0)),
                  id="elevation 40 azimuth 30"),
 ])
-def test_sweep_to_cartesian(range, azimuth, elevation_deg, expected_x, expected_y, expected_z):
+def test_sweep_to_cartesian(range_, azimuth, elevation_deg, expected_x, expected_y, expected_z):
     """Polar coordinates should convert to the expected Cartesian axes."""
 
-    x, y, z = sweep_to_cartesian(range, azimuth, elevation_deg)
+    x, y, z = sweep_to_cartesian(range_, azimuth, elevation_deg)
 
     assert x == pytest.approx(expected_x, abs=1e-9)
     assert y == pytest.approx(expected_y, abs=1e-9)

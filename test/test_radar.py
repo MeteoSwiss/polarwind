@@ -181,8 +181,8 @@ def test_radar_config_defaults():
 
     config = RadarConfig(polar_resolution=PolarResolution(range=1.0, azimuth=1.0))
 
-    assert config.radar_network == []
-    assert config.scan_strategy == []
+    assert not config.radar_network
+    assert not config.scan_strategy
 
 
 def test_radar_config_allows_none_polar_resolution():

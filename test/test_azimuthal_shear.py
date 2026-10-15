@@ -6,6 +6,8 @@ Distributed under the terms of the BSD 3-Clause License.
 SPDX-License-Identifier: BSD-3-Clause
 """
 
+from test.utils import make_elevation, make_radar
+
 import numpy
 import pytest
 import xarray
@@ -13,7 +15,6 @@ import xarray
 from m_dating.config.meso import AzimuthalShearSettings, PreprocSettings
 from m_dating.data.sweep import SweepSector
 from m_dating.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
-from test.utils import make_elevation, make_radar
 
 
 def _make_sector(azimuths, ranges, data, resolution_azimuth: float = 1.0) -> SweepSector:

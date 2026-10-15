@@ -30,46 +30,53 @@ from m_dating.meso.mesocyclone import extract_meso_objects
 TIMESTAMP = datetime(2024, 5, 1, 12, 0, 0)
 
 
-def _make_shear_group(radar_name: str = "radar_1",
-                      elevation_id: int = 1,
-                      cell_id: str = "cell_1",
-                      shear_group_id: str = "sg_1",
-                      rotation_type: RotationType = RotationType.CYCLONIC,
-                      timestamp: datetime = TIMESTAMP,
-                      x: float = 10.0,
-                      y: float = 20.0,
-                      z: float = 1000.0,
-                      range_: float = 30_000.0,
-                      azimuth: float = 10.0,
-                      area: float = 8.0,
-                      range_azimuth_span_ratio: float = 1.2,
-                      pca_axis_ratio: float = 1.5,
-                      rotation_diameter: float = 2_000.0,
-                      rotational_velocity: float = 12.0,
-                      vorticity: float = 0.012,
-                      rank: float = 0.8,
-                      rotational_velocity_threshold: float = 10.0,
-                      vorticity_threshold: float = 0.01) -> ShearGroup:
+_SHEAR_GROUP_DEFAULTS = {
+    "radar_name": "radar_1",
+    "elevation_id": 1,
+    "cell_id": "cell_1",
+    "shear_group_id": "sg_1",
+    "rotation_type": RotationType.CYCLONIC,
+    "timestamp": TIMESTAMP,
+    "x": 10.0,
+    "y": 20.0,
+    "z": 1000.0,
+    "range_": 30_000.0,
+    "azimuth": 10.0,
+    "area": 8.0,
+    "range_azimuth_span_ratio": 1.2,
+    "pca_axis_ratio": 1.5,
+    "rotation_diameter": 2_000.0,
+    "rotational_velocity": 12.0,
+    "vorticity": 0.012,
+    "rank": 0.8,
+    "rotational_velocity_threshold": 10.0,
+    "vorticity_threshold": 0.01,
+}
+
+
+def _make_shear_group(**overrides) -> ShearGroup:
+    p = {**_SHEAR_GROUP_DEFAULTS, **overrides}
     return ShearGroup(
-        metadata=ShearGroupMetadata(radar_name=radar_name,
-                                    elevation_id=elevation_id,
-                                    cell_id=cell_id,
-                                    shear_group_id=shear_group_id,
-                                    rotation_type=rotation_type,
-                                    timestamp=timestamp),
-        rotational_velocity=rotational_velocity,
-        vorticity=vorticity,
-        rank=rank,
-        threshold=ShearGroupThreshold(rotational_velocity=rotational_velocity_threshold, vorticity=vorticity_threshold),
-        geometry=ShearGroupGeometry(x=x,
-                                    y=y,
-                                    z=z,
-                                    range=range_,
-                                    azimuth=azimuth,
-                                    area=area,
-                                    range_azimuth_span_ratio=range_azimuth_span_ratio,
-                                    pca_axis_ratio=pca_axis_ratio,
-                                    rotation_diameter=rotation_diameter),
+        metadata=ShearGroupMetadata(radar_name=p["radar_name"],
+                                    elevation_id=p["elevation_id"],
+                                    cell_id=p["cell_id"],
+                                    shear_group_id=p["shear_group_id"],
+                                    rotation_type=p["rotation_type"],
+                                    timestamp=p["timestamp"]),
+        rotational_velocity=p["rotational_velocity"],
+        vorticity=p["vorticity"],
+        rank=p["rank"],
+        threshold=ShearGroupThreshold(rotational_velocity=p["rotational_velocity_threshold"],
+                                      vorticity=p["vorticity_threshold"]),
+        geometry=ShearGroupGeometry(x=p["x"],
+                                    y=p["y"],
+                                    z=p["z"],
+                                    range=p["range_"],
+                                    azimuth=p["azimuth"],
+                                    area=p["area"],
+                                    range_azimuth_span_ratio=p["range_azimuth_span_ratio"],
+                                    pca_axis_ratio=p["pca_axis_ratio"],
+                                    rotation_diameter=p["rotation_diameter"]),
     )
 
 
@@ -91,62 +98,39 @@ def _make_detection_settings(near_second_radar_required: bool = True,
     )
 
 
-def _make_object_settings(shear_group_percentiles: list[float] = [50]) -> MesoObjectSettings:
-    return MesoObjectSettings(shear_group_percentiles=shear_group_percentiles)
+def _make_object_settings(shear_group_percentiles: list[float] | None = None) -> MesoObjectSettings:
+    return MesoObjectSettings(shear_group_percentiles=shear_group_percentiles or [50])
 
 
-def _assert_meso_object(meso_object: MesoObject,
-                        *,
-                        cell_id: str,
-                        rotation_type: RotationType,
-                        n_radars: int,
-                        radars: set[str],
-                        n_groups: int,
-                        zmin: float,
-                        zmax: float,
-                        vertical_depth: float,
-                        range_min: float,
-                        range_max: float,
-                        representative_percentiles: set[int],
-                        representative_shear_group_ids: set[str],
-                        rotational_velocity_mean: float,
-                        vorticity_mean: float,
-                        rank_mean: float,
-                        area_mean: float,
-                        rotation_diameter_mean: float,
-                        x: float,
-                        y: float,
-                        rotational_velocity_perc: dict = {},
-                        vorticity_perc: dict = {},
-                        rank_perc: dict = {}) -> None:
+def _assert_meso_object(meso_object: MesoObject, **expected) -> None:
     assert meso_object.timestamp == TIMESTAMP
-    assert meso_object.cell_id == cell_id
-    assert meso_object.rotation_type == rotation_type
-    assert meso_object.n_radars == n_radars
-    assert set(meso_object.radars) == radars
-    assert meso_object.n_groups == n_groups
-    assert meso_object.geometry.zmin == zmin
-    assert meso_object.geometry.zmax == zmax
-    assert meso_object.geometry.vertical_depth == vertical_depth
-    assert meso_object.range_min == range_min
-    assert meso_object.range_max == range_max
-    assert set(meso_object.representatives.keys()) == representative_percentiles
-    for percentile in representative_percentiles:
-        assert meso_object.representatives[percentile].shear_group_id in representative_shear_group_ids
+    assert meso_object.cell_id == expected["cell_id"]
+    assert meso_object.rotation_type == expected["rotation_type"]
+    assert meso_object.n_radars == expected["n_radars"]
+    assert set(meso_object.radars) == expected["radars"]
+    assert meso_object.n_groups == expected["n_groups"]
+    assert meso_object.geometry.zmin == expected["zmin"]
+    assert meso_object.geometry.zmax == expected["zmax"]
+    assert meso_object.geometry.vertical_depth == expected["vertical_depth"]
+    assert meso_object.range_min == expected["range_min"]
+    assert meso_object.range_max == expected["range_max"]
+    assert set(meso_object.representatives.keys()) == expected["representative_percentiles"]
+    for percentile in expected["representative_percentiles"]:
+        assert meso_object.representatives[percentile].shear_group_id in expected["representative_shear_group_ids"]
 
-    assert meso_object.rotational_velocity_mean == pytest.approx(rotational_velocity_mean)
-    for perc, rotational_velocity in rotational_velocity_perc.items():
+    assert meso_object.rotational_velocity_mean == pytest.approx(expected["rotational_velocity_mean"])
+    for perc, rotational_velocity in expected.get("rotational_velocity_perc", {}).items():
         assert meso_object.rotational_velocity_percentile[perc] == pytest.approx(rotational_velocity)
-    assert meso_object.vorticity_mean == pytest.approx(vorticity_mean)
-    for perc, vorticity in vorticity_perc.items():
+    assert meso_object.vorticity_mean == pytest.approx(expected["vorticity_mean"])
+    for perc, vorticity in expected.get("vorticity_perc", {}).items():
         assert meso_object.vorticity_percentile[perc] == pytest.approx(vorticity)
-    assert meso_object.rank_mean == pytest.approx(rank_mean)
-    for perc, rank in rank_perc.items():
+    assert meso_object.rank_mean == pytest.approx(expected["rank_mean"])
+    for perc, rank in expected.get("rank_perc", {}).items():
         assert meso_object.rank_percentile[perc] == pytest.approx(rank)
-    assert meso_object.geometry.area_mean == pytest.approx(area_mean)
-    assert meso_object.geometry.rotation_diameter_mean == pytest.approx(rotation_diameter_mean)
-    assert meso_object.geometry.x == pytest.approx(x)
-    assert meso_object.geometry.y == pytest.approx(y)
+    assert meso_object.geometry.area_mean == pytest.approx(expected["area_mean"])
+    assert meso_object.geometry.rotation_diameter_mean == pytest.approx(expected["rotation_diameter_mean"])
+    assert meso_object.geometry.x == pytest.approx(expected["x"])
+    assert meso_object.geometry.y == pytest.approx(expected["y"])
 
 
 def _assert_representative_matches_shear_group(representative, shear_group: ShearGroup) -> None:
@@ -327,7 +311,7 @@ def test_extract_meso_objects_rejects_single_radar_within_near_range():
 
     meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
 
-    assert meso_objects == []
+    assert not meso_objects
 
 
 def test_extract_meso_objects_accepts_single_radar_outside_of_near_range():
@@ -396,7 +380,7 @@ def test_extract_meso_objects_vertical_depth_criterion(range_: float, z1: float,
         assert len(meso_objects) == 1
         assert meso_objects[0].cell_id == "cell_1"
     else:
-        assert meso_objects == []
+        assert not meso_objects
 
 
 def test_extract_meso_objects_groups_candidates_independently_for_different_cells():

@@ -6,6 +6,8 @@ Distributed under the terms of the BSD 3-Clause License.
 SPDX-License-Identifier: BSD-3-Clause
 """
 
+from test.utils import make_elevation, make_radar
+
 import numpy
 import pytest
 import xarray
@@ -18,7 +20,6 @@ from m_dating.data.shear_group import ShearGroup
 from m_dating.data.sweep import SweepSector
 from m_dating.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
 from m_dating.transforms import distance_on_sweep, sweep_to_cartesian
-from test.utils import make_elevation, make_radar
 
 
 def _make_sector(azimuths, ranges, data) -> SweepSector:
@@ -165,33 +166,39 @@ def _make_mask(sector: SweepSector, data) -> xarray.DataArray:
     return mask
 
 
-def _make_shear_group_settings(rotational_velocity_inner: float = 10.0,
-                               rotational_velocity_near: float = 20.0,
-                               rotational_velocity_far: float = 10.0,
-                               vorticity_inner: float = 0.01,
-                               vorticity_near: float = 0.03,
-                               vorticity_far: float = 0.01,
-                               rotation_diameter_min: float = 0.0,
-                               rotation_diameter_max: float = 1e9,
-                               length_ratio_min: float = 0.0,
-                               length_ratio_max: float = 1e9,
-                               range_near: float = 20_000.0,
-                               range_far: float = 100_000.0) -> ShearGroupSettings:
+_SHEAR_GROUP_SETTINGS_DEFAULTS = {
+    "rotational_velocity_inner": 10.0,
+    "rotational_velocity_near": 20.0,
+    "rotational_velocity_far": 10.0,
+    "vorticity_inner": 0.01,
+    "vorticity_near": 0.03,
+    "vorticity_far": 0.01,
+    "rotation_diameter_min": 0.0,
+    "rotation_diameter_max": 1e9,
+    "length_ratio_min": 0.0,
+    "length_ratio_max": 1e9,
+    "range_near": 20_000.0,
+    "range_far": 100_000.0,
+}
+
+
+def _make_shear_group_settings(**overrides) -> ShearGroupSettings:
+    p = {**_SHEAR_GROUP_SETTINGS_DEFAULTS, **overrides}
     return ShearGroupSettings(
-        rotational_velocity=ShearGroupRotationalVelocityThreshold(inner=rotational_velocity_inner,
-                                                                  near=rotational_velocity_near,
-                                                                  far=rotational_velocity_far,
-                                                                  range_near=range_near,
-                                                                  range_far=range_far),
-        vorticity=ShearGroupVorticityThreshold(inner=vorticity_inner,
-                                               near=vorticity_near,
-                                               far=vorticity_far,
-                                               range_near=range_near,
-                                               range_far=range_far),
-        size=ShearGroupSizeSettings(rotation_diameter_min=rotation_diameter_min,
-                                    rotation_diameter_max=rotation_diameter_max,
-                                    length_ratio_min=length_ratio_min,
-                                    length_ratio_max=length_ratio_max),
+        rotational_velocity=ShearGroupRotationalVelocityThreshold(inner=p["rotational_velocity_inner"],
+                                                                  near=p["rotational_velocity_near"],
+                                                                  far=p["rotational_velocity_far"],
+                                                                  range_near=p["range_near"],
+                                                                  range_far=p["range_far"]),
+        vorticity=ShearGroupVorticityThreshold(inner=p["vorticity_inner"],
+                                               near=p["vorticity_near"],
+                                               far=p["vorticity_far"],
+                                               range_near=p["range_near"],
+                                               range_far=p["range_far"]),
+        size=ShearGroupSizeSettings(rotation_diameter_min=p["rotation_diameter_min"],
+                                    rotation_diameter_max=p["rotation_diameter_max"],
+                                    length_ratio_min=p["length_ratio_min"],
+                                    length_ratio_max=p["length_ratio_max"]),
     )
 
 
@@ -204,7 +211,7 @@ def test_calculate_shear_groups_returns_empty_list_for_empty_mask():
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
 
-    assert shear_groups == []
+    assert not shear_groups
 
 
 # Region used to test a single passing shear group: azimuths [0, 1] at ranges [9000, 10000],
@@ -273,6 +280,15 @@ def test_calculate_shear_groups_sets_rank_and_threshold():
     assert shear_group.rank == pytest.approx(expected_rank)
 
 
+def _expected_range_azimuth_span_ratio(included_ranges, included_azimuths, azimuthal_pixel_size) -> float:
+    span_range = included_ranges.max() - included_ranges.min()
+    max_azimuth_index = numpy.argmax(included_azimuths)
+    min_azimuth_index = numpy.argmin(included_azimuths)
+    span_azimuth = ((included_azimuths[max_azimuth_index] - included_azimuths[min_azimuth_index]) *
+                    azimuthal_pixel_size[[max_azimuth_index, min_azimuth_index]].mean())
+    return span_range / span_azimuth
+
+
 def test_calculate_shear_groups_sets_geometry():
     """Geometry fields are derived from the Cartesian and polar coordinates of the region's pixels."""
 
@@ -295,12 +311,8 @@ def test_calculate_shear_groups_sets_geometry():
     expected_area = float(azimuthal_pixel_size.sum() * sector.elevation.resolution.range)
     assert shear_group.geometry.area == pytest.approx(expected_area)
 
-    span_range = included_ranges.max() - included_ranges.min()
-    max_azimuth_index = numpy.argmax(included_azimuths)
-    min_azimuth_index = numpy.argmin(included_azimuths)
-    span_azimuth = ((included_azimuths[max_azimuth_index] - included_azimuths[min_azimuth_index]) *
-                    azimuthal_pixel_size[[max_azimuth_index, min_azimuth_index]].mean())
-    expected_range_azimuth_span_ratio = span_range / span_azimuth
+    expected_range_azimuth_span_ratio = _expected_range_azimuth_span_ratio(included_ranges, included_azimuths,
+                                                                           azimuthal_pixel_size)
     assert shear_group.geometry.range_azimuth_span_ratio == pytest.approx(expected_range_azimuth_span_ratio)
 
     # There is a dedicated test for pca axis ratio
