@@ -1,17 +1,8 @@
 import copy
-from typing import TypeVar, Type
 import yaml
 
-from m_dating.config.radar import PolarResolution, Radar, Elevation, RadarConfig
+from m_dating.config.radar import RadarConfig
 from m_dating.config.meso import MesoConfig
-
-T = TypeVar("T")
-
-
-def load_config(path: str, model: Type[T]) -> T:
-    with open(path) as f:
-        user_cfg = yaml.safe_load(f) or {}
-    return model(**user_cfg)
 
 
 def _apply_resolution_defaults(data: dict) -> dict:
