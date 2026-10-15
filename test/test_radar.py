@@ -114,12 +114,20 @@ def test_elevation_validates_range_min_smaller_than_range_max(range_min: float, 
     """range_min must be strictly smaller than range_max."""
 
     if valid:
-        Elevation(id=1, elevation_deg=0.0, resolution=PolarResolution(range=1.0, azimuth=1.0), nyquist=10.0,
-                 range_min=range_min, range_max=range_max)
+        Elevation(id=1,
+                  elevation_deg=0.0,
+                  resolution=PolarResolution(range=1.0, azimuth=1.0),
+                  nyquist=10.0,
+                  range_min=range_min,
+                  range_max=range_max)
     else:
         with pytest.raises(ValidationError, match="range_min must be smaller than range_max"):
-            Elevation(id=1, elevation_deg=0.0, resolution=PolarResolution(range=1.0, azimuth=1.0), nyquist=10.0,
-                     range_min=range_min, range_max=range_max)
+            Elevation(id=1,
+                      elevation_deg=0.0,
+                      resolution=PolarResolution(range=1.0, azimuth=1.0),
+                      nyquist=10.0,
+                      range_min=range_min,
+                      range_max=range_max)
 
 
 @pytest.mark.parametrize("azimuth_min_deg, azimuth_max_deg, valid", [
@@ -132,12 +140,22 @@ def test_elevation_validates_azimuth_min_smaller_than_azimuth_max(azimuth_min_de
     """azimuth_min_deg must be strictly smaller than azimuth_max_deg."""
 
     if valid:
-        Elevation(id=1, elevation_deg=0.0, resolution=PolarResolution(range=1.0, azimuth=1.0), nyquist=10.0,
-                 range_max=50, azimuth_min_deg=azimuth_min_deg, azimuth_max_deg=azimuth_max_deg)
+        Elevation(id=1,
+                  elevation_deg=0.0,
+                  resolution=PolarResolution(range=1.0, azimuth=1.0),
+                  nyquist=10.0,
+                  range_max=50,
+                  azimuth_min_deg=azimuth_min_deg,
+                  azimuth_max_deg=azimuth_max_deg)
     else:
         with pytest.raises(ValidationError, match="azimuth_min_deg must be smaller than azimuth_max_deg"):
-            Elevation(id=1, elevation_deg=0.0, resolution=PolarResolution(range=1.0, azimuth=1.0), nyquist=10.0,
-                     range_max=50, azimuth_min_deg=azimuth_min_deg, azimuth_max_deg=azimuth_max_deg)
+            Elevation(id=1,
+                      elevation_deg=0.0,
+                      resolution=PolarResolution(range=1.0, azimuth=1.0),
+                      nyquist=10.0,
+                      range_max=50,
+                      azimuth_min_deg=azimuth_min_deg,
+                      azimuth_max_deg=azimuth_max_deg)
 
 
 def test_radar_fields():

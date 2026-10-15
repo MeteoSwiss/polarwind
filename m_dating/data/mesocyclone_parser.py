@@ -17,8 +17,10 @@ def meso_objects_from_json(source: str | Path, include_shear_groups: bool = True
     meso_objects = json.loads(raw)
 
     if not include_shear_groups:
-        records = [{f"meso_{key}": value for key, value in meso_object.items() if key != "shear_groups"}
-                  for meso_object in meso_objects]
+        records = [{
+            f"meso_{key}": value
+            for key, value in meso_object.items() if key != "shear_groups"
+        } for meso_object in meso_objects]
         return pandas.json_normalize(records, sep="_")
 
     records = []

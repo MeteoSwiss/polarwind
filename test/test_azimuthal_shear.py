@@ -56,22 +56,27 @@ def test_preprocess_dealiased_velocity_convolves_short_range_bins_only():
 @pytest.mark.parametrize(
     "data, correction_min_size_px, expected",
     [
-        pytest.param([[1.0], [1.0], [2.0], [3.0], [4.0]], 3, [numpy.nan, 0.5, 1, 1, numpy.nan],
-                    id="linear_ramp_no_correction"),
-        pytest.param([[0], [10], [20], [30], [40]], 3, [numpy.nan, 10, 10, 10, numpy.nan],
-                    id="linear_derivative_at_nyquist_velocity_no_correction"),
+        pytest.param(
+            [[1.0], [1.0], [2.0], [3.0], [4.0]], 3, [numpy.nan, 0.5, 1, 1, numpy.nan], id="linear_ramp_no_correction"),
+        pytest.param([[0], [10], [20], [30], [40]],
+                     3, [numpy.nan, 10, 10, 10, numpy.nan],
+                     id="linear_derivative_at_nyquist_velocity_no_correction"),
         pytest.param([[0.0], [1.0], [2.0], [1.0], [0.0]], 3, [numpy.nan, 1, 0, -1, numpy.nan], id="peak_no_correction"),
         pytest.param([[0.0], [0.0], [0.0], [0.0], [0.0]], 3, [numpy.nan, 0, 0, 0, numpy.nan], id="constant_zero_shear"),
-        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]], 1, [numpy.nan, 4.5, 0, -4.5, numpy.nan],
-                    id="dealiasing_correction_applied_in_both_directions"),
-        pytest.param([[0.0], [11.0], [22.0], [33.0], [44.0]], 1, [numpy.nan, -9, -9, -9, numpy.nan],
-                    id="multiple_dealiasing_corrections"),
-        pytest.param([[0.0], [19.0], [41.0], [0.0], [0.0]], 1, [numpy.nan, 0.5, 0.5, -0.5, numpy.nan],
-                    id="higher_order_dealiasing_corrections_in_both_directions"),
-        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]], 2, [numpy.nan, -5.5, 0, 5.5, numpy.nan],
-                    id="min_size_not_reached_dealiasing_correction_not_applied"),
-        pytest.param([[1.0], [1.0], [numpy.nan], [3.0], [5.0]], 1, [numpy.nan]*5,
-                    id="isolated_nan_destroys_multiple_bins")
+        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]],
+                     1, [numpy.nan, 4.5, 0, -4.5, numpy.nan],
+                     id="dealiasing_correction_applied_in_both_directions"),
+        pytest.param([[0.0], [11.0], [22.0], [33.0], [44.0]],
+                     1, [numpy.nan, -9, -9, -9, numpy.nan],
+                     id="multiple_dealiasing_corrections"),
+        pytest.param([[0.0], [19.0], [41.0], [0.0], [0.0]],
+                     1, [numpy.nan, 0.5, 0.5, -0.5, numpy.nan],
+                     id="higher_order_dealiasing_corrections_in_both_directions"),
+        pytest.param([[11.0], [11.0], [0.0], [11.0], [11.0]],
+                     2, [numpy.nan, -5.5, 0, 5.5, numpy.nan],
+                     id="min_size_not_reached_dealiasing_correction_not_applied"),
+        pytest.param(
+            [[1.0], [1.0], [numpy.nan], [3.0], [5.0]], 1, [numpy.nan] * 5, id="isolated_nan_destroys_multiple_bins")
     ],
 )
 def test_calculate_azimuthal_shear(data, correction_min_size_px, expected):

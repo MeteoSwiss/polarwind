@@ -28,10 +28,12 @@ class ShearGroupMetadata:
     rotation_type: RotationType
     timestamp: datetime | None = None
 
+
 @dataclass
 class ShearGroupThreshold:
     rotational_velocity: float
-    vorticity:float
+    vorticity: float
+
 
 @dataclass
 class ShearGroup:
@@ -90,7 +92,7 @@ class ShearGroupPool:
             "rotational_velocity": sg.rotational_velocity,
             "vorticity": sg.vorticity,
             "rank": sg.rank,
-            "rotational_velocity_threshold" : sg.threshold.rotational_velocity,
+            "rotational_velocity_threshold": sg.threshold.rotational_velocity,
             "vorticity_threshold": sg.threshold.vorticity
         } for sg in shear_groups]
 
@@ -105,10 +107,8 @@ class ShearGroupPool:
                 rotational_velocity=row.rotational_velocity,
                 vorticity=row.vorticity,
                 rank=row.rank,
-                threshold = ShearGroupThreshold(
-                    rotational_velocity=row.rotational_velocity_threshold,
-                    vorticity=row.vorticity_threshold
-                ),
+                threshold=ShearGroupThreshold(rotational_velocity=row.rotational_velocity_threshold,
+                                              vorticity=row.vorticity_threshold),
                 geometry=ShearGroupGeometry(
                     x=row.x,
                     y=row.y,

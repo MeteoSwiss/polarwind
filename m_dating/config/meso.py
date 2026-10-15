@@ -3,7 +3,6 @@ from pydantic import BaseModel, Field, model_validator
 from typing import Annotated, Self
 
 
-
 class CellMaskSettings(BaseModel):
     cartesian_resolution: float = Field(
         default=1000.0,

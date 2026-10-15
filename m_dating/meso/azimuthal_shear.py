@@ -21,10 +21,9 @@ def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalSh
     """
     velocity_1bin_diff_array = velocity.array - velocity.array.shift(azimuth=1)
 
-    velocity_1bin_diff_corr_array = _shear_correction(velocity_1bin_diff_array,
-                                                 velocity.elevation.nyquist,
-                                                 shear_settings.correction_nyquist_multiple_threshold,
-                                                 shear_settings.correction_min_size_px)
+    velocity_1bin_diff_corr_array = _shear_correction(velocity_1bin_diff_array, velocity.elevation.nyquist,
+                                                      shear_settings.correction_nyquist_multiple_threshold,
+                                                      shear_settings.correction_min_size_px)
 
     _left = velocity_1bin_diff_corr_array
     _right = velocity_1bin_diff_corr_array.shift(azimuth=-1)
@@ -115,9 +114,7 @@ def _shear_correction_single_sign(
 
     sign = numpy.sign(threshold)
 
-    anomalous_shear_mask = (
-        sign * velocity_diff > sign * threshold * nyquist
-    )
+    anomalous_shear_mask = (sign * velocity_diff > sign * threshold * nyquist)
     labels, _ = ndimage.label(anomalous_shear_mask)
 
     sizes = numpy.bincount(labels.ravel())
@@ -126,13 +123,8 @@ def _shear_correction_single_sign(
 
     correction_mask = component_is_large[labels]
 
-    correction_order = numpy.round(
-        numpy.abs(velocity_diff[correction_mask])
-        / (2 * nyquist)
-    )
+    correction_order = numpy.round(numpy.abs(velocity_diff[correction_mask]) / (2 * nyquist))
 
-    velocity_diff[correction_mask] -= (
-        sign * correction_order * 2 * nyquist
-    )
+    velocity_diff[correction_mask] -= (sign * correction_order * 2 * nyquist)
 
     return velocity_diff

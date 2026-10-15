@@ -83,8 +83,8 @@ def test_sweep_data_from_input_builds_coords():
     """from_input should build azimuth/range coordinates centered on each bin."""
 
     elevation = _make_elevation(range_max=4, azimuth_max_deg=8, resolution_range=2.0, resolution_azimuth=4.0)
-    array = numpy.arange(elevation.azimuth_nbins * elevation.range_nbins).reshape(
-        elevation.azimuth_nbins, elevation.range_nbins)
+    array = numpy.arange(elevation.azimuth_nbins * elevation.range_nbins).reshape(elevation.azimuth_nbins,
+                                                                                  elevation.range_nbins)
 
     sweep_input = _make_input(elevation, array)
     sweep_data = SweepData.from_input(sweep_input)
@@ -110,11 +110,7 @@ def _make_sector(azimuths, ranges, data, resolution_azimuth=1.0, resolution_rang
                                  "azimuth": azimuths,
                                  "range": ranges,
                              })
-    return SweepSector(prod_name="prod",
-                       radar=make_radar(),
-                       elevation=elevation,
-                       array=array,
-                       cell_id="cell1")
+    return SweepSector(prod_name="prod", radar=make_radar(), elevation=elevation, array=array, cell_id="cell1")
 
 
 def test_sweep_sector_azimuth_bounds():
@@ -138,10 +134,7 @@ def test_sweep_sector_range_bounds():
 def test_sweep_sector_azimuthal_pixel_size():
     """azimuthal_pixel_size should scale range by the azimuth resolution in radians."""
 
-    sector = _make_sector(azimuths=[2.0, 6.0],
-                          ranges=[1.0, 3.0],
-                          data=[[0, 0], [0, 0]],
-                          resolution_azimuth=4.0)
+    sector = _make_sector(azimuths=[2.0, 6.0], ranges=[1.0, 3.0], data=[[0, 0], [0, 0]], resolution_azimuth=4.0)
 
     expected = numpy.asarray([1.0, 3.0]) * numpy.deg2rad(4.0)
 

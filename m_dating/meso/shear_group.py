@@ -171,11 +171,9 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     pca_axis_ratio = max_axis / min_axis
 
     range_mean = range_group.mean()
-    rotational_velocity_threshold = float(
-            threshold_for_ranges(range_mean, shear_group_settings.rotational_velocity))
+    rotational_velocity_threshold = float(threshold_for_ranges(range_mean, shear_group_settings.rotational_velocity))
 
-    vorticity_threshold = float(
-            threshold_for_ranges(range_mean, shear_group_settings.vorticity))
+    vorticity_threshold = float(threshold_for_ranges(range_mean, shear_group_settings.vorticity))
 
     geometry = ShearGroupGeometry(
         x=x_group.mean(),
@@ -189,17 +187,12 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
         rotation_diameter=rotation_diameter,
     )
 
-    threshold = ShearGroupThreshold(
-        rotational_velocity=rotational_velocity_threshold,
-        vorticity=vorticity_threshold
-    )
+    threshold = ShearGroupThreshold(rotational_velocity=rotational_velocity_threshold, vorticity=vorticity_threshold)
 
     rotational_velocity = (max_velocity - min_velocity) / 2
     vorticity = 4 * rotational_velocity / rotation_diameter
-    rank = numpy.average([
-        rotational_velocity / rotational_velocity_threshold - 1,
-        vorticity / vorticity_threshold -1
-    ], weights = [1, 0.25]) * 5
+    rank = numpy.average([rotational_velocity / rotational_velocity_threshold - 1, vorticity / vorticity_threshold - 1],
+                         weights=[1, 0.25]) * 5
 
     return ShearGroup(geometry=geometry,
                       rotational_velocity=rotational_velocity,
@@ -209,8 +202,7 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
                       metadata=shear_group_metadata)
 
 
-def _shear_group_passes_thresholds(shear_group: ShearGroup,
-                                   shear_group_settings: ShearGroupSettings) -> bool:
+def _shear_group_passes_thresholds(shear_group: ShearGroup, shear_group_settings: ShearGroupSettings) -> bool:
     """Return whether a shear group meets the configured rotation and size thresholds."""
 
     if shear_group.rotational_velocity < shear_group.threshold.rotational_velocity:

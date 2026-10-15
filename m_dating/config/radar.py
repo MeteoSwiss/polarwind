@@ -31,12 +31,12 @@ class Elevation(BaseModel):
             raise ValueError("azimuth_min_deg must be smaller than azimuth_max_deg")
         return self
 
-    @computed_field # type: ignore[prop-decorator]
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def range_nbins(self) -> int:
         return int((self.range_max - self.range_min) // self.resolution.range)
 
-    @computed_field # type: ignore[prop-decorator]
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def azimuth_nbins(self) -> int:
         return int((self.azimuth_max_deg - self.azimuth_min_deg) // self.resolution.azimuth)

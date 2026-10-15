@@ -10,8 +10,9 @@ import numpy
 import pytest
 import xarray
 
-from m_dating.config.meso import (PatternVectorSettings, PatternVectorShearThreshold, ShearGroupRotationalVelocityThreshold,
-                                  ShearGroupSettings, ShearGroupSizeSettings, ShearGroupVorticityThreshold)
+from m_dating.config.meso import (PatternVectorSettings, PatternVectorShearThreshold,
+                                  ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
+                                  ShearGroupVorticityThreshold)
 from m_dating.data.rotation import RotationType
 from m_dating.data.shear_group import ShearGroup
 from m_dating.data.sweep import SweepSector
@@ -31,12 +32,19 @@ def _make_sector(azimuths, ranges, data) -> SweepSector:
     return SweepSector(prod_name="AZ_SHEAR", radar=make_radar(), elevation=elevation, array=array, cell_id="cell1")
 
 
-def _make_settings(min_shear_inner: float = 5.0, min_shear_near: float = 10.0, min_shear_far: float = 5.0,
-                   range_near: float = 20_000.0, range_far: float = 100_000.0, min_length_px: int = 3,
+def _make_settings(min_shear_inner: float = 5.0,
+                   min_shear_near: float = 10.0,
+                   min_shear_far: float = 5.0,
+                   range_near: float = 20_000.0,
+                   range_far: float = 100_000.0,
+                   min_length_px: int = 3,
                    min_length: float = 500.0) -> PatternVectorSettings:
     return PatternVectorSettings(
-        min_shear=PatternVectorShearThreshold(inner=min_shear_inner, near=min_shear_near, far=min_shear_far,
-                                              range_near=range_near, range_far=range_far),
+        min_shear=PatternVectorShearThreshold(inner=min_shear_inner,
+                                              near=min_shear_near,
+                                              far=min_shear_far,
+                                              range_near=range_near,
+                                              range_far=range_far),
         min_length_px=min_length_px,
         min_length=min_length,
     )
@@ -46,8 +54,11 @@ def test_calculate_pattern_vector_mask_raises_when_azimuth_not_first_dim():
     """An exception is raised if the azimuth dimension is not the first dimension of the array."""
 
     sector = _make_sector(azimuths=[1.0, 2.0, 3.0], ranges=[1.0], data=[[1.0], [1.0], [1.0]])
-    sector = SweepSector(prod_name=sector.prod_name, radar=sector.radar, elevation=sector.elevation,
-                         array=sector.array.transpose("range", "azimuth"), cell_id=sector.cell_id)
+    sector = SweepSector(prod_name=sector.prod_name,
+                         radar=sector.radar,
+                         elevation=sector.elevation,
+                         array=sector.array.transpose("range", "azimuth"),
+                         cell_id=sector.cell_id)
     settings = _make_settings()
 
     with pytest.raises(ValueError, match="Azimuth dimension must be the first dimension"):
@@ -71,7 +82,8 @@ def test_calculate_pattern_vector_mask_range_dependent_shear_thresholds(range_: 
                                                                         selected: bool):
     """A contiguous run of pixels is selected only if its shear value meets the range-dependent threshold."""
 
-    sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0], ranges=[range_],
+    sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0],
+                          ranges=[range_],
                           data=[[shear_value], [shear_value], [shear_value], [0.0], [0.0]])
     settings = _make_settings()
 
@@ -92,8 +104,7 @@ def test_calculate_pattern_vector_mask_range_dependent_shear_thresholds(range_: 
         pytest.param(523.0, True, id="above_min_length"),
     ],
 )
-def test_calculate_pattern_vector_mask_rejects_correctly_handles_min_length(min_length: float,
-                                                                              selected: bool):
+def test_calculate_pattern_vector_mask_rejects_correctly_handles_min_length(min_length: float, selected: bool):
     """A region is selected only when meeting the minimal length"""
 
     data = [[10.0], [10.0], [10.0], [0.0], [0.0]]
@@ -135,7 +146,8 @@ def test_calculate_pattern_vector_mask_rcorrectly_handles_min_length_px(run_leng
 def test_calculate_pattern_vector_mask_uses_sign_for_rotation_type():
     """Cyclonic rotation selects positive shear, anticyclonic selects negative shear of equal magnitude."""
 
-    sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0], ranges=[10_000.0],
+    sector = _make_sector(azimuths=[1.0, 2.0, 3.0, 4.0, 5.0],
+                          ranges=[10_000.0],
                           data=[[-10], [-10], [-10], [0.0], [0.0]])
     settings = _make_settings()
 
@@ -153,22 +165,33 @@ def _make_mask(sector: SweepSector, data) -> xarray.DataArray:
     return mask
 
 
-def _make_shear_group_settings(rotational_velocity_inner: float = 10.0, rotational_velocity_near: float = 20.0,
-                               rotational_velocity_far: float = 10.0, vorticity_inner: float = 0.01,
-                               vorticity_near: float = 0.03, vorticity_far: float = 0.01,
-                               rotation_diameter_min: float = 0.0, rotation_diameter_max: float = 1e9,
-                               length_ratio_min: float = 0.0, length_ratio_max: float = 1e9,
-                               range_near: float = 20_000.0, range_far: float = 100_000.0) -> ShearGroupSettings:
+def _make_shear_group_settings(rotational_velocity_inner: float = 10.0,
+                               rotational_velocity_near: float = 20.0,
+                               rotational_velocity_far: float = 10.0,
+                               vorticity_inner: float = 0.01,
+                               vorticity_near: float = 0.03,
+                               vorticity_far: float = 0.01,
+                               rotation_diameter_min: float = 0.0,
+                               rotation_diameter_max: float = 1e9,
+                               length_ratio_min: float = 0.0,
+                               length_ratio_max: float = 1e9,
+                               range_near: float = 20_000.0,
+                               range_far: float = 100_000.0) -> ShearGroupSettings:
     return ShearGroupSettings(
         rotational_velocity=ShearGroupRotationalVelocityThreshold(inner=rotational_velocity_inner,
-                                                                   near=rotational_velocity_near,
-                                                                   far=rotational_velocity_far,
-                                                                   range_near=range_near, range_far=range_far),
-        vorticity=ShearGroupVorticityThreshold(inner=vorticity_inner, near=vorticity_near, far=vorticity_far,
-                                               range_near=range_near, range_far=range_far),
+                                                                  near=rotational_velocity_near,
+                                                                  far=rotational_velocity_far,
+                                                                  range_near=range_near,
+                                                                  range_far=range_far),
+        vorticity=ShearGroupVorticityThreshold(inner=vorticity_inner,
+                                               near=vorticity_near,
+                                               far=vorticity_far,
+                                               range_near=range_near,
+                                               range_far=range_far),
         size=ShearGroupSizeSettings(rotation_diameter_min=rotation_diameter_min,
                                     rotation_diameter_max=rotation_diameter_max,
-                                    length_ratio_min=length_ratio_min, length_ratio_max=length_ratio_max),
+                                    length_ratio_min=length_ratio_min,
+                                    length_ratio_max=length_ratio_max),
     )
 
 
@@ -239,10 +262,11 @@ def test_calculate_shear_groups_sets_rank_and_threshold():
     # Half way between inner and near thresholds
     expected_rotational_velocity_threshold = 15.0
     expected_vorticity_threshold = 0.02
-    expected_rank = numpy.average(
-        [shear_group.rotational_velocity / expected_rotational_velocity_threshold - 1,
-         shear_group.vorticity / expected_vorticity_threshold - 1],
-        weights=[1, 0.25]) * 5
+    expected_rank = numpy.average([
+        shear_group.rotational_velocity / expected_rotational_velocity_threshold - 1,
+        shear_group.vorticity / expected_vorticity_threshold - 1
+    ],
+                                  weights=[1, 0.25]) * 5
 
     assert shear_group.threshold.rotational_velocity == pytest.approx(expected_rotational_velocity_threshold)
     assert shear_group.threshold.vorticity == pytest.approx(expected_vorticity_threshold)
@@ -258,8 +282,8 @@ def test_calculate_shear_groups_sets_geometry():
     range_grid, azimuth_grid = numpy.meshgrid(sector.array.range, sector.array.azimuth)
     included_ranges = range_grid[region_indices]
     included_azimuths = azimuth_grid[region_indices]
-    x, y, z = sweep_to_cartesian(included_ranges, included_azimuths, sector.elevation.elevation_deg,
-                                 sector.radar.x, sector.radar.y, sector.radar.height)
+    x, y, z = sweep_to_cartesian(included_ranges, included_azimuths, sector.elevation.elevation_deg, sector.radar.x,
+                                 sector.radar.y, sector.radar.height)
 
     assert shear_group.geometry.x == pytest.approx(x.mean())
     assert shear_group.geometry.y == pytest.approx(y.mean())
@@ -288,8 +312,7 @@ def test_calculate_shear_groups_pca_axis_ratio_is_one_for_symmetric_region():
 
     # Points at azimuths 0/90/180/270 and equal range form a diamond centered on the radar,
     # giving equal x and y variance and zero covariance between them.
-    sector = _make_sector(azimuths=[0.0, 90.0, 180.0, 270.0], ranges=[1_000.0],
-                          data=[[-15.0], [0.0], [15.0], [0.0]])
+    sector = _make_sector(azimuths=[0.0, 90.0, 180.0, 270.0], ranges=[1_000.0], data=[[-15.0], [0.0], [15.0], [0.0]])
     mask = _make_mask(sector, [[True], [True], [True], [True]])
     settings = _make_shear_group_settings()
 
@@ -312,11 +335,13 @@ def test_calculate_shear_groups_pca_axis_ratio_is_one_for_symmetric_region():
         pytest.param(100_000.0, 10.0, True, id="far_range_threshold_sufficient"),
     ],
 )
-def test_calculate_shear_groups_correctly_implements_rotational_velocity_threshold(range_: float, rotational_velocity: float,
-                                                                                    selected: bool):
+def test_calculate_shear_groups_correctly_implements_rotational_velocity_threshold(range_: float,
+                                                                                   rotational_velocity: float,
+                                                                                   selected: bool):
     """A region with rotational velocity below the range-dependent threshold is rejected."""
 
-    sector = _make_sector(azimuths=[0.0, 1.0, 2.0], ranges=[range_],
+    sector = _make_sector(azimuths=[0.0, 1.0, 2.0],
+                          ranges=[range_],
                           data=[[-rotational_velocity], [0.0], [rotational_velocity]])
     mask = _make_mask(sector, [[True], [True], [True]])
     # rotational_velocity_inner/near/far default to 10.0/20.0/10.0, matching the thresholds above
@@ -346,15 +371,20 @@ def test_calculate_shear_groups_correctly_implements_vorticity_threshold(range_:
 
     # Vorticity is 4 * rotational_velocity / rotation_diameter, so derive the rotational velocity
     # that produces a vorticity just above/below the threshold for this region's rotation diameter.
-    rotation_diameter = distance_on_sweep(range_a=range_, azimuth_a=0.0, range_b=range_, azimuth_b=2.0,
+    rotation_diameter = distance_on_sweep(range_a=range_,
+                                          azimuth_a=0.0,
+                                          range_b=range_,
+                                          azimuth_b=2.0,
                                           elevation_deg=0.0)
     rotational_velocity = vorticity * rotation_diameter / 4
 
-    sector = _make_sector(azimuths=[0.0, 1.0, 2.0], ranges=[range_],
+    sector = _make_sector(azimuths=[0.0, 1.0, 2.0],
+                          ranges=[range_],
                           data=[[-rotational_velocity], [0.0], [rotational_velocity]])
     mask = _make_mask(sector, [[True], [True], [True]])
     # vorticity_inner/near/far default to 0.01/0.03/0.01, matching the thresholds above
-    settings = _make_shear_group_settings(rotational_velocity_inner=0.1, rotational_velocity_near=0.1,
+    settings = _make_shear_group_settings(rotational_velocity_inner=0.1,
+                                          rotational_velocity_near=0.1,
                                           rotational_velocity_far=0.1)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
@@ -369,17 +399,17 @@ def test_calculate_shear_groups_correctly_implements_vorticity_threshold(range_:
         pytest.param(1000, 10_000, True, id="diameter_min_sufficient"),
         pytest.param(100, 999, False, id="diameter_max_too_small"),
         pytest.param(100, 1000, True, id="diameter_max_sufficiently_large"),
-
     ],
 )
 def test_calculate_shear_groups_correctly_implements_rotation_diameter_thresholds(diameter_threshold_min: float,
-                                                                           diameter_threshold_max: float,
-                                                                           selected: bool):
+                                                                                  diameter_threshold_max: float,
+                                                                                  selected: bool):
     """A region with a rotation diameter below/above the configured minimum is rejected/accepted."""
 
-    sector = _make_sector(azimuths=[0.0, 1.0], ranges=[10_000.0, 10_500, 11_000],
-                          data=[[-20.0, 0.0, 20.0],[0.0, 0.0, 0.0]])
-    mask = _make_mask(sector, [[True, True, True],[True, True, True]])
+    sector = _make_sector(azimuths=[0.0, 1.0],
+                          ranges=[10_000.0, 10_500, 11_000],
+                          data=[[-20.0, 0.0, 20.0], [0.0, 0.0, 0.0]])
+    mask = _make_mask(sector, [[True, True, True], [True, True, True]])
     settings = _make_shear_group_settings(rotation_diameter_min=diameter_threshold_min,
                                           rotation_diameter_max=diameter_threshold_max)
 
@@ -394,15 +424,18 @@ def test_calculate_shear_groups_correctly_implements_rotation_diameter_threshold
 # shape_2: range_azimuth_span_ratio ≃ 0.573, pca_axis_ratio ≃ 1.372
 # shape_3: range_azimuth_span_ratio ≃ 3.016, pca_axis_ratio ≃ 2.862
 _AXIS_RATIO_SHAPES = {
-    "shape_1": ([10_000.0, 10_100, 10_200],
-               [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0, 20.0]],
-               [[True, False, False], [True, True, True], [True, False, False]]),
-    "shape_2": ([10_000.0, 10_500, 11_000],
-               [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0, 20.0]],
-               [[True, False, False], [True, True, True], [True, False, False]]),
-    "shape_3": ([9_500.0, 10_000, 10_500],
-               [[-20.0, 10.0, 10.0], [10.0, 19.0, 10.0], [10.0, 10.0, 20.0]],
-               [[True, True, True], [True, True, True], [True, True, True]]),
+    "shape_1": ([10_000.0, 10_100, 10_200], [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0,
+                                                                                  20.0]], [[True, False, False],
+                                                                                           [True, True, True],
+                                                                                           [True, False, False]]),
+    "shape_2": ([10_000.0, 10_500, 11_000], [[-20.0, 0.0, 1.0], [0.0, 0.0, 0.0], [20.0, 0.0,
+                                                                                  20.0]], [[True, False, False],
+                                                                                           [True, True, True],
+                                                                                           [True, False, False]]),
+    "shape_3": ([9_500.0, 10_000, 10_500], [[-20.0, 10.0, 10.0], [10.0, 19.0, 10.0], [10.0, 10.0,
+                                                                                      20.0]], [[True, True, True],
+                                                                                               [True, True, True],
+                                                                                               [True, True, True]]),
 }
 
 
@@ -417,17 +450,14 @@ _AXIS_RATIO_SHAPES = {
         pytest.param("shape_3", 0.3, 3.02, True, id="length_ratio_max_large_enough"),
     ],
 )
-def test_calculate_shear_groups_correctly_implements_axis_span_and_pca_ratio_criterion(shape: str,
-                                                                                       length_ratio_min: float,
-                                                                                       length_ratio_max: float,
-                                                                                       selected: bool):
+def test_calculate_shear_groups_correctly_implements_axis_span_and_pca_ratio_criterion(
+        shape: str, length_ratio_min: float, length_ratio_max: float, selected: bool):
     """A region with an axis ratio below/above the configured minimum is rejected/accepted."""
 
     ranges, data, mask_data = _AXIS_RATIO_SHAPES[shape]
     sector = _make_sector(azimuths=[0.0, 1.0, 2.0], ranges=ranges, data=data)
     mask = _make_mask(sector, mask_data)
-    settings = _make_shear_group_settings(length_ratio_min=length_ratio_min,
-                                          length_ratio_max=length_ratio_max)
+    settings = _make_shear_group_settings(length_ratio_min=length_ratio_min, length_ratio_max=length_ratio_max)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
 
@@ -437,16 +467,19 @@ def test_calculate_shear_groups_correctly_implements_axis_span_and_pca_ratio_cri
 def test_calculate_shear_groups_returns_one_group_per_disjoint_region():
     """Each disjoint region of the mask produces a separate shear group."""
 
-    sector = _make_sector(azimuths=[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], ranges=[10_000.0],
+    sector = _make_sector(azimuths=[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+                          ranges=[10_000.0],
                           data=[[-10.0], [0.0], [10.0], [0.0], [-8.0], [0.0], [8.0]])
     mask = _make_mask(sector, [[True], [True], [True], [False], [True], [True], [True]])
-    settings = _make_shear_group_settings(rotational_velocity_inner=1.0, rotational_velocity_near=1.0,
+    settings = _make_shear_group_settings(rotational_velocity_inner=1.0,
+                                          rotational_velocity_near=1.0,
                                           rotational_velocity_far=1.0)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.ANTICYCLONIC)
 
     assert len(shear_groups) == 2
     shear_group_ids = {shear_group.metadata.shear_group_id for shear_group in shear_groups}
-    assert shear_group_ids == {f"{sector.radar.name}_{sector.elevation.id}_1",
-                               f"{sector.radar.name}_{sector.elevation.id}_2"}
+    assert shear_group_ids == {
+        f"{sector.radar.name}_{sector.elevation.id}_1", f"{sector.radar.name}_{sector.elevation.id}_2"
+    }
     assert all(shear_group.metadata.rotation_type == RotationType.ANTICYCLONIC for shear_group in shear_groups)

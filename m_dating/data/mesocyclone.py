@@ -19,6 +19,7 @@ class MesoGeometry:
     rotation_diameter_mean: float
     rotation_diameter_percentile: dict[float, float]
 
+
 @dataclass
 class ShearGroupRepresentative:
     shear_group_id: str
@@ -26,6 +27,7 @@ class ShearGroupRepresentative:
     vorticity: float
     area: float
     rank: float
+
 
 @dataclass
 class MesoObject:
@@ -46,8 +48,6 @@ class MesoObject:
     radars: list[str]
     n_groups: int
     shear_groups: list[ShearGroupEssentials]
-
-
 
 
 def _json_default(value: Any) -> Any:

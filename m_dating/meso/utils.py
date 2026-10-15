@@ -13,4 +13,4 @@ logger = logging.getLogger(__name__)
 def threshold_for_ranges(ranges: numpy.ndarray, threshold_settings: InnerNearFarThreshold) -> numpy.ndarray:
     """Calculate the range-dependent threshold defined by an inner/near/far threshold config."""
     return numpy.interp(ranges, [0, threshold_settings.range_near, threshold_settings.range_far],
-                                      [threshold_settings.inner, threshold_settings.near, threshold_settings.far])
+                        [threshold_settings.inner, threshold_settings.near, threshold_settings.far])

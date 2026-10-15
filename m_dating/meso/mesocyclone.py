@@ -73,8 +73,6 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
     range_min = _df.range.min()
     range_max = _df.range.max()
 
-
-
     percentiles = meso_object_settings.shear_group_percentiles
     repr_at_percentile = {
         percentile: _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
@@ -82,12 +80,12 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
     }
 
     representatives = {
-        int(percentile): ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
-                                                   rotational_velocity=repr_row.rotational_velocity,
-                                                   vorticity=repr_row.vorticity,
-                                                   area=repr_row.area,
-                                                   rank=repr_row['rank'])
-
+        int(percentile):
+        ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
+                                 rotational_velocity=repr_row.rotational_velocity,
+                                 vorticity=repr_row.vorticity,
+                                 area=repr_row.area,
+                                 rank=repr_row['rank'])
         for percentile, repr_row in repr_at_percentile.items()
     }
 
@@ -141,7 +139,8 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                       shear_groups=meso_object_shear_groups)
 
 
-def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool, percentile: float) -> pandas.Series:
+def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool,
+                                         percentile: float) -> pandas.Series:
     """Select a representative using a multi-dimensional distance function with equal weights, and
      minimizing the distance from the corresponding percentiles.
     """

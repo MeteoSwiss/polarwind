@@ -3,8 +3,7 @@ from numpy.typing import ArrayLike
 import xarray
 
 from scipy.ndimage import binary_dilation
-from skimage.draw import polygon # pylint: disable=no-name-in-module
-
+from skimage.draw import polygon  # pylint: disable=no-name-in-module
 
 from m_dating.config.cell import CellPolygon
 from m_dating.config.radar import Elevation, Radar
@@ -39,7 +38,7 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
         structure = numpy.ones(
             (2 * dilate_px + 1, 2 * dilate_px + 1),
             dtype=bool,
-)
+        )
         mask.data = binary_dilation(mask.data, structure=structure)
 
     return CellMask(id=cell_polygon.id, array=mask, resolution=resolution)
@@ -67,9 +66,7 @@ def _rasterize_cell_polygon(cell_polygon: CellPolygon, x_min: float, y_max: floa
     return mask
 
 
-def cell_mask_to_sweep(cartesian_mask: CellMask,
-                       radar: Radar,
-                       elevation: Elevation,
+def cell_mask_to_sweep(cartesian_mask: CellMask, radar: Radar, elevation: Elevation,
                        max_allowed_range: float) -> SweepSector:
     """
     Project a Cartesian cell mask onto a radar sweep sector.
@@ -88,9 +85,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
     :rtype: SweepSector
     """
 
-    azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask,
-                                                                            radar,
-                                                                            elevation)
+    azimuth_min, azimuth_max, range_min, range_max = _cell_sweep_boundaries(cartesian_mask, radar, elevation)
 
     if range_min > max_allowed_range or range_min > elevation.range_max or range_max < elevation.range_min:
         return SweepSector(prod_name='cellmask',
@@ -121,8 +116,7 @@ def cell_mask_to_sweep(cartesian_mask: CellMask,
 
 
 def _project_cartesian_mask_onto_sector(cartesian_mask: CellMask, radar: Radar, elevation: Elevation,
-                                        azimuth_coords: numpy.ndarray,
-                                        range_coords: numpy.ndarray) -> xarray.DataArray:
+                                        azimuth_coords: numpy.ndarray, range_coords: numpy.ndarray) -> xarray.DataArray:
     range_grid, azimuth_grid = numpy.meshgrid(range_coords, azimuth_coords)
 
     x_grid, y_grid, _ = sweep_to_cartesian(range_grid, azimuth_grid, elevation.elevation_deg, radar.x, radar.y)
@@ -294,10 +288,14 @@ def _raw_to_grid_coordinates(coord: float | ArrayLike,
 
 def _axis_bounds(coords: ArrayLike, resolution: float, dilate_px: int) -> tuple[float, float]:
     axis_min = float(
-        _raw_to_grid_coordinates(numpy.min(coords), lower_boundary=0, resolution=resolution,
+        _raw_to_grid_coordinates(numpy.min(coords),
+                                 lower_boundary=0,
+                                 resolution=resolution,
                                  offset=-dilate_px * resolution))
     axis_max = float(
-        _raw_to_grid_coordinates(numpy.max(coords), lower_boundary=0, resolution=resolution,
+        _raw_to_grid_coordinates(numpy.max(coords),
+                                 lower_boundary=0,
+                                 resolution=resolution,
                                  offset=(1 + dilate_px) * resolution))
     return axis_min, axis_max
 

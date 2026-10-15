@@ -20,8 +20,7 @@ from m_dating.config.meso import MesoConfig, MesoObjectSettings, VerticalDepthTh
         pytest.param(100_000.0, 20_000.0, False, id="range_near_larger_than_range_far"),
     ],
 )
-def test_range_threshold_validates_range_near_smaller_than_range_far(range_near: float, range_far: float,
-                                                                      valid: bool):
+def test_range_threshold_validates_range_near_smaller_than_range_far(range_near: float, range_far: float, valid: bool):
     """range_near must be strictly smaller than range_far, otherwise validation fails."""
 
     if valid:

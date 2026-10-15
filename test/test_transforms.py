@@ -61,7 +61,8 @@ def _cartesian_distance(range_a, azimuth_a, range_b, azimuth_b, elevation_deg):
 @pytest.mark.parametrize("polygon_x, polygon_y, resolution, expected_x, expected_y, expected_data", [
     pytest.param([0.5, 2.5, 2.5, 0], [0.5, 0.5, 2.5, 2.5],
                  1.0, [0.5, 1.5, 2.5], [2.5, 1.5, 0.5],
-                 numpy.ones((3, 3), dtype=bool), id="square"),
+                 numpy.ones((3, 3), dtype=bool),
+                 id="square"),
     pytest.param([1, 5, 1], [1, 1, 5],
                  2.0, [1.0, 3.0, 5.0], [5.0, 3.0, 1.0],
                  numpy.array([
@@ -119,7 +120,9 @@ def test_make_cell_mask_grid_aligned_to_resolution_multiples():
     assert cell_mask.bottom_boundary % 1.0 == 0
 
 
-@pytest.mark.parametrize("elevation_deg", [pytest.param(0.0, id="elevation 0 deg"), pytest.param(45.0, id="elevation 45 deg")])
+@pytest.mark.parametrize("elevation_deg",
+                         [pytest.param(0.0, id="elevation 0 deg"),
+                          pytest.param(45.0, id="elevation 45 deg")])
 def test_cell_mask_to_sweep_projects_rectangular_mask(elevation_deg):
     """The cell mask should be projected onto the sweep grid, preserving the masked region.
     The cell mask is rectangular both in cartesian and in polar coordinates"""
@@ -144,13 +147,14 @@ def test_cell_mask_to_sweep_projects_rectangular_mask(elevation_deg):
     assert sector.prod_name == "cellmask"
 
     assert sector.azimuth_min_deg == (90 - numpy.rad2deg(numpy.arctan2(_dy, _dx_min))) // _az_res
-    assert sector.azimuth_max_deg == (90 - numpy.rad2deg(numpy.arctan2(-_dy,_dx_min))) // _az_res + _az_res
+    assert sector.azimuth_max_deg == (90 - numpy.rad2deg(numpy.arctan2(-_dy, _dx_min))) // _az_res + _az_res
 
     assert sector.range_min == (_dx_min / numpy.cos(numpy.deg2rad(elevation_deg))) // _rg_res
-    assert sector.range_max ==  (numpy.sqrt(_dx_max**2 + _dy*2) / numpy.cos(numpy.deg2rad(elevation_deg))) // _rg_res + _rg_res
+    assert sector.range_max == (numpy.sqrt(_dx_max**2 + _dy * 2) /
+                                numpy.cos(numpy.deg2rad(elevation_deg))) // _rg_res + _rg_res
 
     _expected_ranges = numpy.arange(sector.range_min + _rg_res / 2, sector.range_max, _rg_res)
-    _expected_azimuths =  numpy.arange(sector.azimuth_min_deg + _az_res / 2, sector.azimuth_max_deg, _az_res)
+    _expected_azimuths = numpy.arange(sector.azimuth_min_deg + _az_res / 2, sector.azimuth_max_deg, _az_res)
     numpy.testing.assert_allclose(sector.array.range.values, _expected_ranges)
     numpy.testing.assert_allclose(sector.array.azimuth.values, _expected_azimuths)
 
@@ -182,13 +186,13 @@ def test_cell_mask_to_sweep_projects_not_rectangular_mask():
     assert sector.prod_name == "cellmask"
 
     assert sector.azimuth_min_deg == (90 - numpy.rad2deg(numpy.arctan2(_dy, _dx_min))) // _az_res
-    assert sector.azimuth_max_deg == (90 - numpy.rad2deg(numpy.arctan2(-_dy,_dx_min))) // _az_res + _az_res
+    assert sector.azimuth_max_deg == (90 - numpy.rad2deg(numpy.arctan2(-_dy, _dx_min))) // _az_res + _az_res
 
     assert sector.range_min == _dx_min
-    assert sector.range_max ==  numpy.sqrt(_dx_max**2 + _dy*2) // _rg_res + _rg_res
+    assert sector.range_max == numpy.sqrt(_dx_max**2 + _dy * 2) // _rg_res + _rg_res
 
     _expected_ranges = numpy.arange(sector.range_min + _rg_res / 2, sector.range_max, _rg_res)
-    _expected_azimuths =  numpy.arange(sector.azimuth_min_deg + _az_res / 2, sector.azimuth_max_deg, _az_res)
+    _expected_azimuths = numpy.arange(sector.azimuth_min_deg + _az_res / 2, sector.azimuth_max_deg, _az_res)
     numpy.testing.assert_allclose(sector.array.range.values, _expected_ranges)
     numpy.testing.assert_allclose(sector.array.azimuth.values, _expected_azimuths)
 
@@ -196,15 +200,19 @@ def test_cell_mask_to_sweep_projects_not_rectangular_mask():
     assert numpy.all(sector.array.sel(range=sector.array.range.min()))
 
     # At the furthest range, the mask covers only central azimuths
-    _min_masked_azimuth_far_range = (90 - numpy.rad2deg(numpy.arctan2(_dy + 0.5, _dx_max))) // _az_res + _az_res/2
-    _max_masked_azimuth_far_range = (90 - numpy.rad2deg(numpy.arctan2(-_dy - 0.5, _dx_max))) // _az_res + _az_res/2
+    _min_masked_azimuth_far_range = (90 - numpy.rad2deg(numpy.arctan2(_dy + 0.5, _dx_max))) // _az_res + _az_res / 2
+    _max_masked_azimuth_far_range = (90 - numpy.rad2deg(numpy.arctan2(-_dy - 0.5, _dx_max))) // _az_res + _az_res / 2
 
     # Masked for central azimuths
-    numpy.all(sector.array.sel(range=sector.array.range.max(), azimuth=slice(_min_masked_azimuth_far_range,_max_masked_azimuth_far_range)))
+    numpy.all(
+        sector.array.sel(range=sector.array.range.max(),
+                         azimuth=slice(_min_masked_azimuth_far_range, _max_masked_azimuth_far_range)))
 
     # Unmasked for azimuths closer the the borders
-    numpy.all(~sector.array.sel(range=sector.array.range.max(), azimuth=slice(sector.array.azimuth.min(),_min_masked_azimuth_far_range - _az_res)))
-    numpy.all(~sector.array.sel(range=sector.array.range.max(), azimuth=slice(_max_masked_azimuth_far_range + _az_res, sector.array.azimuth.max())))
+    numpy.all(~sector.array.sel(range=sector.array.range.max(),
+                                azimuth=slice(sector.array.azimuth.min(), _min_masked_azimuth_far_range - _az_res)))
+    numpy.all(~sector.array.sel(range=sector.array.range.max(),
+                                azimuth=slice(_max_masked_azimuth_far_range + _az_res, sector.array.azimuth.max())))
 
 
 def test_cell_mask_to_sweep_out_of_range_returns_empty_sector():
@@ -229,13 +237,12 @@ def test_apply_sweep_mask_cuts_coordinate_span_and_sets_masked_values_to_nan():
     # given
     azimuths = [0.5, 1.5, 2.5, 3.5, 4.5]
     ranges = [5, 10, 15, 20]
-    sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2, 3, 4]]*5)
+    sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2, 3, 4]] * 5)
 
     # when
     cell_azimuths = [1.5, 2.5, 3.5]
     cell_ranges = [10, 15]
-    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges,
-                                        [[True, False], [False, True], [False, False]])
+    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges, [[True, False], [False, True], [False, False]])
 
     # then
     result = apply_sweep_mask(sweep_data, cell_mask)
@@ -248,15 +255,14 @@ def test_apply_sweep_mask_reindexes_to_mask_grid():
 
     # given
     azimuths = [1.5, 2.5]
-    ranges = [10,15]
+    ranges = [10, 15]
     sweep_data = _make_sweep_data(azimuths, ranges, [[1, 2], [3, 4]])
 
     # when
     # cell mask contains azimuth 100 and range 100 which are not present in sweep_data
     cell_azimuths = [2.5, 100]
     cell_ranges = [10, 15, 100]
-    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges,
-                                        [[True, True, True]]*2)
+    cell_mask = _make_sweep_sector_mask(cell_azimuths, cell_ranges, [[True, True, True]] * 2)
 
     # then
     result = apply_sweep_mask(sweep_data, cell_mask)
@@ -274,11 +280,13 @@ def test_apply_sweep_mask_preserves_metadata():
     elevation = _make_elevation()
     timestamp = datetime(2024, 1, 1)
 
-    sweep_data = _make_sweep_data(azimuths, ranges, [[1.0, 2.0], [3.0, 4.0]],
-                                  radar=radar, elevation=elevation,
-                                  prod_name="myprod", timestamp=timestamp)
-    cell_mask = _make_sweep_sector_mask(azimuths, ranges, [[True, True], [True, True]],
-                                        cell_id="cell42")
+    sweep_data = _make_sweep_data(azimuths,
+                                  ranges, [[1.0, 2.0], [3.0, 4.0]],
+                                  radar=radar,
+                                  elevation=elevation,
+                                  prod_name="myprod",
+                                  timestamp=timestamp)
+    cell_mask = _make_sweep_sector_mask(azimuths, ranges, [[True, True], [True, True]], cell_id="cell42")
 
     result = apply_sweep_mask(sweep_data, cell_mask)
 
@@ -294,13 +302,21 @@ def test_apply_sweep_mask_preserves_metadata():
     pytest.param(5.0, 90.0, 15.0, 90.0, 0.0, 10.0, id="same azimuth equals range difference"),
     pytest.param(10.0, 0.0, 10.0, 180.0, 0.0, 20.0, id="opposite azimuths at zero elevation"),
     pytest.param(10.0, 0.0, 10.0, 90.0, 0.0, 10.0 * numpy.sqrt(2), id="perpendicular azimuths"),
-    pytest.param(12.0, 30.0, 8.0, 200.0, 15.0,
-                 _cartesian_distance(12.0, 30.0, 8.0, 200.0, 15.0), id="matches cartesian conversion"),
+    pytest.param(12.0,
+                 30.0,
+                 8.0,
+                 200.0,
+                 15.0,
+                 _cartesian_distance(12.0, 30.0, 8.0, 200.0, 15.0),
+                 id="matches cartesian conversion"),
 ])
 def test_distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg, expected):
     """Distance between two points on a sweep should match the expected Euclidean distance."""
 
-    distance = distance_on_sweep(range_a=range_a, azimuth_a=azimuth_a, range_b=range_b, azimuth_b=azimuth_b,
+    distance = distance_on_sweep(range_a=range_a,
+                                 azimuth_a=azimuth_a,
+                                 range_b=range_b,
+                                 azimuth_b=azimuth_b,
                                  elevation_deg=elevation_deg)
 
     assert distance == pytest.approx(expected)
@@ -312,9 +328,16 @@ def test_distance_on_sweep(range_a, azimuth_a, range_b, azimuth_b, elevation_deg
     pytest.param(10.0, 90.0, 0.0, 10.0, 0.0, 0.0, id="azimuth 90 points east (+x)"),
     pytest.param(10.0, 180.0, 0.0, 0.0, -10.0, 0.0, id="azimuth 180 points south (-y)"),
     pytest.param(10.0, 270.0, 0.0, -10.0, 0.0, 0.0, id="azimuth 270 points west (-x)"),
-    pytest.param(10.0, 0.0, 45.0, 0.0, 10.0 * numpy.cos(numpy.deg2rad(45.0)), 10.0 * numpy.sin(numpy.deg2rad(45.0)),
+    pytest.param(10.0,
+                 0.0,
+                 45.0,
+                 0.0,
+                 10.0 * numpy.cos(numpy.deg2rad(45.0)),
+                 10.0 * numpy.sin(numpy.deg2rad(45.0)),
                  id="elevation 45 splits horizontal and vertical components"),
-    pytest.param(10.0, 30.0, 40.0,
+    pytest.param(10.0,
+                 30.0,
+                 40.0,
                  10.0 * numpy.sin(numpy.deg2rad(30.0)) * numpy.cos(numpy.deg2rad(40.0)),
                  10.0 * numpy.cos(numpy.deg2rad(30.0)) * numpy.cos(numpy.deg2rad(40.0)),
                  10.0 * numpy.sin(numpy.deg2rad(40.0)),
@@ -360,7 +383,11 @@ def test_sweep_to_cartesian_accepts_arrays():
     pytest.param(-10.0, 0.0, 0.0, 10.0, 270.0, id="-x is azimuth 270"),
     pytest.param(0.0, 0.0, 0.0, 0.0, 0.0, id="origin has zero range"),
     pytest.param(0.0, 10.0, 45.0, 10.0 / numpy.cos(numpy.deg2rad(45.0)), 0.0, id="elevation increases range"),
-    pytest.param(3.0, 4.0, 30.0, 5.0 / numpy.cos(numpy.deg2rad(30.0)), numpy.rad2deg(numpy.arctan2(3.0, 4.0)),
+    pytest.param(3.0,
+                 4.0,
+                 30.0,
+                 5.0 / numpy.cos(numpy.deg2rad(30.0)),
+                 numpy.rad2deg(numpy.arctan2(3.0, 4.0)),
                  id="mixed x and y with elevation"),
 ])
 def test_cartesian_to_sweep(x, y, elevation_deg, expected_range, expected_azimuth):
