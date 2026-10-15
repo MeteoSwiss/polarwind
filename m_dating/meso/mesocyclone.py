@@ -97,6 +97,8 @@ def extract_meso_objects(shear_group_pool: ShearGroupPool, detection_settings: M
     """
 
     _pool_df = shear_group_pool.df
+    if _pool_df.empty:
+        return []
 
     meso_object_list = []
     for _, meso_candidate_df in _pool_df.groupby(["timestamp", "cell_id", "rotation_type"]):

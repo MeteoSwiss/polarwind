@@ -141,6 +141,18 @@ def _assert_representative_matches_shear_group(representative, shear_group: Shea
     assert representative.rank == pytest.approx(shear_group.rank)
 
 
+def test_extract_meso_objects_returns_empty_list_for_empty_pool():
+    """No meso objects are extracted, rather than raising, when the shear-group pool is empty."""
+
+    pool = ShearGroupPool.from_shear_groups([])
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    assert not meso_objects
+
+
 def test_extract_meso_objects_builds_object_for_confirmed_candidate():
     """A candidate with three radars and sufficient vertical depth is confirmed and built into a MesoObject."""
 
