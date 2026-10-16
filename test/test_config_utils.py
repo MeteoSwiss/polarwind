@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-3-Clause
 
 import pytest
 
-from m_dating.config.utils import _apply_resolution_defaults, load_meso_config, load_radar_config
+from polarwind.config.utils import _apply_resolution_defaults, load_meso_config, load_radar_config
 
 
 def _elevation(elevation_id: int, resolution: dict | None = None) -> dict:

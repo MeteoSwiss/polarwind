@@ -2,7 +2,7 @@ from datetime import datetime
 from datetime import datetime
 from dataclasses import dataclass
 
-from m_dating.data.rotation import RotationType
+from polarwind.data.rotation import RotationType
 import pandas
 
 

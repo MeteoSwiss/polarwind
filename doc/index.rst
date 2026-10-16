@@ -1,4 +1,4 @@
-M-DaTing Documentation
+PolarWind Documentation
 ================================================
 
 .. toctree::

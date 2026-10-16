@@ -14,10 +14,10 @@ import numpy
 import pytest
 import xarray
 
-from m_dating.config.cell import CellPolygon
-from m_dating.config.radar import Radar
-from m_dating.data.sweep import SweepData, SweepSector
-from m_dating.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
+from polarwind.config.cell import CellPolygon
+from polarwind.config.radar import Radar
+from polarwind.data.sweep import SweepData, SweepSector
+from polarwind.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
                                  make_cell_mask, sweep_to_cartesian)
 
 

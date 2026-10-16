@@ -6,7 +6,7 @@ Distributed under the terms of the BSD 3-Clause License.
 SPDX-License-Identifier: BSD-3-Clause
 """
 
-from m_dating.config.radar import Elevation, PolarResolution, Radar
+from polarwind.config.radar import Elevation, PolarResolution, Radar
 
 
 def make_radar(name: str = "test_radar", x: float = 1.0, y: float = 2.0, height: float = 3.0) -> Radar:

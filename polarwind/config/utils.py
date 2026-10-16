@@ -1,8 +1,8 @@
 import copy
 import yaml
 
-from m_dating.config.radar import RadarConfig
-from m_dating.config.meso import MesoConfig
+from polarwind.config.radar import RadarConfig
+from polarwind.config.meso import MesoConfig
 
 
 def _apply_resolution_defaults(data: dict) -> dict:

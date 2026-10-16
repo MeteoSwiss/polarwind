@@ -2,8 +2,8 @@ import numpy
 import xarray
 from typing import Union
 
-from m_dating.config.radar import Elevation
-from m_dating.config.meso import InnerNearFarThreshold
+from polarwind.config.radar import Elevation
+from polarwind.config.meso import InnerNearFarThreshold
 
 import logging
 

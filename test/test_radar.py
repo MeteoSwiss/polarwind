@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-3-Clause
 import pytest
 from pydantic import ValidationError
 
-from m_dating.config.radar import Elevation, PolarResolution, Radar, RadarConfig
+from polarwind.config.radar import Elevation, PolarResolution, Radar, RadarConfig
 
 
 def test_polar_resolution_rejects_extra_fields():

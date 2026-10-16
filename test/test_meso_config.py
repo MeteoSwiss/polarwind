@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-3-Clause
 import pytest
 from pydantic import ValidationError
 
-from m_dating.config.meso import MesoConfig, MesoObjectSettings, VerticalDepthThreshold
+from polarwind.config.meso import MesoConfig, MesoObjectSettings, VerticalDepthThreshold
 
 
 @pytest.mark.parametrize(

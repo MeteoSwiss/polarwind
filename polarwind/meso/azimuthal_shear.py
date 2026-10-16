@@ -6,8 +6,8 @@ from dataclasses import replace
 
 import xarray
 
-from m_dating.data.sweep import SweepSector
-from m_dating.config.meso import PreprocSettings, AzimuthalShearSettings
+from polarwind.data.sweep import SweepSector
+from polarwind.config.meso import PreprocSettings, AzimuthalShearSettings
 
 import matplotlib.pyplot as plt
 

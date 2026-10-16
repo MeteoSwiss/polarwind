@@ -10,14 +10,14 @@ from datetime import datetime
 
 import numpy
 
-from m_dating.config.cell import CellPolygon
-from m_dating.config.meso import (CellMaskSettings, MesoConfig, MesoDetectionSettings, MesoObjectSettings,
+from polarwind.config.cell import CellPolygon
+from polarwind.config.meso import (CellMaskSettings, MesoConfig, MesoDetectionSettings, MesoObjectSettings,
                                   PatternVectorSettings, PatternVectorShearThreshold, SecondRadarCriterion,
                                   ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
                                   ShearGroupVorticityThreshold, VerticalDepthThreshold)
-from m_dating.config.radar import Elevation, PolarResolution, Radar
-from m_dating.data.sweep import SweepDataInput
-from m_dating.meso.mesocyclone import detect_mesocyclones
+from polarwind.config.radar import Elevation, PolarResolution, Radar
+from polarwind.data.sweep import SweepDataInput
+from polarwind.meso.mesocyclone import detect_mesocyclones
 
 TIMESTAMP = datetime(2026, 1, 1, 12, 0, 0)
 

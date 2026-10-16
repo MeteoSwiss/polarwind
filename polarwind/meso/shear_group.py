@@ -4,12 +4,12 @@ import xarray
 
 from scipy import ndimage
 
-from m_dating.config.meso import PatternVectorSettings, ShearGroupSettings
-from m_dating.data.sweep import SweepSector
-from m_dating.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata, ShearGroupThreshold
-from m_dating.data.rotation import RotationType
-from m_dating.transforms import sweep_to_cartesian, distance_on_sweep
-from m_dating.meso.utils import threshold_for_ranges
+from polarwind.config.meso import PatternVectorSettings, ShearGroupSettings
+from polarwind.data.sweep import SweepSector
+from polarwind.data.shear_group import ShearGroup, ShearGroupGeometry, ShearGroupMetadata, ShearGroupThreshold
+from polarwind.data.rotation import RotationType
+from polarwind.transforms import sweep_to_cartesian, distance_on_sweep
+from polarwind.meso.utils import threshold_for_ranges
 
 import logging
 

@@ -6,7 +6,7 @@ from typing import Self
 
 from pydantic import BaseModel, model_validator, ConfigDict
 
-from m_dating.config.radar import Elevation, Radar
+from polarwind.config.radar import Elevation, Radar
 
 import logging
 

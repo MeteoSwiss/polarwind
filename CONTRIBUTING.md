@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to **M-DaTing**! We welcome contributions from the community and are grateful for your support.
+Thank you for your interest in contributing to **PolarWind**! We welcome contributions from the community and are grateful for your support.
 
 ## Project Purpose
 This library is developed primarily to support the operational, scientific, and research needs of MeteoSwiss.
@@ -56,8 +56,8 @@ Feature suggestions are welcome! Please create an issue using our *feature reque
 1. Clone your fork of the repository:
 
    ```console
-   $ git clone https://github.com/YOUR-USERNAME/m-dating.git
-   $ cd m-dating
+   $ git clone https://github.com/sibalm/polarwind.git
+   $ cd polarwind
    ```
 
 2. Install dependencies:
@@ -83,7 +83,7 @@ We use [YAPF](https://github.com/google/yapf) for code formatting with PEP 8 sty
 Format your code before committing:
 
 ```console
-$ poetry run yapf -r -i m_dating
+$ poetry run yapf -r -i polarwind
 ```
 
 ### Linting with Pylint
@@ -91,7 +91,7 @@ $ poetry run yapf -r -i m_dating
 Run pylint to check for code quality issues:
 
 ```console
-$ poetry run pylint m_dating
+$ poetry run pylint polarwind
 ```
 
 The project configuration is in `pyproject.toml`. We disable certain docstring requirements but maintain other quality standards.
@@ -101,7 +101,7 @@ The project configuration is in `pyproject.toml`. We disable certain docstring r
 We enforce type hints throughout the codebase:
 
 ```console
-$ poetry run mypy m_dating
+$ poetry run mypy polarwind
 ```
 
 All function definitions must include type annotations.
@@ -127,7 +127,7 @@ $ poetry run pytest
 Run tests with coverage:
 
 ```console
-$ poetry run pytest --cov=m_dating --cov-report=html
+$ poetry run pytest --cov=polarwind --cov-report=html
 ```
 
 ## Documentation
@@ -189,4 +189,4 @@ If you have questions about contributing, please:
 - Review the documentation
 - Create a new issue with your question
 
-Thank you for contributing to M-DaTing!
+Thank you for contributing to PolarWind!

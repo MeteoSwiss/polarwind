@@ -3,8 +3,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
-from m_dating.data.shear_group import ShearGroupEssentials
-from m_dating.data.rotation import RotationType
+from polarwind.data.shear_group import ShearGroupEssentials
+from polarwind.data.rotation import RotationType
 
 
 @dataclass

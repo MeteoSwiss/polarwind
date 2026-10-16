@@ -1,19 +1,23 @@
+import logging
 from collections.abc import Iterable
+from time import perf_counter
 
 import numpy
 import pandas
 
-from m_dating.config.cell import CellPolygon
-from m_dating.config.meso import MesoConfig, MesoObjectSettings, MesoDetectionSettings
-from m_dating.data.cell import CellMask
-from m_dating.data.rotation import RotationType
-from m_dating.data.shear_group import ShearGroup, ShearGroupPool
-from m_dating.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
-from m_dating.data.sweep import SweepData, SweepDataInput, SweepSector
-from m_dating.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
-from m_dating.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
-from m_dating.meso.utils import threshold_for_ranges
-from m_dating.transforms import apply_sweep_mask, cell_mask_to_sweep, make_cell_mask
+from polarwind.config.cell import CellPolygon
+from polarwind.config.meso import MesoConfig, MesoObjectSettings, MesoDetectionSettings
+from polarwind.data.cell import CellMask
+from polarwind.data.rotation import RotationType
+from polarwind.data.shear_group import ShearGroup, ShearGroupPool
+from polarwind.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
+from polarwind.data.sweep import SweepData, SweepDataInput, SweepSector
+from polarwind.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
+from polarwind.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
+from polarwind.meso.utils import threshold_for_ranges
+from polarwind.transforms import apply_sweep_mask, cell_mask_to_sweep, make_cell_mask
+
+logger = logging.getLogger(__name__)
 
 
 def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cells: Iterable[CellPolygon],
@@ -34,12 +38,29 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
     }
 
     shear_groups: list[ShearGroup] = []
+    radar_elapsed_s: dict[str, float] = {}
+    radar_n_shear_groups: dict[str, int] = {}
     for dealiased_velocity_sweep in dealiased_velocity_sweeps:
-        shear_groups += _detect_shear_groups(dealiased_velocity_sweep, cell_masks, meso_config)
+        start = perf_counter()
+        sweep_shear_groups = _detect_shear_groups(dealiased_velocity_sweep, cell_masks, meso_config)
+        elapsed = perf_counter() - start
+
+        radar_name = dealiased_velocity_sweep.radar.name
+        radar_elapsed_s[radar_name] = radar_elapsed_s.get(radar_name, 0.0) + elapsed
+        radar_n_shear_groups[radar_name] = radar_n_shear_groups.get(radar_name, 0) + len(sweep_shear_groups)
+
+        shear_groups += sweep_shear_groups
+
+    for radar_name, elapsed_s in radar_elapsed_s.items():
+        logger.debug("Radar=%s: processed in %0.3fs, n_shear_groups=%d", radar_name, elapsed_s,
+                    radar_n_shear_groups[radar_name])
 
     shear_group_pool = ShearGroupPool.from_shear_groups(shear_groups)
-    return extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
-                               meso_config.meso_extraction_settings)
+    meso_objects = extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
+                                       meso_config.meso_extraction_settings)
+    logger.debug("n_meso_objects=%d", len(meso_objects))
+
+    return meso_objects
 
 
 def _detect_shear_groups(dealiased_velocity_sweep: SweepDataInput, cell_masks: dict[str, CellMask],

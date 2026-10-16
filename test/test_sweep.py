@@ -15,8 +15,8 @@ import pytest
 import xarray
 from pydantic import ValidationError
 
-from m_dating.config.radar import Elevation, Radar
-from m_dating.data.sweep import SweepData, SweepDataInput, SweepSector
+from polarwind.config.radar import Elevation, Radar
+from polarwind.data.sweep import SweepData, SweepDataInput, SweepSector
 
 
 def _make_elevation(range_max: float = 50,

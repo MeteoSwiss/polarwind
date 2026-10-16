@@ -1,6 +1,6 @@
 [project]
 dynamic = ["version"]
-name = "m-dating"
+name = "polarwind"
 description = "Library for mesocyclone detection and tracking based on the algorithm developed by Monika Feldmann."
 license = "BSD-3-Clause"
 readme = "README.rst"
@@ -27,7 +27,7 @@ lint = [
 doc = [
     "pydata-sphinx-theme (>=0.16.1,<0.17.0)",
     "sphinx (>=8.2.3,<9.0.0)",
-    "sphinx-autoapi (>=3.6.0,<4.0.0)"
+    "sphinx-autoapi (>=3.6.0,<4.0.0)",
 ]
 dev = [
     { include-group = "test" },

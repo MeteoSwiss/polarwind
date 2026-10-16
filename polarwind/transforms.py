@@ -5,10 +5,10 @@ import xarray
 from scipy.ndimage import binary_dilation
 from skimage.draw import polygon  # pylint: disable=no-name-in-module
 
-from m_dating.config.cell import CellPolygon
-from m_dating.config.radar import Elevation, Radar
-from m_dating.data.cell import CellMask
-from m_dating.data.sweep import SweepData, SweepSector
+from polarwind.config.cell import CellPolygon
+from polarwind.config.radar import Elevation, Radar
+from polarwind.data.cell import CellMask
+from polarwind.data.sweep import SweepData, SweepSector
 
 
 def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int = 0) -> CellMask:

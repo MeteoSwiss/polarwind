@@ -1,0 +1,308 @@
+from pydantic import BaseModel, Field, model_validator
+from typing import Annotated, Self
+
+
+class CellMaskSettings(BaseModel):
+    """Settings for generating and applying cell masks."""
+
+    cartesian_resolution: float = Field(
+        default=1000.0,
+        gt=0,
+    )
+    """Resolution of the Cartesian cell mask [m]."""
+
+    cartesian_mask_dilation_px: int = Field(default=2)
+    """Dilation applied to the cell mask in Cartesian coordinates [pixels]."""
+
+    max_range: float = Field(
+        default=140_000.0,
+        gt=0,
+    )
+    """Maximum range for cell mask application [m]."""
+
+
+class PreprocSettings(BaseModel):
+    """Settings for dealiased velocity data preprocessing."""
+
+    convolution_kernel_size_px: int = Field(default=3)
+    """Size of the smoothing convolution kernel [pixels]."""
+
+    convolution_upper_range: float = Field(default=20_500.0)
+    """Upper range below which smoothing convolution is applied [m]."""
+
+
+class AzimuthalShearSettings(BaseModel):
+    """Settings for azimuthal-shear dealiasing correction."""
+
+    correction_nyquist_multiple_threshold: float = Field(
+        default=1.0,
+        ge=1.0,
+    )
+    """Fraction of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction."""
+
+    correction_min_size_px: int = Field(default=3)
+    """Minimum size of an anomalous shear region to be corrected [pixels]."""
+
+
+class RangeThreshold(BaseModel):
+    """Base class to define near and far range."""
+
+    range_near: float = Field(
+        default=20_000.0,
+        gt=0,
+    )
+    """Range at which the near-range threshold applies [m]."""
+
+    range_far: float = Field(
+        default=100_000.0,
+        gt=0,
+    )
+    """Range at which the far-range threshold applies [m]."""
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> Self:
+        if self.range_near >= self.range_far:
+            raise ValueError("range_near must be smaller than range_far")
+        return self
+
+
+class InnerNearFarThreshold(RangeThreshold):
+    """Base class for a threshold defined at inner, near, and far ranges."""
+
+    inner: float = Field(ge=0)
+    """Threshold at inner range (< near range)."""
+
+    near: float = Field(ge=0)
+    """Threshold at near range."""
+
+    far: float = Field(ge=0)
+    """Threshold at far range."""
+
+
+class PatternVectorShearThreshold(InnerNearFarThreshold):
+    """Range-dependent azimuthal-shear threshold for pattern-vector identification."""
+
+    inner: float = Field(
+        default=0.001,
+        ge=0,
+    )
+    """Azimuthal-shear threshold at zero range [s⁻¹]."""
+
+    near: float = Field(
+        default=0.003,
+        ge=0,
+    )
+    """Azimuthal-shear threshold at near range [s⁻¹]."""
+
+    far: float = Field(
+        default=0.001,
+        ge=0,
+    )
+    """Azimuthal-shear threshold at far range [s⁻¹]."""
+
+
+class PatternVectorSettings(BaseModel):
+    """Configuration for pattern-vector identification."""
+
+    min_shear: PatternVectorShearThreshold = Field(
+        default_factory=PatternVectorShearThreshold,
+    )
+    """Range-dependent azimuthal-shear threshold for pattern-vector detection."""
+
+    min_length_px: int = Field(
+        default=3,
+        ge=1,
+    )
+    """Minimum pattern-vector length [pixels]."""
+
+    min_length: float = Field(
+        default=1_000.0,
+        ge=0,
+    )
+    """Minimum pattern-vector length [m]."""
+
+
+class ShearGroupRotationalVelocityThreshold(InnerNearFarThreshold):
+    """Range-dependent rotational-velocity threshold for shear-group detection."""
+
+    inner: float = Field(
+        default=6,
+        ge=0,
+    )
+    """Rotational-velocity threshold at zero range [m/s]."""
+
+    near: float = Field(
+        default=10,
+        ge=0,
+    )
+    """Rotational-velocity threshold at near range [m/s]."""
+
+    far: float = Field(
+        default=6,
+        ge=0,
+    )
+    """Rotational-velocity threshold at far range [m/s]."""
+
+
+class ShearGroupVorticityThreshold(InnerNearFarThreshold):
+    """Range-dependent vorticity threshold for shear-group detection."""
+
+    inner: float = Field(
+        default=0.006,
+        ge=0,
+    )
+    """Vorticity threshold at inner range (< near range) [s⁻¹]."""
+
+    near: float = Field(
+        default=0.01,
+        ge=0,
+    )
+    """Vorticity threshold at near range [s⁻¹]."""
+
+    far: float = Field(
+        default=0.006,
+        ge=0,
+    )
+    """Vorticity threshold at far range [s⁻¹]."""
+
+
+class ShearGroupSizeSettings(BaseModel):
+    """Configuration for shear-group size thresholds."""
+
+    rotation_diameter_min: float = Field(
+        default=1_000.0,
+        ge=0,
+    )
+    """Minimum rotation diameter for shear-group detection [m]."""
+
+    rotation_diameter_max: float = Field(
+        default=10_000.0,
+        ge=0,
+    )
+    """Maximum rotation diameter for shear-group detection [m]."""
+
+    length_ratio_min: float = Field(
+        default=1.0 / 3.0,
+        ge=0,
+        le=1,
+    )
+    """Minimum length ratio (range/azimuth and/or pca axes) for shear-group detection."""
+
+    length_ratio_max: float = Field(
+        default=3.0,
+        ge=1,
+    )
+    """Maximum length ratio (range/azimuth and/ors pcs axes) for shear-group detection."""
+
+
+class ShearGroupSettings(BaseModel):
+    """Settings for identifying and characterizing shear groups."""
+
+    area: float = Field(default=10)
+    """Shear-group area threshold."""
+
+    rotational_velocity: ShearGroupRotationalVelocityThreshold = Field(
+        default_factory=ShearGroupRotationalVelocityThreshold,
+    )
+    """Range-dependent rotational-velocity thresholds."""
+
+    vorticity: ShearGroupVorticityThreshold = Field(
+        default_factory=ShearGroupVorticityThreshold,
+    )
+    """Range-dependent vorticity thresholds."""
+
+    size: ShearGroupSizeSettings = Field(
+        default_factory=ShearGroupSizeSettings,
+    )
+    """Shear-group size constraints."""
+
+
+class VerticalDepthThreshold(InnerNearFarThreshold):
+    """Range-dependent vertical-depth threshold for mesocyclone extraction."""
+
+    inner: float = Field(
+        default=0,
+        ge=0,
+    )
+    """Vertical-depth threshold at inner range [m]."""
+
+    near: float = Field(
+        default=3_000,
+        ge=0,
+    )
+    """Vertical-depth threshold at near range [m]."""
+
+    far: float = Field(
+        default=1_000,
+        ge=0,
+    )
+    """Vertical-depth threshold at far range [m]."""
+
+
+class SecondRadarCriterion(RangeThreshold):
+    """Criterion for requiring confirmation from a second radar."""
+
+    near: bool = Field(default=True)
+    """Whether a second radar detection is required for mesocyclone candidates within the near range."""
+
+
+class MesoDetectionSettings(BaseModel):
+    """Settings for mesocyclone detection."""
+
+    second_radar_criterion: SecondRadarCriterion = Field(
+        default_factory=SecondRadarCriterion,
+    )
+    """Range-dependent second-radar confirmation criterion."""
+
+    vertical_size_threshold: VerticalDepthThreshold = Field(
+        default_factory=VerticalDepthThreshold,
+    )
+    """Range-dependent vertical-depth threshold."""
+
+
+class MesoObjectSettings(BaseModel):
+    """Settings for mesocyclone-object property extraction."""
+
+    shear_group_percentiles: list[Annotated[float, Field(ge=0, le=100)]] = Field(
+        default_factory=lambda: [75, 90],
+    )
+    """Percentiles used to extract properties such as rotational velocity and vorticity from the shear-group pool."""
+
+
+class MesoConfig(BaseModel):
+    """Top-level configuration for mesocyclone detection and extraction."""
+
+    cell_mask_settings: CellMaskSettings = Field(
+        default_factory=CellMaskSettings,
+    )
+    """Settings for cell-mask generation and application."""
+
+    preproc_settings: PreprocSettings = Field(
+        default_factory=PreprocSettings,
+    )
+    """Radar-data preprocessing settings."""
+
+    azimuthal_shear_settings: AzimuthalShearSettings = Field(
+        default_factory=AzimuthalShearSettings,
+    )
+    """Azimuthal-shear dealiasing settings."""
+
+    pattern_vector_settings: PatternVectorSettings = Field(
+        default_factory=PatternVectorSettings,
+    )
+    """Pattern-vector detection settings."""
+
+    shear_group_settings: ShearGroupSettings = Field(
+        default_factory=ShearGroupSettings,
+    )
+    """Shear-group detection and characterization settings."""
+
+    meso_detection_settings: MesoDetectionSettings = Field(
+        default_factory=MesoDetectionSettings,
+    )
+    """Mesocyclone detection settings."""
+
+    meso_extraction_settings: MesoObjectSettings = Field(
+        default_factory=MesoObjectSettings,
+    )
+    """Mesocyclone-object extraction settings."""

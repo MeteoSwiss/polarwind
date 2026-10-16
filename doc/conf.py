@@ -2,7 +2,7 @@ import os
 
 extensions = ["sphinx.ext.napoleon", "autoapi.extension", "sphinx.ext.viewcode"]
 
-project = "M-DaTing"
+project = "PolarWind"
 copyright = "2026, MeteoSwiss"
 author = "Simone Balmelli"
 
@@ -44,8 +44,10 @@ html_theme_options = {
 # (BUG in theme: https://github.com/pydata/pydata-sphinx-theme/issues/1662)
 html_sidebars = {"usage": [], "changelog": [], "migration_guide": [], "readme": []}
 
+html_static_path = ["_static"]
+
 napoleon_use_param = False  # improve parameters description
 add_module_names = False  # avoid the display of redundant module names
 
-autoapi_dirs = ["../m_dating"]
+autoapi_dirs = ["../polarwind"]
 autoapi_options = ["members", "undoc-members", "show-inheritance", "show-module-summary", "imported-members"]

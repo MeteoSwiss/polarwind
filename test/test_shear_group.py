@@ -12,14 +12,14 @@ import numpy
 import pytest
 import xarray
 
-from m_dating.config.meso import (PatternVectorSettings, PatternVectorShearThreshold,
+from polarwind.config.meso import (PatternVectorSettings, PatternVectorShearThreshold,
                                   ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
                                   ShearGroupVorticityThreshold)
-from m_dating.data.rotation import RotationType
-from m_dating.data.shear_group import ShearGroup
-from m_dating.data.sweep import SweepSector
-from m_dating.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
-from m_dating.transforms import distance_on_sweep, sweep_to_cartesian
+from polarwind.data.rotation import RotationType
+from polarwind.data.shear_group import ShearGroup
+from polarwind.data.sweep import SweepSector
+from polarwind.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
+from polarwind.transforms import distance_on_sweep, sweep_to_cartesian
 
 
 def _make_sector(azimuths, ranges, data) -> SweepSector:

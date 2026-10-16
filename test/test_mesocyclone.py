@@ -10,22 +10,22 @@ from datetime import datetime
 
 import pytest
 
-from m_dating.config.meso import (
+from polarwind.config.meso import (
     MesoDetectionSettings,
     MesoObjectSettings,
     SecondRadarCriterion,
     VerticalDepthThreshold,
 )
-from m_dating.data.rotation import RotationType
-from m_dating.data.shear_group import (
+from polarwind.data.rotation import RotationType
+from polarwind.data.shear_group import (
     ShearGroup,
     ShearGroupGeometry,
     ShearGroupMetadata,
     ShearGroupPool,
     ShearGroupThreshold,
 )
-from m_dating.data.mesocyclone import MesoObject
-from m_dating.meso.mesocyclone import extract_meso_objects
+from polarwind.data.mesocyclone import MesoObject
+from polarwind.meso.mesocyclone import extract_meso_objects
 
 TIMESTAMP = datetime(2024, 5, 1, 12, 0, 0)
 

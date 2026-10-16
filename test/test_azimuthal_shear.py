@@ -12,9 +12,9 @@ import numpy
 import pytest
 import xarray
 
-from m_dating.config.meso import AzimuthalShearSettings, PreprocSettings
-from m_dating.data.sweep import SweepSector
-from m_dating.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
+from polarwind.config.meso import AzimuthalShearSettings, PreprocSettings
+from polarwind.data.sweep import SweepSector
+from polarwind.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
 
 
 def _make_sector(azimuths, ranges, data, resolution_azimuth: float = 1.0) -> SweepSector:
