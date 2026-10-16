@@ -1,28 +1,42 @@
 from dataclasses import dataclass
 from datetime import datetime
-import numpy
-import xarray
 from typing import Self
 
-from pydantic import BaseModel, model_validator, ConfigDict
+import numpy
+import xarray
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from polarwind.config.radar import Elevation, Radar
 
-import logging
-
-logger = logging.getLogger(__name__)
-
 
 class SweepDataInput(BaseModel):
+    """Validate raw radar sweep data before conversion to an xarray object."""
+
     model_config = ConfigDict(arbitrary_types_allowed=True)
+
     prod_name: str
+    """Name of the radar product."""
     timestamp: datetime
+    """Timestamp associated with the radar sweep."""
     radar: Radar
+    """Configuration of the radar that produced the sweep."""
     elevation: Elevation
+    """Configuration of the radar elevation scan."""
     array: numpy.ndarray
+    """Two-dimensional numeric array with shape ``(azimuth, range)``."""
 
     @model_validator(mode="after")
     def validate_array(self) -> Self:
+        """Validate the input array and convert it to ``numpy.float64``.
+
+        The array must contain numeric values, have two dimensions, and
+        match the azimuth and range bin counts specified by the elevation
+        configuration.
+
+        :return: The validated model instance.
+        :raises ValueError: If the array is non-numeric, is not two-dimensional,
+            or does not match the configured elevation dimensions.
+        """
         if not numpy.issubdtype(self.array.dtype, numpy.number):
             raise ValueError("Expected a numeric array")
         if self.array.ndim != 2:
@@ -35,14 +49,29 @@ class SweepDataInput(BaseModel):
 
 @dataclass
 class SweepData:
+    """Represent a complete radar sweep with labelled array coordinates."""
+
     prod_name: str
+    """Name of the radar product."""
     timestamp: datetime
+    """Timestamp associated with the radar sweep."""
     radar: Radar
+    """Configuration of the radar that produced the sweep."""
     elevation: Elevation
+    """Configuration of the radar elevation scan."""
     array: xarray.DataArray
+    """Two-dimensional radar data with ``azimuth`` and ``range`` coordinates."""
 
     @classmethod
     def from_input(cls, input: SweepDataInput) -> "SweepData":
+        """Create sweep data from validated input.
+
+        Azimuth and range coordinates are assigned to bin centres using
+        the resolution and coordinate limits in the elevation configuration.
+
+        :param input: Validated radar sweep data and its configuration.
+        :return: A sweep object containing the data as an ``xarray.DataArray``.
+        """
         elevation = input.elevation
 
         az_res = elevation.resolution.azimuth
@@ -61,12 +90,14 @@ class SweepData:
         )
 
         # Build DataArray
-        array = xarray.DataArray(input.array,
-                                 dims=("azimuth", "range"),
-                                 coords={
-                                     "azimuth": azimuth_coords,
-                                     "range": range_coords,
-                                 })
+        array = xarray.DataArray(
+            input.array,
+            dims=("azimuth", "range"),
+            coords={
+                "azimuth": azimuth_coords,
+                "range": range_coords,
+            },
+        )
 
         return cls(
             prod_name=input.prod_name,
@@ -79,29 +110,79 @@ class SweepData:
 
 @dataclass(frozen=True)
 class SweepSector:
+    """Represent a radar sweep sector associated with a thunderstorm cell."""
+
     prod_name: str
+    """Name of the radar product."""
     radar: Radar
+    """Configuration of the radar that produced the sector."""
     elevation: Elevation
+    """Configuration of the radar elevation scan."""
     array: xarray.DataArray
+    """Sector data with ``azimuth`` and ``range`` coordinates."""
     cell_id: str
+    """Identifier of the associated thunderstorm cell."""
     timestamp: datetime | None = None
+    """Timestamp associated with the sector, or ``None`` if unavailable."""
 
     @property
     def azimuth_min_deg(self) -> float:
-        return float(self.array.coords["azimuth"].values.min() - self.elevation.resolution.azimuth / 2)
+        """Return the minimum azimuth boundary of the sector [degrees].
+
+        Assumes that azimuth coordinates represent bin centres.
+
+        :return: Minimum azimuth boundary in degrees.
+        """
+        return float(
+            self.array.coords["azimuth"].values.min()
+            - self.elevation.resolution.azimuth / 2
+        )
 
     @property
     def azimuth_max_deg(self) -> float:
-        return float(self.array.coords["azimuth"].values.max() + self.elevation.resolution.azimuth / 2)
+        """Return the maximum azimuth boundary of the sector [degrees].
+
+        Assumes that azimuth coordinates represent bin centres.
+
+        :return: Maximum azimuth boundary in degrees.
+        """
+        return float(
+            self.array.coords["azimuth"].values.max()
+            + self.elevation.resolution.azimuth / 2
+        )
 
     @property
     def range_min(self) -> float:
-        return float(self.array.coords["range"].values.min() - self.elevation.resolution.range / 2)
+        """Return the minimum range boundary of the sector [m].
+
+        Assumes that range coordinates represent bin centres.
+
+        :return: Minimum range boundary in metres.
+        """
+        return float(
+            self.array.coords["range"].values.min()
+            - self.elevation.resolution.range / 2
+        )
 
     @property
     def range_max(self) -> float:
-        return float(self.array.coords["range"].values.max() + self.elevation.resolution.range / 2)
+        """Return the maximum range boundary of the sector [m].
+
+        Assumes that range coordinates represent bin centres.
+
+        :return: Maximum range boundary in metres.
+        """
+        return float(
+            self.array.coords["range"].values.max()
+            + self.elevation.resolution.range / 2
+        )
 
     def azimuthal_pixel_size(self) -> xarray.DataArray:
-        """Calculate the physical distance between adjacent pixels in azimuth."""
+        """Calculate the physical pixel width in the azimuthal direction.
+
+        The width depends on the distance from the radar and the angular
+        resolution. It is calculated for each range coordinate.
+
+        :return: Pixel width in metres as a function of range.
+        """
         return self.array.range * numpy.deg2rad(self.elevation.resolution.azimuth)

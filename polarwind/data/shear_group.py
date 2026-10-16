@@ -1,78 +1,128 @@
-from datetime import datetime
-from datetime import datetime
 from dataclasses import dataclass
+from datetime import datetime
+
+import pandas
 
 from polarwind.data.rotation import RotationType
-import pandas
 
 
 @dataclass
 class ShearGroupGeometry:
+    """Describe the spatial geometry of a shear group."""
     x: float
+    """Cartesian x-coordinate of the shear group centre [m]."""
     y: float
+    """Cartesian y-coordinate of the shear group centre [m]."""
     z: float
+    """Vertical coordinate of the shear group centre [m]."""
     range: float
+    """Distance from the radar to the shear group [m]."""
     azimuth: float
+    """Azimuth angle of the shear group [degrees]."""
     area: float
+    """Area occupied by the shear group [m²]."""
     range_azimuth_span_ratio: float
+    """Ratio describing the shear group's radial and azimuthal spatial spans."""
     pca_axis_ratio: float
+    """Ratio between the principal-axis lengths derived from principal component analysis."""
     rotation_diameter: float
+    """Diameter characterizing the spatial extent of the rotation [m]."""
 
 
 @dataclass
 class ShearGroupMetadata:
+    """Identify a shear group and describe its detection context."""
     radar_name: str
+    """Name or identifier of the radar that detected the shear group."""
     elevation_id: int
+    """Identifier of the radar elevation scan."""
     cell_id: str
+    """Identifier of the parent thunderstorm cell."""
     shear_group_id: str
+    """Identifier of the shear group within its detection context."""
     rotation_type: RotationType
+    """Classification of the detected rotation."""
     timestamp: datetime | None = None
+    """Timestamp associated with the detection, or ``None`` if unavailable."""
 
 
 @dataclass
 class ShearGroupThreshold:
+    """Store the thresholds applied to a shear-group detection."""
     rotational_velocity: float
+    """Rotational-velocity threshold [m/s]."""
     vorticity: float
+    """Vorticity threshold [s⁻¹]."""
 
 
 @dataclass
 class ShearGroup:
+    """Represent a shear-group detection with its metadata and properties."""
     metadata: ShearGroupMetadata
+    """Metadata identifying the detection and its context."""
     rotational_velocity: float
+    """Rotational velocity measured for the shear group [m/s]."""
     vorticity: float
+    """Vorticity measured for the shear group [s⁻¹]."""
     rank: float
+    """Rank assigned to the shear group."""
     threshold: ShearGroupThreshold
+    """Threshold values used to evaluate the detection."""
     geometry: ShearGroupGeometry
+    """Spatial properties of the detected shear group."""
 
 
-# Used in MesoObject class, where timestamp, cell_id, rotation_type are already defined
 @dataclass
 class ShearGroupEssentials:
+    """Store the essential properties of a shear group for a mesocyclone object.
+
+    Metadata such as the timestamp, cell identifier, and rotation type may
+    be provided by the parent ``MesoObject`` instead.
+    """
     radar_name: str
+    """Name or identifier of the radar that detected the shear group."""
     elevation_id: str
+    """Identifier of the radar elevation scan."""
     shear_group_id: int
+    """Identifier of the shear group."""
     rotational_velocity: float
+    """Rotational velocity measured for the shear group [m/s]."""
     vorticity: float
+    """Vorticity measured for the shear group [s⁻¹]."""
     rank: float
+    """Rank assigned to the shear group."""
     threshold: ShearGroupThreshold
+    """Threshold values used to evaluate the detection."""
     geometry: ShearGroupGeometry
+    """Spatial properties of the detected shear group."""
 
 
 @dataclass
 class ShearGroupPool:
-    """Collection of shear-group detections from different radars, elevations, and thunderstorm cells
+    """Collect shear-group detections from multiple radars and elevations.
 
-    The underlying DataFrame contains one row per shear group and is
-    used for subsequent grouping and processing into MesoObject instances.
+    The underlying DataFrame contains one row per shear group and is used
+    for subsequent grouping and processing into ``MesoObject`` instances.
     """
-
     df: pandas.DataFrame
+    """DataFrame containing one row per shear group and its associated properties."""
 
     @classmethod
     def from_shear_groups(
         cls,
         shear_groups: list[ShearGroup],
     ) -> "ShearGroupPool":
+        """Create a pool from a list of shear-group detections.
+
+        Each shear group is converted into a DataFrame record containing its
+        metadata, geometry, measured properties, and detection thresholds.
+
+        Args:
+            shear_groups: Shear-group detections to include in the pool.
+
+        Returns:
+            A pool containing one DataFrame row per shear group.
+        """
         records = [{
             "radar_name": sg.metadata.radar_name,
             "elevation_id": sg.metadata.elevation_id,
@@ -99,6 +149,12 @@ class ShearGroupPool:
         return cls(pandas.DataFrame.from_records(records))
 
     def to_shear_group_essentials(self) -> list[ShearGroupEssentials]:
+        """Convert the pool's DataFrame rows to essential shear-group objects.
+
+        Returns:
+            A list of ``ShearGroupEssentials`` instances reconstructed from
+            the DataFrame rows.
+        """
         return [
             ShearGroupEssentials(
                 radar_name=row.radar_name,
@@ -107,8 +163,10 @@ class ShearGroupPool:
                 rotational_velocity=row.rotational_velocity,
                 vorticity=row.vorticity,
                 rank=row.rank,
-                threshold=ShearGroupThreshold(rotational_velocity=row.rotational_velocity_threshold,
-                                              vorticity=row.vorticity_threshold),
+                threshold=ShearGroupThreshold(
+                    rotational_velocity=row.rotational_velocity_threshold,
+                    vorticity=row.vorticity_threshold,
+                ),
                 geometry=ShearGroupGeometry(
                     x=row.x,
                     y=row.y,

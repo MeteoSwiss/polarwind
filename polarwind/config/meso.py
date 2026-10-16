@@ -38,7 +38,7 @@ class AzimuthalShearSettings(BaseModel):
         default=1.0,
         ge=1.0,
     )
-    """Fraction of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction."""
+    """Multiple of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction."""
 
     correction_min_size_px: int = Field(default=3)
     """Minimum size of an anomalous shear region to be corrected [pixels]."""
