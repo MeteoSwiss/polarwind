@@ -1,3 +1,5 @@
+"""This module provides transformation utilities for converting polar arrays into cartesian coordinates and viceversa."""
+
 import numpy
 from numpy.typing import ArrayLike
 import xarray
