@@ -1,8 +1,13 @@
-import numpy
-import xarray
-from typing import Union
+"""
+Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
 
-from polarwind.config.radar import Elevation
+Distributed under the terms of the BSD 3-Clause License.
+
+SPDX-License-Identifier: BSD-3-Clause
+"""
+
+import numpy
+
 from polarwind.config.meso import InnerNearFarThreshold
 
 import logging

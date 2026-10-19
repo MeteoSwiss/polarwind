@@ -1,4 +1,13 @@
-"""Utilities for transforming polar arrays into Cartesian coordinates and vice versa."""
+"""
+Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+Distributed under the terms of the BSD 3-Clause License.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+Utilities for transforming polar arrays into Cartesian coordinates and vice versa.
+"""
+
 import numpy
 from numpy.typing import ArrayLike
 import xarray
