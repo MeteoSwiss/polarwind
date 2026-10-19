@@ -165,7 +165,7 @@ class ShearGroupVorticityThreshold(InnerNearFarThreshold):
         default=0.006,
         ge=0,
     )
-    """Vorticity threshold at inner range (< near range) [s⁻¹]."""
+    """Vorticity threshold at inner range [s⁻¹]."""
 
     near: float = Field(
         default=0.01,
@@ -200,13 +200,13 @@ class ShearGroupSizeSettings(BaseModel):
         ge=0,
         le=1,
     )
-    """Minimum length ratio (range/azimuth and/or pca axes) for shear-group detection."""
+    """Minimum length ratio (range/azimuth and/or pca axes ratio) for shear-group detection."""
 
     length_ratio_max: float = Field(
         default=3.0,
         ge=1,
     )
-    """Maximum length ratio (range/azimuth and/ors pcs axes) for shear-group detection."""
+    """Maximum length ratio (range/azimuth and/or pca axes ratio) for shear-group detection."""
 
 
 class ShearGroupSettings(BaseModel):

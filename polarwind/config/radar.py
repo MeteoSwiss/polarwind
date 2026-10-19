@@ -47,16 +47,16 @@ class Elevation(BaseModel):
     """Nyquist velocity [m/s]."""
 
     range_min: float = 0
-    """Minimum range of the scan [m]."""
+    """Lower boundary of the scan ranges [m]."""
 
     range_max: float
-    """Maximum range of the scan [m]."""
+    """Upper boundary of the scan ranges [m]."""
 
     azimuth_min_deg: float = 0
-    """Lower boundary of the scan azimuth [degrees]."""
+    """Lower boundary of the scan azimuths [degrees]."""
 
     azimuth_max_deg: float = 360
-    """Upper boundary of the scan azimuth [degrees]."""
+    """Upper boundary of the scan azimuths [degrees]."""
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:

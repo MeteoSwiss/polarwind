@@ -25,7 +25,7 @@ def make_cell_mask(cell_polygon: CellPolygon, resolution: float, dilate_px: int 
     """
     Build a Cartesian boolean mask covering a cell polygon.
 
-    :param cell_polygon: Polygon describing the cell outline in Cartesian coordinates.
+    :param cell_polygon: Polygon describing the cell contour in Cartesian coordinates.
     :type cell_polygon: CellPolygon
     :param resolution: Grid resolution, in the same units as the polygon coordinates.
     :type resolution: float
