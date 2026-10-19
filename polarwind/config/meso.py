@@ -45,7 +45,13 @@ class AzimuthalShearSettings(BaseModel):
 
 
 class RangeThreshold(BaseModel):
-    """Base class to define near and far range."""
+    """Base class to define inner, near and far range."""
+
+    range_inner: float = Field(
+        default=0.0,
+        ge=0,
+    )
+    """Range at which the inner-range threshold applies [m]."""
 
     range_near: float = Field(
         default=20_000.0,
@@ -70,7 +76,7 @@ class InnerNearFarThreshold(RangeThreshold):
     """Base class for a threshold defined at inner, near, and far ranges."""
 
     inner: float = Field(ge=0)
-    """Threshold at inner range (< near range)."""
+    """Threshold at inner range"""
 
     near: float = Field(ge=0)
     """Threshold at near range."""

@@ -81,6 +81,7 @@ def _make_shear_group(**overrides) -> ShearGroup:
 
 
 def _make_detection_settings(near_second_radar_required: bool = True,
+                             range_inner: float = 0.0,
                              range_near: float = 20_000.0,
                              range_far: float = 100_000.0,
                              vertical_inner: float = 0.0,
@@ -88,11 +89,13 @@ def _make_detection_settings(near_second_radar_required: bool = True,
                              vertical_far: float = 1_000.0) -> MesoDetectionSettings:
     return MesoDetectionSettings(
         second_radar_criterion=SecondRadarCriterion(near=near_second_radar_required,
+                                                    range_inner=range_inner,
                                                     range_near=range_near,
                                                     range_far=range_far),
         vertical_size_threshold=VerticalDepthThreshold(inner=vertical_inner,
                                                        near=vertical_near,
                                                        far=vertical_far,
+                                                       range_inner=range_inner,
                                                        range_near=range_near,
                                                        range_far=range_far),
     )
