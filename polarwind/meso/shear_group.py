@@ -171,9 +171,10 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     pca_axis_ratio = max_axis / min_axis
 
     range_mean = range_group.mean()
-    rotational_velocity_threshold = float(threshold_for_ranges(range_mean, shear_group_settings.rotational_velocity))
+    rotational_velocity_threshold = float(
+        threshold_for_ranges(numpy.asarray(range_mean), shear_group_settings.rotational_velocity))
 
-    vorticity_threshold = float(threshold_for_ranges(range_mean, shear_group_settings.vorticity))
+    vorticity_threshold = float(threshold_for_ranges(numpy.asarray(range_mean), shear_group_settings.vorticity))
 
     geometry = ShearGroupGeometry(
         x=x_group.mean(),
