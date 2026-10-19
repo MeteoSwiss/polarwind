@@ -1,9 +1,9 @@
-"""
-This package provides the core functionalities of the Mesocyclone detection algorithm:
-    - azimuthal shear calculation from radial velocity data
-    - pattern vector  identification
-    - shear group identification
-    - mesocyclone object identification
+"""Core functionality of the mesocyclone detection algorithm.
 
-It also provides transformation utilities for converting polar arrays into cartesian coordinates and viceversa.
+This package implements the following processing steps:
+
+* azimuthal shear calculation from radial velocity data;
+* pattern vector identification;
+* shear group identification;
+* mesocyclone identification.
 """
