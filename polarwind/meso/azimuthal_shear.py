@@ -5,19 +5,16 @@ Distributed under the terms of the BSD 3-Clause License.
 
 SPDX-License-Identifier: BSD-3-Clause
 """
+from dataclasses import replace
 
 import numpy
 from scipy.signal import convolve2d
 from scipy import ndimage
-from typing import Literal
-from dataclasses import replace
 
 import xarray
 
 from polarwind.data.sweep import SweepSector
 from polarwind.config.meso import PreprocSettings, AzimuthalShearSettings
-
-import matplotlib.pyplot as plt
 
 
 def calculate_azimuthal_shear(velocity: SweepSector, shear_settings: AzimuthalShearSettings) -> SweepSector:
@@ -122,7 +119,7 @@ def _shear_correction_single_sign(
 
     sign = numpy.sign(threshold)
 
-    anomalous_shear_mask = (sign * velocity_diff > sign * threshold * nyquist)
+    anomalous_shear_mask = sign * velocity_diff > sign * threshold * nyquist
     labels, _ = ndimage.label(anomalous_shear_mask)
 
     sizes = numpy.bincount(labels.ravel())

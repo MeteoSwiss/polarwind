@@ -59,14 +59,16 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
 
         shear_groups += sweep_shear_groups
 
+    total_elapsed_s = 0.0
     for radar_name, elapsed_s in radar_elapsed_s.items():
         logger.debug("Radar=%s: processed in %0.3fs, n_shear_groups=%d", radar_name, elapsed_s,
                     radar_n_shear_groups[radar_name])
+        total_elapsed_s += elapsed_s
 
     shear_group_pool = ShearGroupPool.from_shear_groups(shear_groups)
     meso_objects = extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
                                        meso_config.meso_extraction_settings)
-    logger.debug("n_meso_objects=%d", len(meso_objects))
+    logger.debug("n_meso_objects=%d, processed in %0.3fs", len(meso_objects), total_elapsed_s)
 
     return meso_objects
 

@@ -6,4 +6,5 @@ PolarWind Documentation
    :caption: Contents:
 
    readme
+   config/index
    changelog

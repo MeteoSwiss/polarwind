@@ -22,11 +22,9 @@ class PolarResolution(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    range: float = Field(gt=0)
-    """Range resolution [m]."""
+    range: float = Field(gt=0, description="Range resolution [m].")
 
-    azimuth: float = Field(gt=0)
-    """Azimuthal resolution [degrees]."""
+    azimuth: float = Field(gt=0, description="Azimuthal resolution [degrees].")
 
 
 class Elevation(BaseModel):
@@ -34,29 +32,21 @@ class Elevation(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    id: int
-    """Identifier of the elevation scan."""
+    id: int = Field(description="Identifier of the elevation scan.")
 
-    elevation_deg: float
-    """Elevation angle [degrees]."""
+    elevation_deg: float = Field(description="Elevation angle [degrees].")
 
-    resolution: PolarResolution
-    """Range and azimuthal resolution of the radar grid."""
+    resolution: PolarResolution = Field(description="Range and azimuthal resolution of the radar grid.")
 
-    nyquist: float
-    """Nyquist velocity [m/s]."""
+    nyquist: float = Field(description="Nyquist velocity [m/s].")
 
-    range_min: float = 0
-    """Lower boundary of the scan ranges [m]."""
+    range_min: float = Field(default=0, description="Lower boundary of the scan ranges [m].")
 
-    range_max: float
-    """Upper boundary of the scan ranges [m]."""
+    range_max: float = Field(description="Upper boundary of the scan ranges [m].")
 
-    azimuth_min_deg: float = 0
-    """Lower boundary of the scan azimuths [degrees]."""
+    azimuth_min_deg: float = Field(default=0, description="Lower boundary of the scan azimuths [degrees].")
 
-    azimuth_max_deg: float = 360
-    """Upper boundary of the scan azimuths [degrees]."""
+    azimuth_max_deg: float = Field(default=360, description="Upper boundary of the scan azimuths [degrees].")
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
@@ -87,17 +77,13 @@ class Radar(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str
-    """Radar name or identifier."""
+    name: str = Field(description="Radar name or identifier.")
 
-    x: float
-    """Radar x-coordinate in the configured Cartesian coordinate system [m]."""
+    x: float = Field(description="Radar x-coordinate in the configured Cartesian coordinate system [m].")
 
-    y: float
-    """Radar y-coordinate in the configured Cartesian coordinate system [m]."""
+    y: float = Field(description="Radar y-coordinate in the configured Cartesian coordinate system [m].")
 
-    height: float
-    """Radar antenna height above the reference level [m]."""
+    height: float = Field(description="Radar antenna height above the reference level [m].")
 
 
 class RadarConfig(BaseModel):
@@ -105,11 +91,17 @@ class RadarConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    polar_resolution: Optional[PolarResolution] = None
-    """Polar-grid resolution, if specified globally."""
+    polar_resolution: Optional[PolarResolution] = Field(
+        default=None,
+        description="Polar-grid resolution, if specified globally.",
+    )
 
-    radar_network: list[Radar] = Field(default_factory=list)
-    """Radars included in the network."""
+    radar_network: list[Radar] = Field(
+        default_factory=list,
+        description="Radars included in the network.",
+    )
 
-    scan_strategy: list[Elevation] = Field(default_factory=list)
-    """Elevation scans defining the radar scan strategy."""
+    scan_strategy: list[Elevation] = Field(
+        default_factory=list,
+        description="Elevation scans defining the radar scan strategy.",
+    )

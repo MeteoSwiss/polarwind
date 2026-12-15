@@ -5,9 +5,10 @@ Distributed under the terms of the BSD 3-Clause License.
 
 SPDX-License-Identifier: BSD-3-Clause
 """
+from typing import cast
+import logging
 
 import numpy
-from typing import cast
 import xarray
 
 from scipy import ndimage
@@ -19,7 +20,6 @@ from polarwind.data.rotation import RotationType
 from polarwind.transforms import sweep_to_cartesian, distance_on_sweep
 from polarwind.meso.utils import threshold_for_ranges
 
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ def calculate_pattern_vector_mask(
     sign = 1 if rotation_type is RotationType.CYCLONIC else -1
 
     # Select regions of high azimuthal shear based on the range-dependent threshold
-    threshold_mask: numpy.ndarray = (sign * shear.to_numpy() >= range_threshold)
+    threshold_mask: numpy.ndarray = sign * shear.to_numpy() >= range_threshold
 
     # Select connected components in the azimuthal direction (1D connectivity)
     labels, _ = cast(
@@ -69,7 +69,7 @@ def calculate_pattern_vector_mask(
     )
 
     # Select only the labels that meet the minimum size requirements in both pixels and physical units
-    valid_labels = ((sizes_px >= settings.min_length_px) & (sizes_physical >= settings.min_length))
+    valid_labels = (sizes_px >= settings.min_length_px) & (sizes_physical >= settings.min_length)
     valid_labels[0] = False
 
     mask = xarray.zeros_like(shear)
@@ -100,7 +100,7 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
     azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
 
     for label_id in range(1, nlabels + 1):
-        region_indices = (labels == label_id)
+        region_indices = labels == label_id
 
         shear_group_id = f"{dealiased_velocity.radar.name}_{dealiased_velocity.elevation.id}_{label_id}"
 
@@ -203,6 +203,7 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
     rank = numpy.average([rotational_velocity / rotational_velocity_threshold - 1, vorticity / vorticity_threshold - 1],
                          weights=[1, 0.25]) * 5
 
+
     return ShearGroup(geometry=geometry,
                       rotational_velocity=rotational_velocity,
                       vorticity=vorticity,
@@ -224,7 +225,7 @@ def _shear_group_passes_thresholds(shear_group: ShearGroup, shear_group_settings
     if not (size_settings.length_ratio_min <= shear_group.geometry.range_azimuth_span_ratio <=
             size_settings.length_ratio_max):
         return False
-    if not (shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max):
+    if not shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max:
         return False
     if not (size_settings.rotation_diameter_min <= shear_group.geometry.rotation_diameter <=
             size_settings.rotation_diameter_max):

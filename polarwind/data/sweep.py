@@ -71,7 +71,7 @@ class SweepData:
     """Two-dimensional radar data with ``azimuth`` and ``range`` coordinates."""
 
     @classmethod
-    def from_input(cls, input: SweepDataInput) -> "SweepData":
+    def from_input(cls, input_: SweepDataInput) -> "SweepData":
         """Create sweep data from validated input.
 
         Azimuth and range coordinates are assigned to bin centres using
@@ -80,7 +80,7 @@ class SweepData:
         :param input: Validated radar sweep data and its configuration.
         :return: A sweep object containing the data as an ``xarray.DataArray``.
         """
-        elevation = input.elevation
+        elevation = input_.elevation
 
         az_res = elevation.resolution.azimuth
         r_res = elevation.resolution.range
@@ -99,7 +99,7 @@ class SweepData:
 
         # Build DataArray
         array = xarray.DataArray(
-            input.array,
+            input_.array,
             dims=("azimuth", "range"),
             coords={
                 "azimuth": azimuth_coords,
@@ -108,10 +108,10 @@ class SweepData:
         )
 
         return cls(
-            prod_name=input.prod_name,
-            radar=input.radar,
-            elevation=input.elevation,
-            timestamp=input.timestamp,
+            prod_name=input_.prod_name,
+            radar=input_.radar,
+            elevation=input_.elevation,
+            timestamp=input_.timestamp,
             array=array,
         )
 
