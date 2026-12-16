@@ -24,7 +24,8 @@ test = [
 lint = [
     "mypy (>=1.18.1,<2.0.0)",
     "pylint (>=3.3.8,<4.0.0)",
-    "yapf (>=0.43.0,<0.44.0)"
+    "yapf (>=0.43.0,<0.44.0)",
+    "pylint-pydantic (>=0.4.1,<0.5.0)"
 ]
 doc = [
     "pydata-sphinx-theme (>=0.16.1,<0.17.0)",
@@ -50,6 +51,9 @@ based_on_style = "pep8"
 column_limit = "120"
 
 [tool.pylint.master]
+load-plugins = ["pylint_pydantic"]
+# pylint-pydantic makes astroid infer deep into pydantic internals, which exceeds the default recursion limit.
+init-hook = "import sys; sys.setrecursionlimit(3000)"
 disable = [
     'C0114', # missing-module-docstring
     'C0115', # missing-class-docstring
@@ -71,6 +75,8 @@ max-line-length = 120
 [tool.pylint.design]
 # Minimum number of public methods for a class (see R0903).
 min-public-methods = 0
+# Result data classes (shear groups, meso objects) are flat records mirroring the JSON output.
+max-attributes = 20
 
 [tool.mypy]
 ignore_missing_imports = true

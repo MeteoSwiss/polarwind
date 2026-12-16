@@ -5,6 +5,7 @@ Distributed under the terms of the BSD 3-Clause License.
 
 SPDX-License-Identifier: BSD-3-Clause
 """
+from dataclasses import dataclass
 from typing import cast
 import logging
 
@@ -91,14 +92,9 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
 
     labels, nlabels = cast(tuple[numpy.ndarray, int], ndimage.label(pattern_vector_mask))
 
-    range_grid, azimuth_grid = numpy.meshgrid(dealiased_velocity.array.range, dealiased_velocity.array.azimuth)
-    x_grid, y_grid, z_grid = sweep_to_cartesian(range_grid, azimuth_grid, dealiased_velocity.elevation.elevation_deg,
-                                                dealiased_velocity.radar.x, dealiased_velocity.radar.y,
-                                                dealiased_velocity.radar.height)
+    grids = _SectorGrids.from_sector(dealiased_velocity)
 
     shear_group_list = []
-    azimuthal_pixel_size = dealiased_velocity.azimuthal_pixel_size().broadcast_like(dealiased_velocity.array).to_numpy()
-
     for label_id in range(1, nlabels + 1):
         region_indices = labels == label_id
 
@@ -111,8 +107,8 @@ def calculate_shear_groups(dealiased_velocity: SweepSector, pattern_vector_mask:
                                                   shear_group_id=shear_group_id,
                                                   rotation_type=rotation_type)
 
-        shear_group = _shear_group(dealiased_velocity, region_indices, range_grid, azimuth_grid, x_grid, y_grid, z_grid,
-                                   azimuthal_pixel_size, shear_group_metadata, shear_group_settings)
+        shear_group = _shear_group(dealiased_velocity, region_indices, grids, shear_group_metadata,
+                                   shear_group_settings)
 
         if not _shear_group_passes_thresholds(shear_group, shear_group_settings):
             continue
@@ -138,76 +134,113 @@ def _get_principal_axes_length(x_group: numpy.ndarray, y_group: numpy.ndarray) -
     return minor_axis, major_axis
 
 
-def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray, range_grid: numpy.ndarray,
-                 azimuth_grid: numpy.ndarray, x_grid: numpy.ndarray, y_grid: numpy.ndarray, z_grid: numpy.ndarray,
-                 azimuthal_pixel_size: numpy.ndarray, shear_group_metadata: ShearGroupMetadata,
-                 shear_group_settings: ShearGroupSettings) -> ShearGroup:
+@dataclass(frozen=True)
+class _SectorGrids:
+    """Per-pixel coordinates of a sweep sector, as arrays shaped like the sector data."""
+
+    range: numpy.ndarray
+    azimuth: numpy.ndarray
+    x: numpy.ndarray
+    y: numpy.ndarray
+    z: numpy.ndarray
+    azimuthal_pixel_size: numpy.ndarray
+
+    @classmethod
+    def from_sector(cls, sector: SweepSector) -> "_SectorGrids":
+        """Compute the polar and Cartesian coordinates of every pixel of a sweep sector."""
+        range_grid, azimuth_grid = numpy.meshgrid(sector.array.range, sector.array.azimuth)
+        x_grid, y_grid, z_grid = sweep_to_cartesian(range_grid, azimuth_grid, sector.elevation.elevation_deg,
+                                                    sector.radar.x, sector.radar.y, sector.radar.height)
+        azimuthal_pixel_size = sector.azimuthal_pixel_size().broadcast_like(sector.array).to_numpy()
+        return cls(range=range_grid,
+                   azimuth=azimuth_grid,
+                   x=x_grid,
+                   y=y_grid,
+                   z=z_grid,
+                   azimuthal_pixel_size=azimuthal_pixel_size)
+
+    def select(self, region_indices: numpy.ndarray) -> "_SectorGrids":
+        """Return the coordinates of the pixels selected by a boolean region mask, as 1D arrays."""
+        return _SectorGrids(range=self.range[region_indices],
+                            azimuth=self.azimuth[region_indices],
+                            x=self.x[region_indices],
+                            y=self.y[region_indices],
+                            z=self.z[region_indices],
+                            azimuthal_pixel_size=self.azimuthal_pixel_size[region_indices])
+
+
+def _range_azimuth_span_ratio(region: _SectorGrids) -> float:
+    """Return the ratio between the range span and the physical azimuthal span of a region."""
+
+    span_range = region.range.max() - region.range.min()
+    max_azimuth_index = numpy.argmax(region.azimuth)
+    min_azimuth_index = numpy.argmin(region.azimuth)
+    span_azimuth = float((region.azimuth[max_azimuth_index] - region.azimuth[min_azimuth_index]) *
+                         region.azimuthal_pixel_size[[max_azimuth_index, min_azimuth_index]].mean())
+    return span_range / span_azimuth if span_azimuth > 0 else float("inf")
+
+
+def _pca_axis_ratio(region: _SectorGrids) -> float:
+    """Return the ratio between the major and minor PCA axes of a region in Cartesian coordinates."""
+
+    min_axis, max_axis = _get_principal_axes_length(region.x, region.y)
+    return max_axis / min_axis
+
+
+def _shear_group_threshold(range_: float, shear_group_settings: ShearGroupSettings) -> ShearGroupThreshold:
+    """Return the rotational velocity and vorticity thresholds applying at the given range."""
+
+    return ShearGroupThreshold(
+        rotational_velocity=float(threshold_for_ranges(numpy.asarray(range_),
+                                                       shear_group_settings.rotational_velocity)),
+        vorticity=float(threshold_for_ranges(numpy.asarray(range_), shear_group_settings.vorticity)),
+    )
+
+
+def _shear_group_rank(rotational_velocity: float, vorticity: float, threshold: ShearGroupThreshold) -> float:
+    """Return the rank of a shear group, measuring how far it exceeds its thresholds."""
+
+    return numpy.average([rotational_velocity / threshold.rotational_velocity - 1, vorticity / threshold.vorticity - 1],
+                         weights=[1, 0.25]) * 5
+
+
+def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray, grids: _SectorGrids,
+                 shear_group_metadata: ShearGroupMetadata, shear_group_settings: ShearGroupSettings) -> ShearGroup:
     """Build a single `ShearGroup` from the pixels of one labeled pattern vector region."""
 
-    dealiased_velocity_group = dealiased_velocity.array.data[region_indices]
-    range_group = range_grid[region_indices]
-    azimuth_group = azimuth_grid[region_indices]
-    azimuthal_pixel_size_group = azimuthal_pixel_size[region_indices]
-    x_group = x_grid[region_indices]
-    y_group = y_grid[region_indices]
-    z_group = z_grid[region_indices]
+    velocity = dealiased_velocity.array.data[region_indices]
+    region = grids.select(region_indices)
 
-    velocity_min_index = numpy.argmin(dealiased_velocity_group)
-    velocity_max_index = numpy.argmax(dealiased_velocity_group)
+    velocity_min_index = numpy.argmin(velocity)
+    velocity_max_index = numpy.argmax(velocity)
 
-    min_velocity = dealiased_velocity_group[velocity_min_index]
-    max_velocity = dealiased_velocity_group[velocity_max_index]
-
-    rotation_diameter = distance_on_sweep(range_a=range_group[velocity_min_index],
-                                          azimuth_a=azimuth_group[velocity_min_index],
-                                          range_b=range_group[velocity_max_index],
-                                          azimuth_b=azimuth_group[velocity_max_index],
+    rotation_diameter = distance_on_sweep(range_a=region.range[velocity_min_index],
+                                          azimuth_a=region.azimuth[velocity_min_index],
+                                          range_b=region.range[velocity_max_index],
+                                          azimuth_b=region.azimuth[velocity_max_index],
                                           elevation_deg=dealiased_velocity.elevation.elevation_deg)
 
-    area = float(azimuthal_pixel_size_group.sum() * dealiased_velocity.elevation.resolution.range)
-
-    # Length ratio calculation using range / azimuth coordinate span
-    span_range = range_group.max() - range_group.min()
-    max_azimuth_index = numpy.argmax(azimuth_group)
-    min_azimuth_index = numpy.argmin(azimuth_group)
-    span_azimuth = float((azimuth_group[max_azimuth_index] - azimuth_group[min_azimuth_index]) *
-                         azimuthal_pixel_size_group[[max_azimuth_index, min_azimuth_index]].mean())
-    range_azimuth_span_ratio = span_range / span_azimuth if span_azimuth > 0 else float("inf")
-
-    # Length ratio calculation in Cartesian coordinates using PCA
-    min_axis, max_axis = _get_principal_axes_length(x_group, y_group)
-    pca_axis_ratio = max_axis / min_axis
-
-    range_mean = range_group.mean()
-    rotational_velocity_threshold = float(
-        threshold_for_ranges(numpy.asarray(range_mean), shear_group_settings.rotational_velocity))
-
-    vorticity_threshold = float(threshold_for_ranges(numpy.asarray(range_mean), shear_group_settings.vorticity))
-
     geometry = ShearGroupGeometry(
-        x=x_group.mean(),
-        y=y_group.mean(),
-        z=z_group.mean(),
-        range=range_mean,
-        azimuth=azimuth_group.mean(),
-        area=area,
-        pca_axis_ratio=pca_axis_ratio,
-        range_azimuth_span_ratio=range_azimuth_span_ratio,
+        x=region.x.mean(),
+        y=region.y.mean(),
+        z=region.z.mean(),
+        range=region.range.mean(),
+        azimuth=region.azimuth.mean(),
+        area=float(region.azimuthal_pixel_size.sum() * dealiased_velocity.elevation.resolution.range),
+        pca_axis_ratio=_pca_axis_ratio(region),
+        range_azimuth_span_ratio=_range_azimuth_span_ratio(region),
         rotation_diameter=rotation_diameter,
     )
 
-    threshold = ShearGroupThreshold(rotational_velocity=rotational_velocity_threshold, vorticity=vorticity_threshold)
+    threshold = _shear_group_threshold(geometry.range, shear_group_settings)
 
-    rotational_velocity = (max_velocity - min_velocity) / 2
+    rotational_velocity = (velocity[velocity_max_index] - velocity[velocity_min_index]) / 2
     vorticity = 4 * rotational_velocity / rotation_diameter
-    rank = numpy.average([rotational_velocity / rotational_velocity_threshold - 1, vorticity / vorticity_threshold - 1],
-                         weights=[1, 0.25]) * 5
-
 
     return ShearGroup(geometry=geometry,
                       rotational_velocity=rotational_velocity,
                       vorticity=vorticity,
-                      rank=rank,
+                      rank=_shear_group_rank(rotational_velocity, vorticity, threshold),
                       threshold=threshold,
                       metadata=shear_group_metadata)
 

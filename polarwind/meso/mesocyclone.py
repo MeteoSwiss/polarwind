@@ -51,19 +51,14 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
     for dealiased_velocity_sweep in dealiased_velocity_sweeps:
         start = perf_counter()
         sweep_shear_groups = _detect_shear_groups(dealiased_velocity_sweep, cell_masks, meso_config)
-        elapsed = perf_counter() - start
 
         radar_name = dealiased_velocity_sweep.radar.name
-        radar_elapsed_s[radar_name] = radar_elapsed_s.get(radar_name, 0.0) + elapsed
+        radar_elapsed_s[radar_name] = radar_elapsed_s.get(radar_name, 0.0) + perf_counter() - start
         radar_n_shear_groups[radar_name] = radar_n_shear_groups.get(radar_name, 0) + len(sweep_shear_groups)
 
         shear_groups += sweep_shear_groups
 
-    total_elapsed_s = 0.0
-    for radar_name, elapsed_s in radar_elapsed_s.items():
-        logger.debug("Radar=%s: processed in %0.3fs, n_shear_groups=%d", radar_name, elapsed_s,
-                    radar_n_shear_groups[radar_name])
-        total_elapsed_s += elapsed_s
+    total_elapsed_s = _log_radar_processing(radar_elapsed_s, radar_n_shear_groups)
 
     shear_group_pool = ShearGroupPool.from_shear_groups(shear_groups)
     meso_objects = extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
@@ -71,6 +66,15 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
     logger.debug("n_meso_objects=%d, processed in %0.3fs", len(meso_objects), total_elapsed_s)
 
     return meso_objects
+
+
+def _log_radar_processing(radar_elapsed_s: dict[str, float], radar_n_shear_groups: dict[str, int]) -> float:
+    """Log the processing time and shear-group count of each radar, and return the total processing time."""
+
+    for radar_name, elapsed_s in radar_elapsed_s.items():
+        logger.debug("Radar=%s: processed in %0.3fs, n_shear_groups=%d", radar_name, elapsed_s,
+                     radar_n_shear_groups[radar_name])
+    return sum(radar_elapsed_s.values())
 
 
 def _detect_shear_groups(dealiased_velocity_sweep: SweepDataInput, cell_masks: dict[str, CellMask],
@@ -176,74 +180,67 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
     assert _df["cell_id"].nunique() == 1, "Multiple cell IDs in meso object "
     assert _df["rotation_type"].nunique() == 1, "Multiple rotation types in meso object"
 
-    timestamp = _df.timestamp.iloc[0]
-    cell_id = _df.cell_id.iloc[0]
-    rotation_type = _df.rotation_type.iloc[0]
-
-    x = numpy.average(_df.x, weights=_df.area)
-    y = numpy.average(_df.y, weights=_df.area)
-    zmin = _df.z.min()
-    zmax = _df.z.max()
-    vertical_depth = zmax - zmin
-    range_min = _df.range.min()
-    range_max = _df.range.max()
-
     percentiles = meso_object_settings.shear_group_percentiles
-    repr_at_percentile = {
-        percentile: _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
-        for percentile in percentiles
-    }
-
-    representatives = {
-        int(percentile):
-        ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
-                                 rotational_velocity=repr_row.rotational_velocity,
-                                 vorticity=repr_row.vorticity,
-                                 area=repr_row.area,
-                                 rank=repr_row['rank'])
-        for percentile, repr_row in repr_at_percentile.items()
-    }
-
-    area_percentile, area_mean = _percentile_and_mean(_df.area, percentiles)
-    rotation_diameter_percentile, rotation_diameter_mean = _percentile_and_mean(_df.rotation_diameter, percentiles)
     rotational_velocity_percentile, rotational_velocity_mean = _percentile_and_mean(_df.rotational_velocity,
                                                                                    percentiles)
     vorticity_percentile, vorticity_mean = _percentile_and_mean(_df.vorticity, percentiles)
     rank_percentile, rank_mean = _percentile_and_mean(_df['rank'], percentiles)
 
     radars = list(_df.radar_name.unique())
-    n_radars = len(radars)
-
     meso_object_shear_groups = meso_object_shear_group_pool.to_shear_group_essentials()
-    n_groups = len(meso_object_shear_groups)
 
-    meso_geometry = MesoGeometry(x=x,
-                                 y=y,
-                                 zmin=zmin,
-                                 zmax=zmax,
-                                 vertical_depth=vertical_depth,
-                                 area_mean=area_mean,
-                                 area_percentile=area_percentile,
-                                 rotation_diameter_mean=rotation_diameter_mean,
-                                 rotation_diameter_percentile=rotation_diameter_percentile)
-
-    return MesoObject(timestamp=timestamp,
-                      cell_id=cell_id,
-                      rotation_type=rotation_type,
+    return MesoObject(timestamp=_df.timestamp.iloc[0],
+                      cell_id=_df.cell_id.iloc[0],
+                      rotation_type=_df.rotation_type.iloc[0],
                       rotational_velocity_percentile=rotational_velocity_percentile,
                       rotational_velocity_mean=rotational_velocity_mean,
                       vorticity_percentile=vorticity_percentile,
                       vorticity_mean=vorticity_mean,
                       rank_mean=rank_mean,
                       rank_percentile=rank_percentile,
-                      geometry=meso_geometry,
-                      representatives=representatives,
+                      geometry=_build_meso_geometry(_df, percentiles),
+                      representatives=_build_representatives(meso_object_shear_group_pool, percentiles),
                       radars=radars,
-                      n_radars=n_radars,
-                      n_groups=n_groups,
-                      range_min=range_min,
-                      range_max=range_max,
+                      n_radars=len(radars),
+                      n_groups=len(meso_object_shear_groups),
+                      range_min=_df.range.min(),
+                      range_max=_df.range.max(),
                       shear_groups=meso_object_shear_groups)
+
+
+def _build_meso_geometry(shear_group_df: pandas.DataFrame, percentiles: list[float]) -> MesoGeometry:
+    """Aggregate the geometry of the shear groups belonging to the same meso object."""
+
+    area_percentile, area_mean = _percentile_and_mean(shear_group_df.area, percentiles)
+    rotation_diameter_percentile, rotation_diameter_mean = _percentile_and_mean(shear_group_df.rotation_diameter,
+                                                                                percentiles)
+    zmin = shear_group_df.z.min()
+    zmax = shear_group_df.z.max()
+
+    return MesoGeometry(x=numpy.average(shear_group_df.x, weights=shear_group_df.area),
+                        y=numpy.average(shear_group_df.y, weights=shear_group_df.area),
+                        zmin=zmin,
+                        zmax=zmax,
+                        vertical_depth=zmax - zmin,
+                        area_mean=area_mean,
+                        area_percentile=area_percentile,
+                        rotation_diameter_mean=rotation_diameter_mean,
+                        rotation_diameter_percentile=rotation_diameter_percentile)
+
+
+def _build_representatives(meso_object_shear_group_pool: ShearGroupPool,
+                           percentiles: list[float]) -> dict[int, ShearGroupRepresentative]:
+    """Select, for each percentile, the shear group that best represents the meso object."""
+
+    representatives = {}
+    for percentile in percentiles:
+        repr_row = _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
+        representatives[int(percentile)] = ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
+                                                                    rotational_velocity=repr_row.rotational_velocity,
+                                                                    vorticity=repr_row.vorticity,
+                                                                    area=repr_row.area,
+                                                                    rank=repr_row['rank'])
+    return representatives
 
 
 def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool,

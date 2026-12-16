@@ -285,7 +285,8 @@ class MesoObjectSettings(BaseModel):
 
     shear_group_percentiles: list[Annotated[float, Field(ge=0, le=100)]] = Field(
         default_factory=lambda: [75, 90],
-        description="Percentiles used to extract properties such as rotational velocity and vorticity from the shear-group pool.",
+        description=("Percentiles used to extract properties such as rotational velocity and vorticity "
+                     "from the shear-group pool."),
     )
 
 

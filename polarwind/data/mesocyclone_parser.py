@@ -21,7 +21,7 @@ def meso_objects_from_json(source: str | Path, include_shear_groups: bool = True
     row corresponds to one meso object.
     """
     path = Path(source)
-    raw = path.read_text() if path.is_file() else str(source)
+    raw = path.read_text(encoding="utf-8") if path.is_file() else str(source)
     meso_objects = json.loads(raw)
 
     if not include_shear_groups:
