@@ -283,10 +283,10 @@ class MesoDetectionSettings(BaseModel):
 class MesoObjectSettings(BaseModel):
     """Settings for mesocyclone-object property extraction."""
 
-    shear_group_percentiles: list[Annotated[float, Field(ge=0, le=100)]] = Field(
+    shear_group_percentiles: list[Annotated[int, Field(ge=0, le=100)]] = Field(
         default_factory=lambda: [75, 90],
-        description=("Percentiles used to extract properties such as rotational velocity and vorticity "
-                     "from the shear-group pool."),
+        description=("Percentiles (whole numbers between 0 and 100) used to extract properties such as "
+                     "rotational velocity and vorticity from the shear-group pool."),
     )
 
 

@@ -38,13 +38,13 @@ class MesoGeometry:
     area_mean: float
     """Mean area of the mesocyclone [m²]."""
 
-    area_percentile: dict[float, float]
+    area_percentile: dict[int, float]
     """Mesocyclone area by percentile, with percentile levels as keys and areas [m²] as values."""
 
     rotation_diameter_mean: float
     """Mean rotation diameter [m]."""
 
-    rotation_diameter_percentile: dict[float, float]
+    rotation_diameter_percentile: dict[int, float]
     """Rotation diameter by percentile, with percentile levels as keys and diameters [m] as values."""
 
 
@@ -84,19 +84,19 @@ class MesoObject:
     rotational_velocity_mean: float
     """Mean rotational velocity across the mesocyclone's shear groups [m/s]."""
 
-    rotational_velocity_percentile: dict[float, float]
+    rotational_velocity_percentile: dict[int, float]
     """Rotational velocity by percentile, with percentile levels as keys and velocities [m/s] as values."""
 
     vorticity_mean: float
     """Mean vorticity across the mesocyclone's shear groups [s⁻¹]."""
 
-    vorticity_percentile: dict[float, float]
+    vorticity_percentile: dict[int, float]
     """Vorticity by percentile, with percentile levels as keys and vorticities [s⁻¹] as values."""
 
     rank_mean: float
     """Mean rank of the mesocyclone's shear groups."""
 
-    rank_percentile: dict[float, float]
+    rank_percentile: dict[int, float]
     """Rank by percentile, with percentile levels as keys and ranks as values."""
 
     geometry: MesoGeometry

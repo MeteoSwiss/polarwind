@@ -36,6 +36,7 @@ def test_range_threshold_validates_range_near_smaller_than_range_far(range_near:
         pytest.param([0, 50, 100], True, id="percentiles_within_bounds"),
         pytest.param([-1], False, id="percentile_below_zero"),
         pytest.param([100.1], False, id="percentile_above_hundred"),
+        pytest.param([97.5], False, id="percentile_not_whole_number"),
     ],
 )
 def test_meso_object_settings_validates_percentile_bounds(percentiles: list[float], valid: bool):
@@ -46,6 +47,15 @@ def test_meso_object_settings_validates_percentile_bounds(percentiles: list[floa
     else:
         with pytest.raises(ValidationError):
             MesoObjectSettings(shear_group_percentiles=percentiles)
+
+
+def test_meso_object_settings_stores_percentiles_as_int():
+    """Whole-number floats (e.g. parsed from YAML) are stored as int, so output keys match the defaults."""
+
+    settings = MesoObjectSettings(shear_group_percentiles=[75.0, 90])
+
+    assert settings.shear_group_percentiles == [75, 90]
+    assert all(isinstance(percentile, int) for percentile in settings.shear_group_percentiles)
 
 
 def test_meso_config_builds_with_defaults():

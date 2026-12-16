@@ -165,7 +165,7 @@ def _rotation_is_confirmed(meso_candidate_df: pandas.DataFrame, detection_settin
     return True
 
 
-def _percentile_and_mean(series: pandas.Series, percentiles: list[float]) -> tuple[dict[float, float], float]:
+def _percentile_and_mean(series: pandas.Series, percentiles: list[int]) -> tuple[dict[int, float], float]:
     """Compute the percentile mapping and mean of a shear-group pool column."""
     return dict(zip(percentiles, numpy.percentile(series, percentiles))), series.mean()
 
@@ -208,7 +208,7 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                       shear_groups=meso_object_shear_groups)
 
 
-def _build_meso_geometry(shear_group_df: pandas.DataFrame, percentiles: list[float]) -> MesoGeometry:
+def _build_meso_geometry(shear_group_df: pandas.DataFrame, percentiles: list[int]) -> MesoGeometry:
     """Aggregate the geometry of the shear groups belonging to the same meso object."""
 
     area_percentile, area_mean = _percentile_and_mean(shear_group_df.area, percentiles)
@@ -229,13 +229,13 @@ def _build_meso_geometry(shear_group_df: pandas.DataFrame, percentiles: list[flo
 
 
 def _build_representatives(meso_object_shear_group_pool: ShearGroupPool,
-                           percentiles: list[float]) -> dict[int, ShearGroupRepresentative]:
+                           percentiles: list[int]) -> dict[int, ShearGroupRepresentative]:
     """Select, for each percentile, the shear group that best represents the meso object."""
 
     representatives = {}
     for percentile in percentiles:
         repr_row = _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
-        representatives[int(percentile)] = ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
+        representatives[percentile] = ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
                                                                     rotational_velocity=repr_row.rotational_velocity,
                                                                     vorticity=repr_row.vorticity,
                                                                     area=repr_row.area,

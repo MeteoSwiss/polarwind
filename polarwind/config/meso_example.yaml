@@ -13,3 +13,7 @@ meso_detection_settings:
 
 cell_mask_settings:
   cartesian_mask_dilation_px: 2
+
+meso_extraction_settings:
+  # Whole-number percentiles (0-100) at which shear-group properties are reported.
+  shear_group_percentiles: [75, 90]

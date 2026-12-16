@@ -101,7 +101,7 @@ def _make_detection_settings(near_second_radar_required: bool = True,
     )
 
 
-def _make_object_settings(shear_group_percentiles: list[float] | None = None) -> MesoObjectSettings:
+def _make_object_settings(shear_group_percentiles: list[int] | None = None) -> MesoObjectSettings:
     return MesoObjectSettings(shear_group_percentiles=shear_group_percentiles or [50])
 
 

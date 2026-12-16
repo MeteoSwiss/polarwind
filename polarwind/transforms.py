@@ -297,13 +297,14 @@ def _raw_to_grid_coordinates(coord: float | ArrayLike,
 
 
 def _axis_bounds(coords: ArrayLike, resolution: float, dilate_px: int) -> tuple[float, float]:
+    coords_array = numpy.asarray(coords, dtype=float)
     axis_min = float(
-        _raw_to_grid_coordinates(numpy.min(coords),
+        _raw_to_grid_coordinates(coords_array.min(),
                                  lower_boundary=0,
                                  resolution=resolution,
                                  offset=-dilate_px * resolution))
     axis_max = float(
-        _raw_to_grid_coordinates(numpy.max(coords),
+        _raw_to_grid_coordinates(coords_array.max(),
                                  lower_boundary=0,
                                  resolution=resolution,
                                  offset=(1 + dilate_px) * resolution))
