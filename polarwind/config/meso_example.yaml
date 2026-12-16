@@ -9,7 +9,7 @@ azimuthal_shear_settings:
 
 meso_detection_settings:
   second_radar_criterion:
-    near: False
+    near: True
 
 cell_mask_settings:
   cartesian_mask_dilation_px: 2
