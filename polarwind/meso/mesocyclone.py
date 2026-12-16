@@ -18,7 +18,7 @@ from polarwind.config.meso import MesoConfig, MesoObjectSettings, MesoDetectionS
 from polarwind.data.cell import CellMask
 from polarwind.data.rotation import RotationType
 from polarwind.data.shear_group import ShearGroup, ShearGroupPool
-from polarwind.data.mesocyclone import MesoObject, MesoGeometry, ShearGroupRepresentative
+from polarwind.data.mesocyclone import MesoObject, MesoGeometry
 from polarwind.data.sweep import SweepData, SweepDataInput, SweepSector
 from polarwind.meso.azimuthal_shear import calculate_azimuthal_shear, preprocess_dealiased_velocity
 from polarwind.meso.shear_group import calculate_pattern_vector_mask, calculate_shear_groups
@@ -199,7 +199,6 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
                       rank_mean=rank_mean,
                       rank_percentile=rank_percentile,
                       geometry=_build_meso_geometry(_df, percentiles),
-                      representatives=_build_representatives(meso_object_shear_group_pool, percentiles),
                       radars=radars,
                       n_radars=len(radars),
                       n_groups=len(meso_object_shear_groups),
@@ -226,51 +225,3 @@ def _build_meso_geometry(shear_group_df: pandas.DataFrame, percentiles: list[int
                         area_percentile=area_percentile,
                         rotation_diameter_mean=rotation_diameter_mean,
                         rotation_diameter_percentile=rotation_diameter_percentile)
-
-
-def _build_representatives(meso_object_shear_group_pool: ShearGroupPool,
-                           percentiles: list[int]) -> dict[int, ShearGroupRepresentative]:
-    """Select, for each percentile, the shear group that best represents the meso object."""
-
-    representatives = {}
-    for percentile in percentiles:
-        repr_row = _select_representative_at_percentile(meso_object_shear_group_pool, percentile)
-        representatives[percentile] = ShearGroupRepresentative(shear_group_id=repr_row.shear_group_id,
-                                                                    rotational_velocity=repr_row.rotational_velocity,
-                                                                    vorticity=repr_row.vorticity,
-                                                                    area=repr_row.area,
-                                                                    rank=repr_row['rank'])
-    return representatives
-
-
-def _select_representative_at_percentile(meso_object_shear_group_pool: ShearGroupPool,
-                                         percentile: float) -> pandas.Series:
-    """Select a representative using a multi-dimensional distance function with equal weights, and
-     minimizing the distance from the corresponding percentiles.
-    """
-
-    _df = meso_object_shear_group_pool.df.copy(deep=True)
-
-    _df.reset_index(drop=True, inplace=True)
-
-    # Normalize data
-    rotv = _normalize(numpy.asarray(_df.rotational_velocity))
-    vort = _normalize(numpy.asarray(_df.vorticity))
-    area = _normalize(numpy.asarray(_df.area))
-
-    # rows: shear_group members, columns: parameters
-    z = numpy.array([rotv, vort, area]).transpose()
-
-    percentile_mediod = numpy.percentile(z, percentile, axis=0)
-    z_shifted = z - percentile_mediod
-
-    # Give equal wieght to all parameters
-    distances = numpy.diag(z_shifted @ z_shifted.transpose())
-
-    return _df.iloc[numpy.argmin(distances)]
-
-
-def _normalize(x: numpy.ndarray) -> numpy.ndarray:
-    """Return `x` standardized to zero mean and unit standard deviation."""
-    norm = numpy.std(x) if numpy.std(x) > 0 else 1
-    return (x - numpy.mean(x)) / norm

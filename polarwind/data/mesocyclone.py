@@ -49,26 +49,6 @@ class MesoGeometry:
 
 
 @dataclass
-class ShearGroupRepresentative:
-    """Represent a shear group selected to characterize a mesocyclone."""
-
-    shear_group_id: str
-    """Identifier of the representative shear group."""
-
-    rotational_velocity: float
-    """Rotational velocity of the shear group [m/s]."""
-
-    vorticity: float
-    """Vorticity of the shear group [s⁻¹]."""
-
-    area: float
-    """Area of the shear group [m²]."""
-
-    rank: float
-    """Rank assigned to the shear group."""
-
-
-@dataclass
 class MesoObject:
     """Represent a detected mesocyclone and its associated properties."""
 
@@ -101,9 +81,6 @@ class MesoObject:
 
     geometry: MesoGeometry
     """Geometric properties of the mesocyclone."""
-
-    representatives: dict[int, ShearGroupRepresentative]
-    """Representative shear groups indexed by percentile level."""
 
     range_min: float
     """Minimum radar range among the detections contributing to the mesocyclone [m]."""

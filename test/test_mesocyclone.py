@@ -117,9 +117,6 @@ def _assert_meso_object(meso_object: MesoObject, **expected) -> None:
     assert meso_object.geometry.vertical_depth == expected["vertical_depth"]
     assert meso_object.range_min == expected["range_min"]
     assert meso_object.range_max == expected["range_max"]
-    assert set(meso_object.representatives.keys()) == expected["representative_percentiles"]
-    for percentile in expected["representative_percentiles"]:
-        assert meso_object.representatives[percentile].shear_group_id in expected["representative_shear_group_ids"]
 
     assert meso_object.rotational_velocity_mean == pytest.approx(expected["rotational_velocity_mean"])
     for perc, rotational_velocity in expected.get("rotational_velocity_perc", {}).items():
@@ -134,14 +131,6 @@ def _assert_meso_object(meso_object: MesoObject, **expected) -> None:
     assert meso_object.geometry.rotation_diameter_mean == pytest.approx(expected["rotation_diameter_mean"])
     assert meso_object.geometry.x == pytest.approx(expected["x"])
     assert meso_object.geometry.y == pytest.approx(expected["y"])
-
-
-def _assert_representative_matches_shear_group(representative, shear_group: ShearGroup) -> None:
-    assert representative.shear_group_id == shear_group.metadata.shear_group_id
-    assert representative.rotational_velocity == pytest.approx(shear_group.rotational_velocity)
-    assert representative.vorticity == pytest.approx(shear_group.vorticity)
-    assert representative.area == pytest.approx(shear_group.geometry.area)
-    assert representative.rank == pytest.approx(shear_group.rank)
 
 
 def test_extract_meso_objects_returns_empty_list_for_empty_pool():
@@ -245,72 +234,7 @@ def test_extract_meso_objects_builds_object_for_confirmed_candidate():
                         area_mean=6.0,
                         rotation_diameter_mean=2_500.0,
                         x=expected_x,
-                        y=expected_y,
-                        representative_percentiles={50, 100},
-                        representative_shear_group_ids={"sg_1", "sg_2", "sg_3", "sg_4"})
-
-
-# TODO: Decide whether to keep this feature
-@pytest.mark.parametrize(
-    "sg2_rotational_velocity, sg2_vorticity, sg2_area, sg3_rotational_velocity, sg3_vorticity, sg3_area, "
-    "expected_50, expected_100",
-    [
-        pytest.param(
-            13.0, 0.012, 5.0, 14.0, 0.012, 5.0, "sg_2", "sg_3", id="sg_2_and_sg_3_higher_on_rotational_vorticity"),
-        pytest.param(12.0, 0.013, 5.0, 12.0, 0.014, 5.0, "sg_2", "sg_3", id="sg_2_and_sg_3_higher_on_vorticity_median"),
-        pytest.param(12.0, 0.012, 4.0, 12.0, 0.012, 3.0, "sg_2", "sg_1", id="sg2_and_sg1_higher_on_area"),
-    ],
-)
-def test_extract_meso_objects_builds_representatives(sg2_rotational_velocity: float, sg2_vorticity: float,
-                                                     sg2_area: float, sg3_rotational_velocity: float,
-                                                     sg3_vorticity: float, sg3_area: float, expected_50: str,
-                                                     expected_100: str):
-    """Representatives are correctly calculated"""
-
-    shear_groups = [
-        _make_shear_group(radar_name="radar_1",
-                          shear_group_id="sg_1",
-                          x=10.0,
-                          y=20.0,
-                          area=5.0,
-                          rotation_diameter=1_000.0,
-                          z=1000.0,
-                          range_=30_000.0,
-                          rotational_velocity=12.0,
-                          vorticity=0.012,
-                          rank=0.5),
-        _make_shear_group(radar_name="radar_1",
-                          shear_group_id="sg_2",
-                          x=10.0,
-                          y=20.0,
-                          area=sg2_area,
-                          rotation_diameter=1_000.0,
-                          z=1000.0,
-                          range_=30_000.0,
-                          rotational_velocity=sg2_rotational_velocity,
-                          vorticity=sg2_vorticity,
-                          rank=0.5),
-        _make_shear_group(radar_name="radar_2",
-                          shear_group_id="sg_3",
-                          x=10.0,
-                          y=20.0,
-                          area=sg3_area,
-                          rotation_diameter=1_000.0,
-                          z=7000.0,
-                          range_=30_000.0,
-                          rotational_velocity=sg3_rotational_velocity,
-                          vorticity=sg3_vorticity,
-                          rank=0.5),
-    ]
-    shear_groups_by_id = {sg.metadata.shear_group_id: sg for sg in shear_groups}
-    pool = ShearGroupPool.from_shear_groups(shear_groups)
-    detection_settings = _make_detection_settings()
-    object_settings = _make_object_settings(shear_group_percentiles=[50, 100])
-
-    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
-
-    _assert_representative_matches_shear_group(meso_objects[0].representatives[50], shear_groups_by_id[expected_50])
-    _assert_representative_matches_shear_group(meso_objects[0].representatives[100], shear_groups_by_id[expected_100])
+                        y=expected_y)
 
 
 def test_extract_meso_objects_rejects_single_radar_within_near_range():
@@ -360,9 +284,7 @@ def test_extract_meso_objects_accepts_single_radar_outside_of_near_range():
                         area_mean=8.0,
                         rotation_diameter_mean=2_000.0,
                         x=10.0,
-                        y=20.0,
-                        representative_percentiles={50},
-                        representative_shear_group_ids={"sg_1", "sg_2"})
+                        y=20.0)
 
 
 @pytest.mark.parametrize(
