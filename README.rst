@@ -82,6 +82,10 @@ You can then use the library in your project through
 
     import polarwind
 
+For a complete, self-contained example that runs the mesocyclone detection on synthetic data,
+see `examples/toy_detect_mesocyclones.py <https://github.com/MeteoSwiss/polarwind/blob/main/examples/toy_detect_mesocyclones.py>`__.
+It is also shown, with an explanation, on the Examples page of the documentation.
+
 Release the Project
 -------------------
 

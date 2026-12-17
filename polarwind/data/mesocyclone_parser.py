@@ -15,9 +15,9 @@ import pandas
 def meso_objects_from_json(source: str | Path, include_shear_groups: bool = True) -> pandas.DataFrame:
     """Parse a meso-objects JSON file (or JSON string) into a flat DataFrame.
 
-    If include_shear_groups is True, each row corresponds to one shear group, with the
-    parent meso-object and shear-group fields flattened and prefixed with "meso_" and
-    "shear_group_" respectively. If False, the shear_groups field is dropped and each
+    If ``include_shear_groups`` is True, each row corresponds to one shear group, with the
+    parent meso-object and shear-group fields flattened and prefixed with ``meso_`` and
+    ``shear_group_`` respectively. If False, the ``shear_groups`` field is dropped and each
     row corresponds to one meso object.
     """
     path = Path(source)

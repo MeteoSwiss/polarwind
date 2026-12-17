@@ -13,10 +13,11 @@ the vortex, the other only contains the environmental wind. The expected outcome
 cyclonic mesocyclone, seen by both radars, in the first cell.
 
 The radar configuration is defined in this script; the mesocyclone settings are the library defaults.
+The detected mesocyclones are logged and printed to stdout as JSON.
 
-Run with::
+With polarwind installed, copy this script and run::
 
-    poetry run python examples/toy_detect_mesocyclones.py
+    python toy_detect_mesocyclones.py > mesocyclones.json
 """
 
 import logging
