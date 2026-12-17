@@ -1,0 +1,45 @@
+polarwind.meso.azimuthal_shear
+==============================
+
+.. py:module:: polarwind.meso.azimuthal_shear
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   polarwind.meso.azimuthal_shear.calculate_azimuthal_shear
+   polarwind.meso.azimuthal_shear.preprocess_dealiased_velocity
+
+
+Module Contents
+---------------
+
+.. py:function:: calculate_azimuthal_shear(velocity: polarwind.data.sweep.SweepSector, shear_settings: polarwind.config.meso.AzimuthalShearSettings) -> polarwind.data.sweep.SweepSector
+
+   Calculate azimuthal shear applying shear correction to the centered derivative.
+
+   :param velocity: Dealiased radial velocity sector.
+   :param shear_settings: Settings controlling the dealiasing correction applied to the derivative.
+   :return: Sector holding the azimuthal shear, in the same units as ``velocity`` per meter.
+
+
+.. py:function:: preprocess_dealiased_velocity(dv_sector: polarwind.data.sweep.SweepSector, preproc_settings: polarwind.config.meso.PreprocSettings) -> polarwind.data.sweep.SweepSector
+
+   Apply a smoothing convolution to the short-range bins of a dealiased velocity sector.
+
+   :param dv_sector: Dealiased radial velocity sector.
+   :param preproc_settings: Settings controlling the convolution kernel size and range cutoff.
+   :return: Sector with the short-range bins smoothed; unchanged if entirely beyond the cutoff range.
+
+

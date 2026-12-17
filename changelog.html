@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Changelog &#8212; M-DaTing</title>
+    <title>Changelog &#8212; PolarWind</title>
   
   
   
@@ -31,6 +31,7 @@
 <link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
   
   <!-- So that users can add custom icons -->
@@ -39,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=b1251838"></script>
+    <script src="_static/documentation_options.js?v=6b551bf3"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'changelog';</script>
@@ -53,11 +54,11 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="API Reference" href="autoapi/index.html" />
-    <link rel="prev" title="Getting Started" href="readme.html" />
+    <link rel="prev" title="Loading from YAML" href="config/utils.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="27.05.2026"/>
+    <meta name="docbuild:last-update" content="17.12.2026"/>
   </head>
   
   
@@ -127,7 +128,7 @@
     <img src="_static/app-icon_meteoswiss_rounded_rgb.png" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">M-DaTing</p>
+    <p class="title logo__title">PolarWind</p>
   
 </a></div>
     
@@ -144,6 +145,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="readme.html">
     Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="config/index.html">
+    Configuration
   </a>
 </li>
 
@@ -261,6 +276,20 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="config/index.html">
+    Configuration
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#">
     Changelog
@@ -370,45 +399,34 @@
                   
   <section id="changelog">
 <h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
-<section id="version-0-2-0">
-<h2>Version 0.2.0<a class="headerlink" href="#version-0-2-0" title="Link to this heading">#</a></h2>
+<section id="version-0-1-0">
+<h2>Version 0.1.0<a class="headerlink" href="#version-0-1-0" title="Link to this heading">#</a></h2>
+<p>First public release.</p>
 <section id="features">
 <h3>Features<a class="headerlink" href="#features" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p>Lorem ipsum dolor sit</p></li>
-<li><p>Consectetur adipiscing elit</p></li>
-<li><p>Sed do eiusmod tempor incididunt</p></li>
-</ul>
-</section>
-<section id="bug-fixes">
-<h3>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p>Ut labore et dolore magna aliqua</p></li>
-</ul>
-</section>
-<section id="breaking-changes">
-<h3>Breaking Changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p>Ut enim ad minim veniam</p></li>
-<li><p>Quis nostrud exercitation ullamco laboris</p></li>
-</ul>
-</section>
-</section>
-<section id="version-0-1-0">
-<h2>Version 0.1.0<a class="headerlink" href="#version-0-1-0" title="Link to this heading">#</a></h2>
-<section id="id1">
-<h3>Features<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p>Nisi ut aliquip</p></li>
-<li><p>Ex ea commodo consequat</p></li>
-</ul>
-</section>
-<section id="id2">
-<h3>Bug Fixes<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
-<ul class="simple">
-<li><p>Duis aute irure dolor in</p></li>
-<li><p>Voluptate velit esse</p></li>
-<li><p>Cillum dolore eu fugiat nulla pariatur excepteur sint oocaecat</p></li>
+<li><p>Mesocyclone detection from dealiased Doppler velocity sweeps of one or more radars,
+following the algorithm of Feldmann et al. (2021), through the single entry point
+<code class="docutils literal notranslate"><span class="pre">polarwind.meso.mesocyclone.detect_mesocyclones</span></code>.</p></li>
+<li><p>Processing restricted to thunderstorm cells given as polygons, which are rasterised and
+mapped onto each radar sweep.</p></li>
+<li><p>Velocity preprocessing (smoothing) and azimuthal-shear calculation, with correction of
+residual dealiasing errors.</p></li>
+<li><p>Pattern-vector identification and grouping into cyclonic and anticyclonic shear groups,
+filtered by range-dependent rotational-velocity, vorticity and size thresholds. An
+additional PCA axis-ratio criterion can be enabled with <code class="docutils literal notranslate"><span class="pre">pca_criterion</span></code> (off by default).</p></li>
+<li><p>Extraction of mesocyclone objects from the shear groups of all radars and elevations,
+with vertical-depth and second-radar confirmation criteria.</p></li>
+<li><p>Pydantic configuration models for the radar network, scan strategy, cells and detection
+settings, loadable from YAML. Unknown or misspelled settings raise a validation error
+instead of being silently ignored.</p></li>
+<li><p>JSON export of the detected mesocyclones, and a parser that reads them back into a
+pandas DataFrame.</p></li>
+<li><p>Toy example running the full detection on synthetic data
+(<code class="docutils literal notranslate"><span class="pre">examples/toy_detect_mesocyclones.py</span></code>), a template for real data that reads one sweep file
+at a time (<code class="docutils literal notranslate"><span class="pre">examples/real_data_detect_mesocyclones.py</span></code>), and example YAML configurations
+for the toy and the MeteoSwiss radar networks and for the mesocyclone settings
+(<code class="docutils literal notranslate"><span class="pre">examples/config</span></code>).</p></li>
 </ul>
 </section>
 </section>
@@ -425,12 +443,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="readme.html"
+       href="config/utils.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Getting Started</p>
+        <p class="prev-next-title">Loading from YAML</p>
       </div>
     </a>
     <a class="right-next"
@@ -461,15 +479,8 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-0-2-0">Version 0.2.0</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#features">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bug-fixes">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#breaking-changes">Breaking Changes</a></li>
-</ul>
-</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-0-1-0">Version 0.1.0</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#features">Features</a></li>
 </ul>
 </li>
 </ul>
@@ -497,10 +508,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-M-DaTing, version: dev-b57d102</div>
+PolarWind, version: dev-3bd5f15</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 27.05.2026.
+  Last updated on 17.12.2026.
   <br/>
 </p></div>
       

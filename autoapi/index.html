@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; M-DaTing</title>
+    <title>API Reference &#8212; PolarWind</title>
   
   
   
@@ -31,6 +31,7 @@
 <link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
   
   <!-- So that users can add custom icons -->
@@ -39,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=b1251838"></script>
+    <script src="../_static/documentation_options.js?v=6b551bf3"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'autoapi/index';</script>
@@ -52,12 +53,12 @@
         </script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="m_dating" href="m_dating/index.html" />
+    <link rel="next" title="polarwind" href="polarwind/index.html" />
     <link rel="prev" title="Changelog" href="../changelog.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="27.05.2026"/>
+    <meta name="docbuild:last-update" content="17.12.2026"/>
   </head>
   
   
@@ -127,7 +128,7 @@
     <img src="../_static/app-icon_meteoswiss_rounded_rgb.png" class="logo__image only-dark pst-js-only" alt=""/>
   
   
-    <p class="title logo__title">M-DaTing</p>
+    <p class="title logo__title">PolarWind</p>
   
 </a></div>
     
@@ -144,6 +145,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../readme.html">
     Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../config/index.html">
+    Configuration
   </a>
 </li>
 
@@ -258,6 +273,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../config/index.html">
+    Configuration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../changelog.html">
     Changelog
   </a>
@@ -318,8 +347,24 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
-<li class="toctree-l1 has-children"><a class="reference internal" href="m_dating/index.html">m_dating</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="m_dating/main/index.html">m_dating.main</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="polarwind/index.html">polarwind</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="polarwind/data/index.html">polarwind.data</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/cell/index.html">polarwind.data.cell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/mesocyclone/index.html">polarwind.data.mesocyclone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/mesocyclone_parser/index.html">polarwind.data.mesocyclone_parser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/rotation/index.html">polarwind.data.rotation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/shear_group/index.html">polarwind.data.shear_group</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/sweep/index.html">polarwind.data.sweep</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="polarwind/meso/index.html">polarwind.meso</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/azimuthal_shear/index.html">polarwind.meso.azimuthal_shear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/mesocyclone/index.html">polarwind.meso.mesocyclone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/shear_group/index.html">polarwind.meso.shear_group</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/utils/index.html">polarwind.meso.utils</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="polarwind/transforms/index.html">polarwind.transforms</a></li>
 </ul>
 </details></li>
 </ul>
@@ -384,8 +429,24 @@
 <p>This page contains auto-generated API reference documentation <a class="footnote-reference brackets" href="#f1" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="m_dating/index.html">m_dating</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="m_dating/main/index.html">m_dating.main</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polarwind/index.html">polarwind</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="polarwind/data/index.html">polarwind.data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/cell/index.html">polarwind.data.cell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/mesocyclone/index.html">polarwind.data.mesocyclone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/mesocyclone_parser/index.html">polarwind.data.mesocyclone_parser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/rotation/index.html">polarwind.data.rotation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/shear_group/index.html">polarwind.data.shear_group</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/data/sweep/index.html">polarwind.data.sweep</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="polarwind/meso/index.html">polarwind.meso</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/azimuthal_shear/index.html">polarwind.meso.azimuthal_shear</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/mesocyclone/index.html">polarwind.meso.mesocyclone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/shear_group/index.html">polarwind.meso.shear_group</a></li>
+<li class="toctree-l3"><a class="reference internal" href="polarwind/meso/utils/index.html">polarwind.meso.utils</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="polarwind/transforms/index.html">polarwind.transforms</a></li>
 </ul>
 </li>
 </ul>
@@ -418,11 +479,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="m_dating/index.html"
+       href="polarwind/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">m_dating</p>
+        <p class="prev-next-title">polarwind</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -453,10 +514,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-M-DaTing, version: dev-b57d102</div>
+PolarWind, version: dev-3bd5f15</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 27.05.2026.
+  Last updated on 17.12.2026.
   <br/>
 </p></div>
       

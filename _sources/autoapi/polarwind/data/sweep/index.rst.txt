@@ -1,0 +1,232 @@
+polarwind.data.sweep
+====================
+
+.. py:module:: polarwind.data.sweep
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   polarwind.data.sweep.SweepDataInput
+   polarwind.data.sweep.SweepData
+   polarwind.data.sweep.SweepSector
+
+
+Module Contents
+---------------
+
+.. py:class:: SweepDataInput(/, **data: Any)
+
+   Bases: :py:obj:`pydantic.BaseModel`
+
+
+   Validate raw radar sweep data before conversion to an xarray object.
+
+
+   .. py:attribute:: model_config
+
+      Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+
+   .. py:attribute:: prod_name
+      :type:  str
+
+      Name of the radar product.
+
+
+   .. py:attribute:: timestamp
+      :type:  datetime.datetime
+
+      Timestamp associated with the radar sweep.
+
+
+   .. py:attribute:: radar
+      :type:  polarwind.config.radar.Radar
+
+      Configuration of the radar that produced the sweep.
+
+
+   .. py:attribute:: elevation
+      :type:  polarwind.config.radar.Elevation
+
+      Configuration of the radar elevation scan.
+
+
+   .. py:attribute:: array
+      :type:  numpy.ndarray
+
+      Two-dimensional numeric array with shape ``(azimuth, range)``.
+
+
+   .. py:method:: validate_array() -> Self
+
+      Validate the input array and convert it to ``numpy.float64``.
+
+      The array must contain numeric values, have two dimensions, and
+      match the azimuth and range bin counts specified by the elevation
+      configuration.
+
+      :return: The validated model instance.
+      :raises ValueError: If the array is non-numeric, is not two-dimensional,
+          or does not match the configured elevation dimensions.
+
+
+
+.. py:class:: SweepData
+
+   Represent a complete radar sweep with labelled array coordinates.
+
+
+   .. py:attribute:: prod_name
+      :type:  str
+
+      Name of the radar product.
+
+
+   .. py:attribute:: timestamp
+      :type:  datetime.datetime
+
+      Timestamp associated with the radar sweep.
+
+
+   .. py:attribute:: radar
+      :type:  polarwind.config.radar.Radar
+
+      Configuration of the radar that produced the sweep.
+
+
+   .. py:attribute:: elevation
+      :type:  polarwind.config.radar.Elevation
+
+      Configuration of the radar elevation scan.
+
+
+   .. py:attribute:: array
+      :type:  xarray.DataArray
+
+      Two-dimensional radar data with ``azimuth`` and ``range`` coordinates.
+
+
+   .. py:method:: from_input(input_: SweepDataInput) -> SweepData
+      :classmethod:
+
+
+      Create sweep data from validated input.
+
+      Azimuth and range coordinates are assigned to bin centres using
+      the resolution and coordinate limits in the elevation configuration.
+
+      :param input: Validated radar sweep data and its configuration.
+      :return: A sweep object containing the data as an ``xarray.DataArray``.
+
+
+
+.. py:class:: SweepSector
+
+   Represent a radar sweep sector associated with a thunderstorm cell.
+
+
+   .. py:attribute:: prod_name
+      :type:  str
+
+      Name of the radar product.
+
+
+   .. py:attribute:: radar
+      :type:  polarwind.config.radar.Radar
+
+      Configuration of the radar that produced the sector.
+
+
+   .. py:attribute:: elevation
+      :type:  polarwind.config.radar.Elevation
+
+      Configuration of the radar elevation scan.
+
+
+   .. py:attribute:: array
+      :type:  xarray.DataArray
+
+      Sector data with ``azimuth`` and ``range`` coordinates.
+
+
+   .. py:attribute:: cell_id
+      :type:  str
+
+      Identifier of the associated thunderstorm cell.
+
+
+   .. py:attribute:: timestamp
+      :type:  datetime.datetime | None
+      :value: None
+
+
+      Timestamp associated with the sector, or ``None`` if unavailable.
+
+
+   .. py:property:: azimuth_min_deg
+      :type: float
+
+
+      Return the minimum azimuth boundary of the sector [degrees].
+
+      Assumes that azimuth coordinates represent bin centres.
+
+      :return: Minimum azimuth boundary in degrees.
+
+
+   .. py:property:: azimuth_max_deg
+      :type: float
+
+
+      Return the maximum azimuth boundary of the sector [degrees].
+
+      Assumes that azimuth coordinates represent bin centres.
+
+      :return: Maximum azimuth boundary in degrees.
+
+
+   .. py:property:: range_min
+      :type: float
+
+
+      Return the minimum range boundary of the sector [m].
+
+      Assumes that range coordinates represent bin centres.
+
+      :return: Minimum range boundary in metres.
+
+
+   .. py:property:: range_max
+      :type: float
+
+
+      Return the maximum range boundary of the sector [m].
+
+      Assumes that range coordinates represent bin centres.
+
+      :return: Maximum range boundary in metres.
+
+
+   .. py:method:: azimuthal_pixel_size() -> xarray.DataArray
+
+      Calculate the physical pixel width in the azimuthal direction.
+
+      The width depends on the distance from the radar and the angular
+      resolution. It is calculated for each range coordinate.
+
+      :return: Pixel width in metres as a function of range.
+
+
+

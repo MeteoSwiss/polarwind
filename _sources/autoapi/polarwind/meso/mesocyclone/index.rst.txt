@@ -1,0 +1,59 @@
+polarwind.meso.mesocyclone
+==========================
+
+.. py:module:: polarwind.meso.mesocyclone
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   polarwind.meso.mesocyclone.logger
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   polarwind.meso.mesocyclone.detect_mesocyclones
+   polarwind.meso.mesocyclone.extract_meso_objects
+
+
+Module Contents
+---------------
+
+.. py:data:: logger
+
+.. py:function:: detect_mesocyclones(dealiased_velocity_sweeps: collections.abc.Iterable[polarwind.data.sweep.SweepDataInput], cells: collections.abc.Iterable[polarwind.config.cell.CellPolygon], meso_config: polarwind.config.meso.MesoConfig) -> list[polarwind.data.mesocyclone.MesoObject]
+
+   Run the mesocyclone detection algorithm for a single timestamp.
+
+   :param dealiased_velocity_sweeps: Dealiased radial velocity sweeps for the timestamp, one per radar and elevation.
+       Loading the underlying arrays (e.g. from the filesystem) is left to the caller.
+   :param cells: Thunderstorm cells to search for rotation within, at the same timestamp.
+   :param meso_config: Settings controlling every stage of the detection algorithm.
+   :return: The list of mesocyclone objects detected at the timestamp.
+
+
+.. py:function:: extract_meso_objects(shear_group_pool: polarwind.data.shear_group.ShearGroupPool, detection_settings: polarwind.config.meso.MesoDetectionSettings, meso_object_settings: polarwind.config.meso.MesoObjectSettings) -> list[polarwind.data.mesocyclone.MesoObject]
+
+   Group shear groups by timestamp, cell and rotation type, confirm each candidate
+   rotation against the detection settings, and build the resulting `MesoObject` list.
+
+   :param shear_group_pool: Pool of shear groups to extract meso objects from.
+   :param detection_settings: Settings used to confirm rotation candidates.
+   :param meso_object_settings: Settings used to build each meso object.
+   :return: The list of extracted meso objects.
+
+

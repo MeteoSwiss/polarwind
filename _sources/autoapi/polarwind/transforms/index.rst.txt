@@ -1,0 +1,133 @@
+polarwind.transforms
+====================
+
+.. py:module:: polarwind.transforms
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+   Utilities for transforming polar arrays into Cartesian coordinates and vice versa.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   polarwind.transforms.make_cell_mask
+   polarwind.transforms.cell_mask_to_sweep
+   polarwind.transforms.apply_sweep_mask
+   polarwind.transforms.distance_on_sweep
+   polarwind.transforms.sweep_to_cartesian
+   polarwind.transforms.cartesian_to_sweep
+
+
+Module Contents
+---------------
+
+.. py:function:: make_cell_mask(cell_polygon: polarwind.config.cell.CellPolygon, resolution: float, dilate_px: int = 0) -> polarwind.data.cell.CellMask
+
+   Build a Cartesian boolean mask covering a cell polygon.
+
+   :param cell_polygon: Polygon describing the cell contour in Cartesian coordinates.
+   :type cell_polygon: CellPolygon
+   :param resolution: Grid resolution, in the same units as the polygon coordinates.
+   :type resolution: float
+   :param dilate_px: Number of pixels to dilate the mask by with 2-connectivity, defaults to 0,
+   :type dilate_px: int, optional
+   :return: Boolean mask of the cell on a Cartesian grid.
+   :rtype: CellMask
+
+
+.. py:function:: cell_mask_to_sweep(cartesian_mask: polarwind.data.cell.CellMask, radar: polarwind.config.radar.Radar, elevation: polarwind.config.radar.Elevation, max_allowed_range: float) -> polarwind.data.sweep.SweepSector
+
+   Project a Cartesian cell mask onto a radar sweep sector.
+
+   :param cartesian_mask: Boolean mask of the cell on a Cartesian grid.
+   :type cartesian_mask: CellMask
+   :param radar: Radar station the sweep belongs to.
+   :type radar: Radar
+   :param elevation: Elevation of the sweep to project onto.
+   :type elevation: Elevation
+   :param max_allowed_range: Maximum range, beyond which the mask is considered out of range.
+   :type max_allowed_range: float
+   :param dilate_px: Number of pixels to pad the sweep sector by, defaults to 0.
+   :type dilate_px: int, optional
+   :return: Sweep sector containing the projected mask.
+   :rtype: SweepSector
+
+
+.. py:function:: apply_sweep_mask(sweep_data: polarwind.data.sweep.SweepData, cell_mask: polarwind.data.sweep.SweepSector) -> polarwind.data.sweep.SweepSector
+
+   Mask sweep data with a sweep sector mask, setting masked-out values to NaN.
+
+   :param sweep_data: Sweep data to mask.
+   :type sweep_data: SweepData
+   :param cell_mask: Sweep sector mask to apply.
+   :type cell_mask: SweepSector
+   :return: Sweep sector containing the masked data.
+   :rtype: SweepSector
+
+
+.. py:function:: distance_on_sweep(range_a: float, azimuth_a: float, range_b: float, azimuth_b: float, elevation_deg: float) -> float
+
+   Calculate the distance between two points on a sweep.
+
+   :param range_a: Range of point A, in meters.
+   :type range_a: float
+   :param azimuth_a: Azimuth of point A, in degrees.
+   :type azimuth_a: float
+   :param range_b: Range of point B, in meters.
+   :type range_b: float
+   :param azimuth_b: Azimuth of point B, in degrees.
+   :type azimuth_b: float
+   :param elevation_deg: Elevation angle of the sweep, in degrees.
+   :type elevation_deg: float
+   :return: Distance between the two points.
+   :rtype: float
+
+
+.. py:function:: sweep_to_cartesian(range_: float | numpy.ndarray, azimuth: float | numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0, z0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+   Convert polar coordinates (range, azimuth, elevation) to Cartesian coordinates (x, y, z).
+
+   :param range_: Range, in meters.
+   :type range_: float | numpy.ndarray
+   :param azimuth: Azimuth, in degrees.
+   :type azimuth: float | numpy.ndarray
+   :param elevation_deg: Elevation angle, in degrees.
+   :type elevation_deg: float
+   :param x0: Origin x coordinate, defaults to 0.
+   :type x0: float, optional
+   :param y0: Origin y coordinate, defaults to 0.
+   :type y0: float, optional
+   :param z0: Origin z coordinate, defaults to 0.
+   :type z0: float, optional
+   :return: Tuple of x, y, z Cartesian coordinates.
+   :rtype: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+
+.. py:function:: cartesian_to_sweep(x: numpy.ndarray, y: numpy.ndarray, elevation_deg: float, x0: float = 0, y0: float = 0) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Convert Cartesian coordinates (x, y) to polar coordinates (range, azimuth).
+
+   :param x: Cartesian x coordinate.
+   :type x: numpy.ndarray
+   :param y: Cartesian y coordinate.
+   :type y: numpy.ndarray
+   :param elevation_deg: Elevation angle, in degrees.
+   :type elevation_deg: float
+   :param x0: Origin x coordinate, defaults to 0.
+   :type x0: float, optional
+   :param y0: Origin y coordinate, defaults to 0.
+   :type y0: float, optional
+   :return: Tuple of range and azimuth polar coordinates.
+   :rtype: tuple[numpy.ndarray, numpy.ndarray]
+
+
