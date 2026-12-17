@@ -1,27 +1,30 @@
-.. image:: https://img.shields.io/pypi/v/m-dating.svg
-    :target: https://pypi.org/project/m-dating/
+.. image:: https://img.shields.io/pypi/v/polarwind.svg
+    :target: https://pypi.org/project/polarwind/
 
-.. image:: https://img.shields.io/pypi/pyversions/m-dating.svg
-    :target: https://pypi.org/project/m-dating/
+.. image:: https://img.shields.io/pypi/pyversions/polarwind.svg
+    :target: https://pypi.org/project/polarwind/
 
-.. image:: https://img.shields.io/pypi/l/m-dating.svg
-    :target: https://pypi.org/project/m-dating/
+.. image:: https://img.shields.io/pypi/l/polarwind.svg
+    :target: https://pypi.org/project/polarwind/
 
-.. image:: https://github.com/MeteoSwiss/m-dating/actions/workflows/github-code-scanning/codeql/badge.svg
-    :target: https://github.com/MeteoSwiss/m-dating/actions/workflows/github-code-scanning/codeql
+.. image:: https://github.com/MeteoSwiss/polarwind/actions/workflows/github-code-scanning/codeql/badge.svg
+    :target: https://github.com/MeteoSwiss/polarwind/actions/workflows/github-code-scanning/codeql
 
-.. image:: https://github.com/MeteoSwiss/m-dating/actions/workflows/CI_test.yaml/badge.svg
-    :target: https://github.com/MeteoSwiss/m-dating/actions/workflows/CI_test.yaml
+.. image:: https://github.com/MeteoSwiss/polarwind/actions/workflows/CI_test.yaml/badge.svg
+    :target: https://github.com/MeteoSwiss/polarwind/actions/workflows/CI_test.yaml
 
-.. image:: https://github.com/MeteoSwiss/m-dating/actions/workflows/CI_publish_dev_documentation.yaml/badge.svg
-    :target: https://github.com/MeteoSwiss/m-dating/actions/workflows/CI_publish_dev_documentation.yaml
+.. image:: https://github.com/MeteoSwiss/polarwind/actions/workflows/CI_publish_dev_documentation.yaml/badge.svg
+    :target: https://github.com/MeteoSwiss/polarwind/actions/workflows/CI_publish_dev_documentation.yaml
 
 ===============
 Getting Started
 ===============
 
-Library for mesocyclone detection and tracking based on the algorithm developed by Monika Feldmann.
+Polarwind is a Python package for mesocyclone detection, building on the research presented by Feldmann et al. (2021).
 
+Reference
+
+Feldmann, M., Germann, U., Gabella, M., and Berne, A. (2021). A characterisation of Alpine mesocyclone occurrence. Weather and Climate Dynamics, 2, 1225–1244. https://doi.org/10.5194/wcd-2-1225-2021.
 
 
 
@@ -32,7 +35,7 @@ Building the Project
 ''''''''''''''''''''
 .. code-block:: console
 
-    $ cd m-dating
+    $ cd polarwind
     $ poetry install
 
 Run Tests
@@ -47,8 +50,8 @@ Run Quality Tools
 
 .. code-block:: console
 
-    $ poetry run pylint m_dating
-    $ poetry run mypy m_dating
+    $ poetry run pylint polarwind
+    $ poetry run mypy polarwind
 
 Generate Documentation
 ''''''''''''''''''''''
@@ -57,7 +60,7 @@ Generate Documentation
 
     $ poetry run sphinx-build doc doc/_build
 
-Then open the index.html file generated in *m-dating/doc/_build/*.
+Then open the index.html file generated in *polarwind/doc/_build/*.
 
 Build wheels
 ''''''''''''
@@ -69,15 +72,19 @@ Build wheels
 Using the Library
 -----------------
 
-To install m-dating in your project, run this command in your terminal:
+To install polarwind in your project, run this command in your terminal:
 
 .. code-block:: console
 
-    $ poetry add m-dating
+    $ poetry add polarwind
 
 You can then use the library in your project through
 
-    import m_dating
+    import polarwind
+
+For a complete, self-contained example that runs the mesocyclone detection on synthetic data,
+see `examples/toy_detect_mesocyclones.py <https://github.com/MeteoSwiss/polarwind/blob/main/examples/toy_detect_mesocyclones.py>`__.
+It is also shown, with an explanation, on the Examples page of the documentation.
 
 Release the Project
 -------------------

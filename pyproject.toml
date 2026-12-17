@@ -1,12 +1,19 @@
 [project]
 dynamic = ["version"]
-name = "m-dating"
+name = "polarwind"
 description = "Library for mesocyclone detection and tracking based on the algorithm developed by Monika Feldmann."
 license = "BSD-3-Clause"
 readme = "README.rst"
 authors = [{ name = "Simone Balmelli", email = "simone.balmelli@meteoswiss.ch" }]
 requires-python = ">=3.11,<3.14"
 dependencies = [
+    "pydantic (>=2.13.4,<3.0.0)",
+    "numpy (>=2.4.6,<3.0.0)",
+    "scikit-image (>=0.26.0,<0.27.0)",
+    "xarray (>=2026.4.0,<2027.0.0)",
+    "scipy (>=1.17.1,<2.0.0)",
+    "pandas (>=3.1.2,<4.0.0)",
+    "pyyaml (>=6.0.5,<7.0.0)",
 ]
 
 [dependency-groups]
@@ -17,17 +24,22 @@ test = [
 lint = [
     "mypy (>=1.18.1,<2.0.0)",
     "pylint (>=3.3.8,<4.0.0)",
-    "yapf (>=0.43.0,<0.44.0)"
+    "yapf (>=0.43.0,<0.44.0)",
+    "pylint-pydantic (>=0.4.1,<0.5.0)",
+    "types-pyyaml (>=6.0.12.20261217,<7.0.0.0)"
 ]
 doc = [
     "pydata-sphinx-theme (>=0.16.1,<0.17.0)",
     "sphinx (>=8.2.3,<9.0.0)",
-    "sphinx-autoapi (>=3.6.0,<4.0.0)"
+    "sphinx-autoapi (>=3.6.0,<4.0.0)",
+    "autodoc-pydantic (>=2.2.0,<3.0.0)",
 ]
 dev = [
     { include-group = "test" },
     { include-group = "lint" },
-    { include-group = "doc" }
+    { include-group = "doc" },
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "pyproj (>=3.7.2,<4.0.0)",
 ]
 
 [tool.poetry]
@@ -40,6 +52,9 @@ based_on_style = "pep8"
 column_limit = "120"
 
 [tool.pylint.master]
+load-plugins = ["pylint_pydantic"]
+# pylint-pydantic makes astroid infer deep into pydantic internals, which exceeds the default recursion limit.
+init-hook = "import sys; sys.setrecursionlimit(3000)"
 disable = [
     'C0114', # missing-module-docstring
     'C0115', # missing-class-docstring
@@ -61,6 +76,8 @@ max-line-length = 120
 [tool.pylint.design]
 # Minimum number of public methods for a class (see R0903).
 min-public-methods = 0
+# Result data classes (shear groups, meso objects) are flat records mirroring the JSON output.
+max-attributes = 20
 
 [tool.mypy]
 ignore_missing_imports = true

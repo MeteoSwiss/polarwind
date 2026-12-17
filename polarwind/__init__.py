@@ -6,11 +6,6 @@ Distributed under the terms of the BSD 3-Clause License.
 SPDX-License-Identifier: BSD-3-Clause
 """
 
-from m_dating.main import dummy_func
+import logging
 
-
-def test_dummy_func():
-    """Test the correctness of dummy_func.
-    """
-
-    assert dummy_func(3.2) == 3
+logging.getLogger(__name__).addHandler(logging.NullHandler())

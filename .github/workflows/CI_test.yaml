@@ -44,14 +44,14 @@ jobs:
       run: poetry run sphinx-build doc doc/_build
 
     - name: Run pytest
-      run: poetry run pytest -s --cov=m_dating --cov-fail-under=80
+      run: poetry run pytest -s --cov=polarwind --cov-fail-under=80
 
     - name: Run linter
-      run: poetry run pylint -rn --output-format=parseable m_dating
+      run: poetry run pylint -rn --output-format=parseable polarwind
 
     - name: Run static checker
       run: |
-        OUTPUT=$(poetry run mypy m_dating 2>&1 || true)
+        OUTPUT=$(poetry run mypy polarwind 2>&1 || true)
         echo "$OUTPUT"
 
         # Extract the error count from lines

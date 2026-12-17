@@ -2,40 +2,33 @@
 Changelog
 =========
 
-Version 0.2.0
--------------
-
-Features
-''''''''
-
-- Lorem ipsum dolor sit
-- Consectetur adipiscing elit
-- Sed do eiusmod tempor incididunt
-
-Bug Fixes
-'''''''''
-
-- Ut labore et dolore magna aliqua
-
-Breaking Changes
-''''''''''''''''
-
-- Ut enim ad minim veniam
-- Quis nostrud exercitation ullamco laboris
-
-
 Version 0.1.0
 -------------
 
+First public release.
+
 Features
 ''''''''
 
-- Nisi ut aliquip
-- Ex ea commodo consequat
-
-Bug Fixes
-'''''''''
-
-- Duis aute irure dolor in
-- Voluptate velit esse
-- Cillum dolore eu fugiat nulla pariatur excepteur sint oocaecat
+- Mesocyclone detection from dealiased Doppler velocity sweeps of one or more radars,
+  following the algorithm of Feldmann et al. (2021), through the single entry point
+  ``polarwind.meso.mesocyclone.detect_mesocyclones``.
+- Processing restricted to thunderstorm cells given as polygons, which are rasterised and
+  mapped onto each radar sweep.
+- Velocity preprocessing (smoothing) and azimuthal-shear calculation, with correction of
+  residual dealiasing errors.
+- Pattern-vector identification and grouping into cyclonic and anticyclonic shear groups,
+  filtered by range-dependent rotational-velocity, vorticity and size thresholds. An
+  additional PCA axis-ratio criterion can be enabled with ``pca_criterion`` (off by default).
+- Extraction of mesocyclone objects from the shear groups of all radars and elevations,
+  with vertical-depth and second-radar confirmation criteria.
+- Pydantic configuration models for the radar network, scan strategy, cells and detection
+  settings, loadable from YAML. Unknown or misspelled settings raise a validation error
+  instead of being silently ignored.
+- JSON export of the detected mesocyclones, and a parser that reads them back into a
+  pandas DataFrame.
+- Toy example running the full detection on synthetic data
+  (``examples/toy_detect_mesocyclones.py``), a template for real data that reads one sweep file
+  at a time (``examples/real_data_detect_mesocyclones.py``), and example YAML configurations
+  for the toy and the MeteoSwiss radar networks and for the mesocyclone settings
+  (``examples/config``).

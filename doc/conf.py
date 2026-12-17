@@ -1,8 +1,14 @@
 import os
 
-extensions = ["sphinx.ext.napoleon", "autoapi.extension", "sphinx.ext.viewcode"]
+extensions = [
+    "sphinx.ext.napoleon",
+    "sphinx.ext.autodoc",
+    "sphinxcontrib.autodoc_pydantic",
+    "autoapi.extension",
+    "sphinx.ext.viewcode",
+]
 
-project = "M-DaTing"
+project = "PolarWind"
 copyright = "2026, MeteoSwiss"
 author = "Simone Balmelli"
 
@@ -44,8 +50,18 @@ html_theme_options = {
 # (BUG in theme: https://github.com/pydata/pydata-sphinx-theme/issues/1662)
 html_sidebars = {"usage": [], "changelog": [], "migration_guide": [], "readme": []}
 
+html_static_path = ["_static"]
+
 napoleon_use_param = False  # improve parameters description
 add_module_names = False  # avoid the display of redundant module names
 
-autoapi_dirs = ["../m_dating"]
+autoapi_dirs = ["../polarwind"]
 autoapi_options = ["members", "undoc-members", "show-inheritance", "show-module-summary", "imported-members"]
+# polarwind.config is documented separately via autodoc_pydantic in config.rst, since
+# autoapi's static AST-based parser cannot evaluate pydantic Field(...) defaults/constraints.
+autoapi_ignore = ["*/config/*"]
+# expected: other modules reference types from the excluded polarwind.config package
+suppress_warnings = ["autoapi.python_import_resolution"]
+
+autodoc_pydantic_model_show_json = False
+autodoc_pydantic_field_show_default = True

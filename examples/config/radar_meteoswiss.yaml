@@ -1,0 +1,132 @@
+radar_network:
+  - name: A
+    x: 681201
+    y: 237604
+    height: 938
+
+  - name: D
+    x: 497057
+    y: 142408
+    height: 1682
+
+  - name: L
+    x: 707957
+    y: 99762
+    height: 1626
+
+  - name: P
+    x: 603687
+    y: 135476
+    height: 2937
+
+  - name: W
+    x: 779700
+    y: 189790
+    height: 2850
+
+
+polar_resolution:
+  range: 500
+  azimuth: 1.0
+
+
+scan_strategy:
+  - id: 1
+    elevation_deg: -0.2
+    nyquist: 8.25
+    range_max: 246000
+
+  - id: 2
+    elevation_deg: 0.4
+    nyquist: 9.625
+    range_max: 210000
+
+  - id: 3
+    elevation_deg: 1.0
+    nyquist: 8.25
+    range_max: 246000
+
+  - id: 4
+    elevation_deg: 1.6
+    nyquist: 12.375
+    range_max: 162000
+
+  - id: 5
+    elevation_deg: 2.5
+    nyquist: 11.0
+    range_max: 183000
+
+  - id: 6
+    elevation_deg: 3.5
+    nyquist: 12.375
+    range_max: 162000
+
+  - id: 7
+    elevation_deg: 4.5
+    nyquist: 13.75
+    range_max: 146000
+
+  - id: 8
+    elevation_deg: 5.5
+    nyquist: 12.375
+    range_max: 162000
+
+  - id: 9
+    elevation_deg: 6.5
+    nyquist: 13.75
+    range_max: 140000
+
+  - id: 10
+    elevation_deg: 7.5
+    nyquist: 16.50
+    range_max: 121000
+
+  - id: 11
+    elevation_deg: 8.5
+    nyquist: 16.50
+    range_max: 111000
+
+  - id: 12
+    elevation_deg: 9.5
+    nyquist: 16.50
+    range_max: 100000
+
+  - id: 13
+    elevation_deg: 11.0
+    nyquist: 20.625
+    range_max: 87000
+
+  - id: 14
+    elevation_deg: 13.0
+    nyquist: 20.625
+    range_max: 75000
+
+  - id: 15
+    elevation_deg: 13.0
+    nyquist: 20.625
+    range_max: 62000
+
+  - id: 16
+    elevation_deg: 20.0
+    nyquist: 20.625
+    range_max: 50000
+
+  - id: 17
+    elevation_deg: 25.0
+    nyquist: 20.625
+    range_max: 41000
+
+  - id: 18
+    elevation_deg: 30.0
+    nyquist: 20.625
+    range_max: 34000
+
+  - id: 19
+    elevation_deg: 35.0
+    nyquist: 20.625
+    range_max: 30000
+
+  - id: 20
+    elevation_deg: 40.0
+    nyquist: 20.625
+    range_max: 27000

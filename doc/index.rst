@@ -1,4 +1,4 @@
-M-DaTing Documentation
+PolarWind Documentation
 ================================================
 
 .. toctree::
@@ -6,4 +6,6 @@ M-DaTing Documentation
    :caption: Contents:
 
    readme
+   examples
+   config/index
    changelog

@@ -1,0 +1,348 @@
+"""
+Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+Distributed under the terms of the BSD 3-Clause License.
+
+SPDX-License-Identifier: BSD-3-Clause
+"""
+
+from datetime import datetime
+
+import pytest
+
+from polarwind.config.meso import (
+    MesoDetectionSettings,
+    MesoObjectSettings,
+    SecondRadarCriterion,
+    VerticalDepthThreshold,
+)
+from polarwind.data.rotation import RotationType
+from polarwind.data.shear_group import (
+    ShearGroup,
+    ShearGroupGeometry,
+    ShearGroupMetadata,
+    ShearGroupPool,
+    ShearGroupThreshold,
+)
+from polarwind.data.mesocyclone import MesoObject
+from polarwind.meso.mesocyclone import extract_meso_objects
+
+TIMESTAMP = datetime(2024, 5, 1, 12, 0, 0)
+
+_SHEAR_GROUP_DEFAULTS = {
+    "radar_name": "radar_1",
+    "elevation_id": 1,
+    "cell_id": "cell_1",
+    "shear_group_id": "sg_1",
+    "rotation_type": RotationType.CYCLONIC,
+    "timestamp": TIMESTAMP,
+    "x": 10.0,
+    "y": 20.0,
+    "z": 1000.0,
+    "range_": 30_000.0,
+    "azimuth": 10.0,
+    "area": 8.0,
+    "range_azimuth_span_ratio": 1.2,
+    "pca_axis_ratio": 1.5,
+    "rotation_diameter": 2_000.0,
+    "rotational_velocity": 12.0,
+    "vorticity": 0.012,
+    "rank": 0.8,
+    "rotational_velocity_threshold": 10.0,
+    "vorticity_threshold": 0.01,
+}
+
+
+def _make_shear_group(**overrides) -> ShearGroup:
+    p = {**_SHEAR_GROUP_DEFAULTS, **overrides}
+    return ShearGroup(
+        metadata=ShearGroupMetadata(radar_name=p["radar_name"],
+                                    elevation_id=p["elevation_id"],
+                                    cell_id=p["cell_id"],
+                                    shear_group_id=p["shear_group_id"],
+                                    rotation_type=p["rotation_type"],
+                                    timestamp=p["timestamp"]),
+        rotational_velocity=p["rotational_velocity"],
+        vorticity=p["vorticity"],
+        rank=p["rank"],
+        threshold=ShearGroupThreshold(rotational_velocity=p["rotational_velocity_threshold"],
+                                      vorticity=p["vorticity_threshold"]),
+        geometry=ShearGroupGeometry(x=p["x"],
+                                    y=p["y"],
+                                    z=p["z"],
+                                    range=p["range_"],
+                                    azimuth=p["azimuth"],
+                                    area=p["area"],
+                                    range_azimuth_span_ratio=p["range_azimuth_span_ratio"],
+                                    pca_axis_ratio=p["pca_axis_ratio"],
+                                    rotation_diameter=p["rotation_diameter"]),
+    )
+
+
+def _make_detection_settings(near_second_radar_required: bool = True,
+                             range_inner: float = 0.0,
+                             range_near: float = 20_000.0,
+                             range_far: float = 100_000.0,
+                             vertical_inner: float = 0.0,
+                             vertical_near: float = 3_000.0,
+                             vertical_far: float = 1_000.0) -> MesoDetectionSettings:
+    return MesoDetectionSettings(
+        second_radar_criterion=SecondRadarCriterion(near=near_second_radar_required,
+                                                    range_inner=range_inner,
+                                                    range_near=range_near,
+                                                    range_far=range_far),
+        vertical_size_threshold=VerticalDepthThreshold(inner=vertical_inner,
+                                                       near=vertical_near,
+                                                       far=vertical_far,
+                                                       range_inner=range_inner,
+                                                       range_near=range_near,
+                                                       range_far=range_far),
+    )
+
+
+def _make_object_settings(shear_group_percentiles: list[int] | None = None) -> MesoObjectSettings:
+    return MesoObjectSettings(shear_group_percentiles=shear_group_percentiles or [50])
+
+
+def _assert_meso_object(meso_object: MesoObject, **expected) -> None:
+    assert meso_object.timestamp == TIMESTAMP
+    assert meso_object.cell_id == expected["cell_id"]
+    assert meso_object.rotation_type == expected["rotation_type"]
+    assert meso_object.n_radars == expected["n_radars"]
+    assert set(meso_object.radars) == expected["radars"]
+    assert meso_object.n_groups == expected["n_groups"]
+    assert meso_object.geometry.zmin == expected["zmin"]
+    assert meso_object.geometry.zmax == expected["zmax"]
+    assert meso_object.geometry.vertical_depth == expected["vertical_depth"]
+    assert meso_object.range_min == expected["range_min"]
+    assert meso_object.range_max == expected["range_max"]
+
+    assert meso_object.rotational_velocity_mean == pytest.approx(expected["rotational_velocity_mean"])
+    for perc, rotational_velocity in expected.get("rotational_velocity_perc", {}).items():
+        assert meso_object.rotational_velocity_percentile[perc] == pytest.approx(rotational_velocity)
+    assert meso_object.vorticity_mean == pytest.approx(expected["vorticity_mean"])
+    for perc, vorticity in expected.get("vorticity_perc", {}).items():
+        assert meso_object.vorticity_percentile[perc] == pytest.approx(vorticity)
+    assert meso_object.rank_mean == pytest.approx(expected["rank_mean"])
+    for perc, rank in expected.get("rank_perc", {}).items():
+        assert meso_object.rank_percentile[perc] == pytest.approx(rank)
+    assert meso_object.geometry.area_mean == pytest.approx(expected["area_mean"])
+    assert meso_object.geometry.rotation_diameter_mean == pytest.approx(expected["rotation_diameter_mean"])
+    assert meso_object.geometry.x == pytest.approx(expected["x"])
+    assert meso_object.geometry.y == pytest.approx(expected["y"])
+
+
+def test_extract_meso_objects_returns_empty_list_for_empty_pool():
+    """No meso objects are extracted, rather than raising, when the shear-group pool is empty."""
+
+    pool = ShearGroupPool.from_shear_groups([])
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    assert not meso_objects
+
+
+def test_extract_meso_objects_builds_object_for_confirmed_candidate():
+    """A candidate with three radars and sufficient vertical depth is confirmed and built into a MesoObject."""
+
+    shear_groups = [
+        _make_shear_group(radar_name="radar_1",
+                          shear_group_id="sg_1",
+                          x=10.0,
+                          y=20.0,
+                          area=11.0,
+                          rotation_diameter=1_000.0,
+                          z=1000.0,
+                          range_=30_000.0,
+                          rotational_velocity=12.0,
+                          vorticity=0.012,
+                          rank=0.5),
+        _make_shear_group(radar_name="radar_2",
+                          shear_group_id="sg_2",
+                          x=12.0,
+                          y=22.0,
+                          area=3.0,
+                          rotation_diameter=4_500.0,
+                          z=5000.0,
+                          range_=35_000.0,
+                          rotational_velocity=16.0,
+                          vorticity=0.016,
+                          rank=0.5),
+        _make_shear_group(radar_name="radar_3",
+                          shear_group_id="sg_3",
+                          x=12.0,
+                          y=22.0,
+                          area=7.0,
+                          rotation_diameter=3_500.0,
+                          z=8000.0,
+                          range_=60_000.0,
+                          rotational_velocity=20.0,
+                          vorticity=0.014,
+                          rank=0.8),
+        _make_shear_group(radar_name="radar_3",
+                          shear_group_id="sg_4",
+                          x=13.0,
+                          y=23.0,
+                          area=3.0,
+                          rotation_diameter=1_000.0,
+                          z=7300.0,
+                          range_=59_000.0,
+                          rotational_velocity=20.0,
+                          vorticity=0.014,
+                          rank=0.6),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings(shear_group_percentiles=[50, 100])
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    # Coordinates are area-weighted averages
+    expected_x = (10.0 * 11.0 + 12.0 * 3.0 + 12.0 * 7.0 + 13.0 * 3.0) / 24
+    expected_y = (20.0 * 11.0 + 22.0 * 3.0 + 22.0 * 7.0 + 23.0 * 3.0) / 24
+
+    assert len(meso_objects) == 1
+    _assert_meso_object(meso_objects[0],
+                        cell_id="cell_1",
+                        rotation_type=RotationType.CYCLONIC,
+                        n_radars=3,
+                        radars={"radar_1", "radar_2", "radar_3"},
+                        n_groups=4,
+                        zmin=1000.0,
+                        zmax=8000.0,
+                        vertical_depth=7000.0,
+                        range_min=30_000.0,
+                        range_max=60_000.0,
+                        rotational_velocity_mean=17.0,
+                        rotational_velocity_perc={
+                            50: 18.0,
+                            100: 20.0
+                        },
+                        vorticity_mean=0.014,
+                        vorticity_perc={
+                            50: 0.014,
+                            100: 0.016
+                        },
+                        rank_mean=0.6,
+                        rank_perc={
+                            50: 0.55,
+                            100: 0.8
+                        },
+                        area_mean=6.0,
+                        rotation_diameter_mean=2_500.0,
+                        x=expected_x,
+                        y=expected_y)
+
+
+def test_extract_meso_objects_rejects_single_radar_within_near_range():
+    """A candidate detected by a single radar within near range is rejected within near range."""
+
+    shear_groups = [
+        _make_shear_group(shear_group_id="sg_1", range_=20_000.0),
+        _make_shear_group(elevation_id=2, shear_group_id="sg_2", z=5000.0, range_=20_000.0),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    assert not meso_objects
+
+
+def test_extract_meso_objects_accepts_single_radar_outside_of_near_range():
+    """A candidate detected by a single radar within near range is accepted outside of near range."""
+
+    shear_groups = [
+        _make_shear_group(shear_group_id="sg_1", range_=20_500.0),
+        _make_shear_group(elevation_id=2, shear_group_id="sg_2", z=5000.0, range_=20_500.0),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    assert len(meso_objects) == 1
+    _assert_meso_object(meso_objects[0],
+                        cell_id="cell_1",
+                        rotation_type=RotationType.CYCLONIC,
+                        n_radars=1,
+                        radars={"radar_1"},
+                        n_groups=2,
+                        zmin=1000.0,
+                        zmax=5000.0,
+                        vertical_depth=4000.0,
+                        range_min=20_500.0,
+                        range_max=20_500.0,
+                        rotational_velocity_mean=12.0,
+                        vorticity_mean=0.012,
+                        rank_mean=0.8,
+                        area_mean=8.0,
+                        rotation_diameter_mean=2_000.0,
+                        x=10.0,
+                        y=20.0)
+
+
+@pytest.mark.parametrize(
+    "range_, z1, z2, confirmed",
+    [
+        pytest.param(10_000.0, 1000.0, 2499.0, False, id="inner_range_depth_insufficient"),
+        pytest.param(10_000.0, 1000.0, 2500.0, True, id="inner_range_depth_sufficient"),
+        pytest.param(20_000.0, 1000.0, 3999.0, False, id="near_range_depth_insufficient"),
+        pytest.param(20_000.0, 1000.0, 4000.0, True, id="near_range_depth_sufficient"),
+        pytest.param(60_000.0, 1000.0, 2999.0, False, id="mid_range_insufficient"),
+        pytest.param(60_000.0, 1000.0, 3000.0, True, id="mid_range_sufficient"),
+        pytest.param(100_000.0, 1000.0, 1999.0, False, id="far_range_insufficient"),
+        pytest.param(100_000.0, 1000.0, 2000.0, True, id="far_range_sufficient"),
+    ],
+)
+def test_extract_meso_objects_vertical_depth_criterion(range_: float, z1: float, z2: float, confirmed: bool):
+    """A candidate with two radars is confirmed or rejected based on the range-dependent vertical depth threshold."""
+
+    shear_groups = [
+        _make_shear_group(shear_group_id="sg_1", z=z1, range_=range_),
+        _make_shear_group(radar_name="radar_2", shear_group_id="sg_2", z=z2, range_=range_),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    if confirmed:
+        assert len(meso_objects) == 1
+        assert meso_objects[0].cell_id == "cell_1"
+    else:
+        assert not meso_objects
+
+
+def test_extract_meso_objects_groups_candidates_independently_for_different_cells():
+    """Candidates differing by cell_id are grouped and built into separate MesoObject instances."""
+
+    shear_groups = [
+        _make_shear_group(shear_group_id="sg_1", z=1000.0, range_=30_000.0),
+        _make_shear_group(radar_name="radar_2", shear_group_id="sg_2", z=5000.0, range_=35_000.0),
+        _make_shear_group(cell_id="cell_2",
+                          shear_group_id="sg_3",
+                          rotation_type=RotationType.ANTICYCLONIC,
+                          z=2000.0,
+                          range_=40_000.0),
+        _make_shear_group(radar_name="radar_2",
+                          cell_id="cell_2",
+                          shear_group_id="sg_4",
+                          rotation_type=RotationType.ANTICYCLONIC,
+                          z=7000.0,
+                          range_=42_000.0),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    detection_settings = _make_detection_settings()
+    object_settings = _make_object_settings()
+
+    meso_objects = extract_meso_objects(pool, detection_settings, object_settings)
+
+    assert len(meso_objects) == 2
+    cell_ids = {meso_object.cell_id for meso_object in meso_objects}
+    assert cell_ids == {"cell_1", "cell_2"}
