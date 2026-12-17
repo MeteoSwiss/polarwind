@@ -1,0 +1,58 @@
+polarwind.meso.shear_group
+==========================
+
+.. py:module:: polarwind.meso.shear_group
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   polarwind.meso.shear_group.logger
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   polarwind.meso.shear_group.calculate_pattern_vector_mask
+   polarwind.meso.shear_group.calculate_shear_groups
+
+
+Module Contents
+---------------
+
+.. py:data:: logger
+
+.. py:function:: calculate_pattern_vector_mask(azimuthal_shear: polarwind.data.sweep.SweepSector, rotation_type: polarwind.data.rotation.RotationType, settings: polarwind.config.meso.PatternVectorSettings) -> xarray.DataArray
+
+   Build a mask selecting regions of high azimuthal shear consistent with the given rotation type.
+
+   :param azimuthal_shear: Sweep sector containing the azimuthal shear field.
+   :param rotation_type: Rotation type to select for (cyclonic or anticyclonic).
+   :param settings: Settings controlling the shear threshold and minimum region size.
+   :return: Boolean mask with the same shape as `azimuthal_shear`, true where a valid pattern vector region is found.
+
+
+.. py:function:: calculate_shear_groups(dealiased_velocity: polarwind.data.sweep.SweepSector, pattern_vector_mask: xarray.DataArray, shear_group_settings: polarwind.config.meso.ShearGroupSettings, rotation_type: polarwind.data.rotation.RotationType) -> list[polarwind.data.shear_group.ShearGroup]
+
+   Build the list of shear groups found within a pattern vector mask.
+
+   :param dealiased_velocity: Sweep sector containing the dealiased velocity field.
+   :param pattern_vector_mask: Boolean mask selecting candidate pattern vector regions.
+   :param shear_group_settings: Settings used to compute and filter shear groups.
+   :param rotation_type: Rotation type associated with the mask (cyclonic or anticyclonic).
+   :return: The list of shear groups that pass the configured thresholds.
+
+

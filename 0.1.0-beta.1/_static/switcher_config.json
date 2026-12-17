@@ -1,0 +1,12 @@
+[
+  {
+    "name": "dev (unstable)",
+    "version": "dev",
+    "url": "/polarwind/"
+  },
+  {
+    "name": "0.1.0-beta.1 (pre-release)",
+    "version": "0.1.0-beta.1",
+    "url": "/polarwind/0.1.0-beta.1/"
+  }
+]

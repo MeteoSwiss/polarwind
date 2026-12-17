@@ -1,0 +1,285 @@
+polarwind.data.shear_group
+==========================
+
+.. py:module:: polarwind.data.shear_group
+
+.. autoapi-nested-parse::
+
+   Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS
+
+   Distributed under the terms of the BSD 3-Clause License.
+
+   SPDX-License-Identifier: BSD-3-Clause
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   polarwind.data.shear_group.ShearGroupGeometry
+   polarwind.data.shear_group.ShearGroupMetadata
+   polarwind.data.shear_group.ShearGroupThreshold
+   polarwind.data.shear_group.ShearGroup
+   polarwind.data.shear_group.ShearGroupEssentials
+   polarwind.data.shear_group.ShearGroupPool
+
+
+Module Contents
+---------------
+
+.. py:class:: ShearGroupGeometry
+
+   Describe the spatial geometry of a shear group.
+
+
+   .. py:attribute:: x
+      :type:  float
+
+      Cartesian x-coordinate of the shear group centre [m].
+
+
+   .. py:attribute:: y
+      :type:  float
+
+      Cartesian y-coordinate of the shear group centre [m].
+
+
+   .. py:attribute:: z
+      :type:  float
+
+      Vertical coordinate of the shear group centre [m].
+
+
+   .. py:attribute:: range
+      :type:  float
+
+      Distance from the radar to the shear group [m].
+
+
+   .. py:attribute:: azimuth
+      :type:  float
+
+      Azimuth angle of the shear group [degrees].
+
+
+   .. py:attribute:: area
+      :type:  float
+
+      Area occupied by the shear group [m²].
+
+
+   .. py:attribute:: range_azimuth_span_ratio
+      :type:  float
+
+      Ratio describing the shear group's radial and azimuthal spatial spans.
+
+
+   .. py:attribute:: pca_axis_ratio
+      :type:  float
+
+      Ratio between the principal-axis lengths derived from principal component analysis.
+
+
+   .. py:attribute:: rotation_diameter
+      :type:  float
+
+      Diameter characterizing the spatial extent of the rotation [m].
+
+
+.. py:class:: ShearGroupMetadata
+
+   Identify a shear group and describe its detection context.
+
+
+   .. py:attribute:: radar_name
+      :type:  str
+
+      Name or identifier of the radar that detected the shear group.
+
+
+   .. py:attribute:: elevation_id
+      :type:  int
+
+      Identifier of the radar elevation scan.
+
+
+   .. py:attribute:: cell_id
+      :type:  str
+
+      Identifier of the parent thunderstorm cell.
+
+
+   .. py:attribute:: shear_group_id
+      :type:  str
+
+      Identifier of the shear group within its detection context.
+
+
+   .. py:attribute:: rotation_type
+      :type:  polarwind.data.rotation.RotationType
+
+      Classification of the detected rotation.
+
+
+   .. py:attribute:: timestamp
+      :type:  datetime.datetime | None
+      :value: None
+
+
+      Timestamp associated with the detection, or ``None`` if unavailable.
+
+
+.. py:class:: ShearGroupThreshold
+
+   Store the thresholds applied to a shear-group detection.
+
+
+   .. py:attribute:: rotational_velocity
+      :type:  float
+
+      Rotational-velocity threshold [m/s].
+
+
+   .. py:attribute:: vorticity
+      :type:  float
+
+      Vorticity threshold [s⁻¹].
+
+
+.. py:class:: ShearGroup
+
+   Represent a shear-group detection with its metadata and properties.
+
+
+   .. py:attribute:: metadata
+      :type:  ShearGroupMetadata
+
+      Metadata identifying the detection and its context.
+
+
+   .. py:attribute:: rotational_velocity
+      :type:  float
+
+      Rotational velocity measured for the shear group [m/s].
+
+
+   .. py:attribute:: vorticity
+      :type:  float
+
+      Vorticity measured for the shear group [s⁻¹].
+
+
+   .. py:attribute:: rank
+      :type:  float
+
+      Rank assigned to the shear group.
+
+
+   .. py:attribute:: threshold
+      :type:  ShearGroupThreshold
+
+      Threshold values used to evaluate the detection.
+
+
+   .. py:attribute:: geometry
+      :type:  ShearGroupGeometry
+
+      Spatial properties of the detected shear group.
+
+
+.. py:class:: ShearGroupEssentials
+
+   Store the essential properties of a shear group for a mesocyclone object.
+
+   Metadata such as the timestamp, cell identifier, and rotation type may
+   be provided by the parent ``MesoObject`` instead.
+
+
+   .. py:attribute:: radar_name
+      :type:  str
+
+      Name or identifier of the radar that detected the shear group.
+
+
+   .. py:attribute:: elevation_id
+      :type:  str
+
+      Identifier of the radar elevation scan.
+
+
+   .. py:attribute:: shear_group_id
+      :type:  int
+
+      Identifier of the shear group.
+
+
+   .. py:attribute:: rotational_velocity
+      :type:  float
+
+      Rotational velocity measured for the shear group [m/s].
+
+
+   .. py:attribute:: vorticity
+      :type:  float
+
+      Vorticity measured for the shear group [s⁻¹].
+
+
+   .. py:attribute:: rank
+      :type:  float
+
+      Rank assigned to the shear group.
+
+
+   .. py:attribute:: threshold
+      :type:  ShearGroupThreshold
+
+      Threshold values used to evaluate the detection.
+
+
+   .. py:attribute:: geometry
+      :type:  ShearGroupGeometry
+
+      Spatial properties of the detected shear group.
+
+
+.. py:class:: ShearGroupPool
+
+   Collect shear-group detections from multiple radars and elevations.
+
+   The underlying DataFrame contains one row per shear group and is used
+   for subsequent grouping and processing into ``MesoObject`` instances.
+
+
+   .. py:attribute:: df
+      :type:  pandas.DataFrame
+
+      DataFrame containing one row per shear group and its associated properties.
+
+
+   .. py:method:: from_shear_groups(shear_groups: list[ShearGroup]) -> ShearGroupPool
+      :classmethod:
+
+
+      Create a pool from a list of shear-group detections.
+
+      Each shear group is converted into a DataFrame record containing its
+      metadata, geometry, measured properties, and detection thresholds.
+
+      :Parameters: **shear_groups** -- Shear-group detections to include in the pool.
+
+      :returns: A pool containing one DataFrame row per shear group.
+
+
+
+   .. py:method:: to_shear_group_essentials() -> list[ShearGroupEssentials]
+
+      Convert the pool's DataFrame rows to essential shear-group objects.
+
+      :returns: A list of ``ShearGroupEssentials`` instances reconstructed from
+                the DataFrame rows.
+
+
+

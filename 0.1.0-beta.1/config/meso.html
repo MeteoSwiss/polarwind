@@ -1,0 +1,1570 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Mesocyclone &#8212; PolarWind</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=ad244c0d"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'config/meso';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../_static/switcher_config.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0-beta.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Cell" href="cell.html" />
+    <link rel="prev" title="Radar" href="radar.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0-beta.1" />
+    <meta name="docbuild:last-update" content="17.12.2026"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/app-icon_meteoswiss_rounded_rgb.png" class="logo__image only-light" alt=""/>
+    <img src="../_static/app-icon_meteoswiss_rounded_rgb.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">PolarWind</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../readme.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Configuration
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../autoapi/index.html">
+    API Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../readme.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Configuration
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../autoapi/index.html">
+    API Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="radar.html">Radar</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Mesocyclone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cell.html">Cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Loading from YAML</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Configuration</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Mesocyclone</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-polarwind.config.meso">
+<span id="mesocyclone"></span><h1>Mesocyclone<a class="headerlink" href="#module-polarwind.config.meso" title="Link to this heading">#</a></h1>
+<p>Copyright (c) 2026 MeteoSwiss, contributors listed in AUTHORS</p>
+<p>Distributed under the terms of the BSD 3-Clause License.</p>
+<p>SPDX-License-Identifier: BSD-3-Clause</p>
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.AzimuthalShearSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AzimuthalShearSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#AzimuthalShearSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.AzimuthalShearSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for azimuthal-shear dealiasing correction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.AzimuthalShearSettings.correction_min_size_px" title="polarwind.config.meso.AzimuthalShearSettings.correction_min_size_px"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correction_min_size_px</span> <span class="pre">(int)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.AzimuthalShearSettings.correction_nyquist_multiple_threshold" title="polarwind.config.meso.AzimuthalShearSettings.correction_nyquist_multiple_threshold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">correction_nyquist_multiple_threshold</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.AzimuthalShearSettings.correction_min_size_px">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">correction_min_size_px</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#polarwind.config.meso.AzimuthalShearSettings.correction_min_size_px" title="Link to this definition">#</a></dt>
+<dd><p>Minimum size of an anomalous shear region to be corrected [pixels].</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.AzimuthalShearSettings.correction_nyquist_multiple_threshold">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">correction_nyquist_multiple_threshold</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#polarwind.config.meso.AzimuthalShearSettings.correction_nyquist_multiple_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Multiple of the Nyquist velocity used as threshold for azimuthal-shear dealiasing correction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1.0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.CellMaskSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">CellMaskSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#CellMaskSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.CellMaskSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for generating and applying cell masks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.CellMaskSettings.cartesian_mask_dilation_px" title="polarwind.config.meso.CellMaskSettings.cartesian_mask_dilation_px"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cartesian_mask_dilation_px</span> <span class="pre">(int)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.CellMaskSettings.cartesian_resolution" title="polarwind.config.meso.CellMaskSettings.cartesian_resolution"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cartesian_resolution</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.CellMaskSettings.max_range" title="polarwind.config.meso.CellMaskSettings.max_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_range</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.CellMaskSettings.cartesian_mask_dilation_px">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cartesian_mask_dilation_px</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#polarwind.config.meso.CellMaskSettings.cartesian_mask_dilation_px" title="Link to this definition">#</a></dt>
+<dd><p>Dilation applied to the cell mask in Cartesian coordinates [pixels].</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.CellMaskSettings.cartesian_resolution">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cartesian_resolution</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000.0</span></em><a class="headerlink" href="#polarwind.config.meso.CellMaskSettings.cartesian_resolution" title="Link to this definition">#</a></dt>
+<dd><p>Resolution of the Cartesian cell mask [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.CellMaskSettings.max_range">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">max_range</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">140000.0</span></em><a class="headerlink" href="#polarwind.config.meso.CellMaskSettings.max_range" title="Link to this definition">#</a></dt>
+<dd><p>Maximum range for cell mask application [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.InnerNearFarThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">InnerNearFarThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#InnerNearFarThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.InnerNearFarThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.RangeThreshold" title="polarwind.config.meso.RangeThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">RangeThreshold</span></code></a></p>
+<p>Base class for a threshold defined at inner, near, and far ranges.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold.far" title="polarwind.config.meso.InnerNearFarThreshold.far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold.inner" title="polarwind.config.meso.InnerNearFarThreshold.inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold.near" title="polarwind.config.meso.InnerNearFarThreshold.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.InnerNearFarThreshold.far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"> <span class="pre">[Required]</span></em><a class="headerlink" href="#polarwind.config.meso.InnerNearFarThreshold.far" title="Link to this definition">#</a></dt>
+<dd><p>Threshold at far range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.InnerNearFarThreshold.inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"> <span class="pre">[Required]</span></em><a class="headerlink" href="#polarwind.config.meso.InnerNearFarThreshold.inner" title="Link to this definition">#</a></dt>
+<dd><p>Threshold at inner range</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.InnerNearFarThreshold.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"> <span class="pre">[Required]</span></em><a class="headerlink" href="#polarwind.config.meso.InnerNearFarThreshold.near" title="Link to this definition">#</a></dt>
+<dd><p>Threshold at near range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MesoConfig</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#MesoConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.MesoConfig" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Top-level configuration for mesocyclone detection and extraction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.azimuthal_shear_settings" title="polarwind.config.meso.MesoConfig.azimuthal_shear_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">azimuthal_shear_settings</span> <span class="pre">(polarwind.config.meso.AzimuthalShearSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.cell_mask_settings" title="polarwind.config.meso.MesoConfig.cell_mask_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cell_mask_settings</span> <span class="pre">(polarwind.config.meso.CellMaskSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.meso_detection_settings" title="polarwind.config.meso.MesoConfig.meso_detection_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">meso_detection_settings</span> <span class="pre">(polarwind.config.meso.MesoDetectionSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.meso_extraction_settings" title="polarwind.config.meso.MesoConfig.meso_extraction_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">meso_extraction_settings</span> <span class="pre">(polarwind.config.meso.MesoObjectSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.pattern_vector_settings" title="polarwind.config.meso.MesoConfig.pattern_vector_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pattern_vector_settings</span> <span class="pre">(polarwind.config.meso.PatternVectorSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.preproc_settings" title="polarwind.config.meso.MesoConfig.preproc_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">preproc_settings</span> <span class="pre">(polarwind.config.meso.PreprocSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoConfig.shear_group_settings" title="polarwind.config.meso.MesoConfig.shear_group_settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shear_group_settings</span> <span class="pre">(polarwind.config.meso.ShearGroupSettings)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.azimuthal_shear_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">azimuthal_shear_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.AzimuthalShearSettings" title="polarwind.config.meso.AzimuthalShearSettings"><span class="pre">AzimuthalShearSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.azimuthal_shear_settings" title="Link to this definition">#</a></dt>
+<dd><p>Azimuthal-shear dealiasing settings.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.cell_mask_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cell_mask_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.CellMaskSettings" title="polarwind.config.meso.CellMaskSettings"><span class="pre">CellMaskSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.cell_mask_settings" title="Link to this definition">#</a></dt>
+<dd><p>Settings for cell-mask generation and application.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.meso_detection_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">meso_detection_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.MesoDetectionSettings" title="polarwind.config.meso.MesoDetectionSettings"><span class="pre">MesoDetectionSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.meso_detection_settings" title="Link to this definition">#</a></dt>
+<dd><p>Mesocyclone detection settings.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.meso_extraction_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">meso_extraction_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.MesoObjectSettings" title="polarwind.config.meso.MesoObjectSettings"><span class="pre">MesoObjectSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.meso_extraction_settings" title="Link to this definition">#</a></dt>
+<dd><p>Mesocyclone-object extraction settings.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.pattern_vector_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pattern_vector_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.PatternVectorSettings" title="polarwind.config.meso.PatternVectorSettings"><span class="pre">PatternVectorSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.pattern_vector_settings" title="Link to this definition">#</a></dt>
+<dd><p>Pattern-vector detection settings.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.preproc_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">preproc_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.PreprocSettings" title="polarwind.config.meso.PreprocSettings"><span class="pre">PreprocSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.preproc_settings" title="Link to this definition">#</a></dt>
+<dd><p>Radar-data preprocessing settings.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoConfig.shear_group_settings">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">shear_group_settings</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.ShearGroupSettings" title="polarwind.config.meso.ShearGroupSettings"><span class="pre">ShearGroupSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoConfig.shear_group_settings" title="Link to this definition">#</a></dt>
+<dd><p>Shear-group detection and characterization settings.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoDetectionSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MesoDetectionSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#MesoDetectionSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.MesoDetectionSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for mesocyclone detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoDetectionSettings.second_radar_criterion" title="polarwind.config.meso.MesoDetectionSettings.second_radar_criterion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">second_radar_criterion</span> <span class="pre">(polarwind.config.meso.SecondRadarCriterion)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoDetectionSettings.vertical_size_threshold" title="polarwind.config.meso.MesoDetectionSettings.vertical_size_threshold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vertical_size_threshold</span> <span class="pre">(polarwind.config.meso.VerticalDepthThreshold)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoDetectionSettings.second_radar_criterion">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">second_radar_criterion</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.SecondRadarCriterion" title="polarwind.config.meso.SecondRadarCriterion"><span class="pre">SecondRadarCriterion</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoDetectionSettings.second_radar_criterion" title="Link to this definition">#</a></dt>
+<dd><p>Range-dependent second-radar confirmation criterion.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoDetectionSettings.vertical_size_threshold">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">vertical_size_threshold</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.VerticalDepthThreshold" title="polarwind.config.meso.VerticalDepthThreshold"><span class="pre">VerticalDepthThreshold</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoDetectionSettings.vertical_size_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Range-dependent vertical-depth threshold.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoObjectSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MesoObjectSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#MesoObjectSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.MesoObjectSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for mesocyclone-object property extraction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.MesoObjectSettings.shear_group_percentiles" title="polarwind.config.meso.MesoObjectSettings.shear_group_percentiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shear_group_percentiles</span> <span class="pre">(list[int])</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.MesoObjectSettings.shear_group_percentiles">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">shear_group_percentiles</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">FieldInfo</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">annotation</span></span><span class="o"><span class="pre">=</span></span><span class="pre">NoneType</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="p"><span class="pre">[</span></span><span class="pre">Ge</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">ge</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Le</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">le</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">100</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.MesoObjectSettings.shear_group_percentiles" title="Link to this definition">#</a></dt>
+<dd><p>Percentiles (whole numbers between 0 and 100) used to extract properties such as rotational velocity and vorticity from the shear-group pool.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">PatternVectorSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#PatternVectorSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.PatternVectorSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Configuration for pattern-vector identification.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorSettings.min_length" title="polarwind.config.meso.PatternVectorSettings.min_length"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min_length</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorSettings.min_length_px" title="polarwind.config.meso.PatternVectorSettings.min_length_px"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min_length_px</span> <span class="pre">(int)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorSettings.min_shear" title="polarwind.config.meso.PatternVectorSettings.min_shear"><code class="xref py py-obj docutils literal notranslate"><span class="pre">min_shear</span> <span class="pre">(polarwind.config.meso.PatternVectorShearThreshold)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorSettings.min_length">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">min_length</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000.0</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorSettings.min_length" title="Link to this definition">#</a></dt>
+<dd><p>Minimum pattern-vector length [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorSettings.min_length_px">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">min_length_px</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorSettings.min_length_px" title="Link to this definition">#</a></dt>
+<dd><p>Minimum pattern-vector length [pixels].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorSettings.min_shear">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">min_shear</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.PatternVectorShearThreshold" title="polarwind.config.meso.PatternVectorShearThreshold"><span class="pre">PatternVectorShearThreshold</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorSettings.min_shear" title="Link to this definition">#</a></dt>
+<dd><p>Range-dependent azimuthal-shear threshold for pattern-vector detection.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorShearThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">PatternVectorShearThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#PatternVectorShearThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.PatternVectorShearThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold" title="polarwind.config.meso.InnerNearFarThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">InnerNearFarThreshold</span></code></a></p>
+<p>Range-dependent azimuthal-shear threshold for pattern-vector identification.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorShearThreshold.far" title="polarwind.config.meso.PatternVectorShearThreshold.far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorShearThreshold.inner" title="polarwind.config.meso.PatternVectorShearThreshold.inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.PatternVectorShearThreshold.near" title="polarwind.config.meso.PatternVectorShearThreshold.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorShearThreshold.far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorShearThreshold.far" title="Link to this definition">#</a></dt>
+<dd><p>Azimuthal-shear threshold at far range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorShearThreshold.inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorShearThreshold.inner" title="Link to this definition">#</a></dt>
+<dd><p>Azimuthal-shear threshold at zero range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PatternVectorShearThreshold.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.003</span></em><a class="headerlink" href="#polarwind.config.meso.PatternVectorShearThreshold.near" title="Link to this definition">#</a></dt>
+<dd><p>Azimuthal-shear threshold at near range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.PreprocSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">PreprocSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#PreprocSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.PreprocSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for dealiased velocity data preprocessing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.PreprocSettings.convolution_kernel_size_px" title="polarwind.config.meso.PreprocSettings.convolution_kernel_size_px"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convolution_kernel_size_px</span> <span class="pre">(int)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.PreprocSettings.convolution_upper_range" title="polarwind.config.meso.PreprocSettings.convolution_upper_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convolution_upper_range</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PreprocSettings.convolution_kernel_size_px">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">convolution_kernel_size_px</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#polarwind.config.meso.PreprocSettings.convolution_kernel_size_px" title="Link to this definition">#</a></dt>
+<dd><p>Size of the smoothing convolution kernel [pixels].</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.PreprocSettings.convolution_upper_range">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">convolution_upper_range</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20500.0</span></em><a class="headerlink" href="#polarwind.config.meso.PreprocSettings.convolution_upper_range" title="Link to this definition">#</a></dt>
+<dd><p>Upper range below which smoothing convolution is applied [m].</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.RangeThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">RangeThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#RangeThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.RangeThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Base class to define inner, near and far range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.range_far" title="polarwind.config.meso.RangeThreshold.range_far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.range_inner" title="polarwind.config.meso.RangeThreshold.range_inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.range_near" title="polarwind.config.meso.RangeThreshold.range_near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a> » <code class="xref py py-obj docutils literal notranslate"><span class="pre">all</span> <span class="pre">fields</span></code></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.RangeThreshold.range_far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100000.0</span></em><a class="headerlink" href="#polarwind.config.meso.RangeThreshold.range_far" title="Link to this definition">#</a></dt>
+<dd><p>Range at which the far-range threshold applies [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.RangeThreshold.range_inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#polarwind.config.meso.RangeThreshold.range_inner" title="Link to this definition">#</a></dt>
+<dd><p>Range at which the inner-range threshold applies [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.RangeThreshold.range_near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20000.0</span></em><a class="headerlink" href="#polarwind.config.meso.RangeThreshold.range_near" title="Link to this definition">#</a></dt>
+<dd><p>Range at which the near-range threshold applies [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gt</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method pydantic_validator">
+<dt class="sig sig-object py" id="polarwind.config.meso.RangeThreshold.validate_ranges">
+<em class="property"><span class="pre">validator</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">validate_ranges</span></span><em class="autodoc_pydantic_validator_arrow property">&#160; <span class="pre">»</span>&#160; </em><em class="xref py py-obj"><span class="pre">all</span> <span class="pre">fields</span></em><a class="reference internal" href="../_modules/polarwind/config/meso.html#RangeThreshold.validate_ranges"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.SecondRadarCriterion">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SecondRadarCriterion</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#SecondRadarCriterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.SecondRadarCriterion" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.RangeThreshold" title="polarwind.config.meso.RangeThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">RangeThreshold</span></code></a></p>
+<p>Criterion for requiring confirmation from a second radar.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.SecondRadarCriterion.near" title="polarwind.config.meso.SecondRadarCriterion.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(bool)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.SecondRadarCriterion.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#polarwind.config.meso.SecondRadarCriterion.near" title="Link to this definition">#</a></dt>
+<dd><p>Whether a second radar detection is required for mesocyclone candidates within the near range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Validated by<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupRotationalVelocityThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ShearGroupRotationalVelocityThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#ShearGroupRotationalVelocityThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold" title="polarwind.config.meso.InnerNearFarThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">InnerNearFarThreshold</span></code></a></p>
+<p>Range-dependent rotational-velocity threshold for shear-group detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.far" title="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.inner" title="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.near" title="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.far" title="Link to this definition">#</a></dt>
+<dd><p>Rotational-velocity threshold at far range [m/s].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.inner" title="Link to this definition">#</a></dt>
+<dd><p>Rotational-velocity threshold at zero range [m/s].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupRotationalVelocityThreshold.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.near" title="Link to this definition">#</a></dt>
+<dd><p>Rotational-velocity threshold at near range [m/s].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ShearGroupSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#ShearGroupSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.ShearGroupSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Settings for identifying and characterizing shear groups.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSettings.area" title="polarwind.config.meso.ShearGroupSettings.area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">area</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSettings.rotational_velocity" title="polarwind.config.meso.ShearGroupSettings.rotational_velocity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotational_velocity</span> <span class="pre">(polarwind.config.meso.ShearGroupRotationalVelocityThreshold)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSettings.size" title="polarwind.config.meso.ShearGroupSettings.size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">size</span> <span class="pre">(polarwind.config.meso.ShearGroupSizeSettings)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSettings.vorticity" title="polarwind.config.meso.ShearGroupSettings.vorticity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vorticity</span> <span class="pre">(polarwind.config.meso.ShearGroupVorticityThreshold)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSettings.area">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">area</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSettings.area" title="Link to this definition">#</a></dt>
+<dd><p>Shear-group area threshold.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSettings.rotational_velocity">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rotational_velocity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold" title="polarwind.config.meso.ShearGroupRotationalVelocityThreshold"><span class="pre">ShearGroupRotationalVelocityThreshold</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSettings.rotational_velocity" title="Link to this definition">#</a></dt>
+<dd><p>Range-dependent rotational-velocity thresholds.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSettings.size">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">size</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings" title="polarwind.config.meso.ShearGroupSizeSettings"><span class="pre">ShearGroupSizeSettings</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSettings.size" title="Link to this definition">#</a></dt>
+<dd><p>Shear-group size constraints.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSettings.vorticity">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">vorticity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#polarwind.config.meso.ShearGroupVorticityThreshold" title="polarwind.config.meso.ShearGroupVorticityThreshold"><span class="pre">ShearGroupVorticityThreshold</span></a></em><em class="property"> <span class="pre">[Optional]</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSettings.vorticity" title="Link to this definition">#</a></dt>
+<dd><p>Range-dependent vorticity thresholds.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ShearGroupSizeSettings</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#ShearGroupSizeSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrictModel</span></code></p>
+<p>Configuration for shear-group size thresholds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max" title="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_ratio_max</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min" title="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_ratio_min</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion" title="polarwind.config.meso.ShearGroupSizeSettings.pca_criterion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pca_criterion</span> <span class="pre">(bool)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max" title="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotation_diameter_max</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min" title="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotation_diameter_min</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">length_ratio_max</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max" title="Link to this definition">#</a></dt>
+<dd><p>Maximum length ratio (range/azimuth and/or pca axes ratio) for shear-group detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">length_ratio_min</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.3333333333333333</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min" title="Link to this definition">#</a></dt>
+<dd><p>Minimum length ratio (range/azimuth and/or pca axes ratio) for shear-group detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+<li><p><strong>le</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.pca_criterion">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pca_criterion</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion" title="Link to this definition">#</a></dt>
+<dd><p>Whether to also require the PCA axis ratio to be at most length_ratio_max.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rotation_diameter_max</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10000.0</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max" title="Link to this definition">#</a></dt>
+<dd><p>Maximum rotation diameter for shear-group detection [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rotation_diameter_min</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000.0</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min" title="Link to this definition">#</a></dt>
+<dd><p>Minimum rotation diameter for shear-group detection [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupVorticityThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ShearGroupVorticityThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#ShearGroupVorticityThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.ShearGroupVorticityThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold" title="polarwind.config.meso.InnerNearFarThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">InnerNearFarThreshold</span></code></a></p>
+<p>Range-dependent vorticity threshold for shear-group detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupVorticityThreshold.far" title="polarwind.config.meso.ShearGroupVorticityThreshold.far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupVorticityThreshold.inner" title="polarwind.config.meso.ShearGroupVorticityThreshold.inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupVorticityThreshold.near" title="polarwind.config.meso.ShearGroupVorticityThreshold.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupVorticityThreshold.far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.006</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupVorticityThreshold.far" title="Link to this definition">#</a></dt>
+<dd><p>Vorticity threshold at far range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupVorticityThreshold.inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.006</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupVorticityThreshold.inner" title="Link to this definition">#</a></dt>
+<dd><p>Vorticity threshold at inner range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupVorticityThreshold.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupVorticityThreshold.near" title="Link to this definition">#</a></dt>
+<dd><p>Vorticity threshold at near range [s⁻¹].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class pydantic_model">
+<dt class="sig sig-object py" id="polarwind.config.meso.VerticalDepthThreshold">
+<em class="property"><span class="pre">pydantic</span> <span class="pre">model</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">VerticalDepthThreshold</span></span><a class="reference internal" href="../_modules/polarwind/config/meso.html#VerticalDepthThreshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.config.meso.VerticalDepthThreshold" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polarwind.config.meso.InnerNearFarThreshold" title="polarwind.config.meso.InnerNearFarThreshold"><code class="xref py py-class docutils literal notranslate"><span class="pre">InnerNearFarThreshold</span></code></a></p>
+<p>Range-dependent vertical-depth threshold for mesocyclone extraction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Config<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>extra</strong>: <em>str = forbid</em></p></li>
+</ul>
+</dd>
+<dt class="field-even">Fields<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.VerticalDepthThreshold.far" title="polarwind.config.meso.VerticalDepthThreshold.far"><code class="xref py py-obj docutils literal notranslate"><span class="pre">far</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.VerticalDepthThreshold.inner" title="polarwind.config.meso.VerticalDepthThreshold.inner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner</span> <span class="pre">(float)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.VerticalDepthThreshold.near" title="polarwind.config.meso.VerticalDepthThreshold.near"><code class="xref py py-obj docutils literal notranslate"><span class="pre">near</span> <span class="pre">(float)</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-odd">Validators<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
+</dl>
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.VerticalDepthThreshold.far">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">far</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></em><a class="headerlink" href="#polarwind.config.meso.VerticalDepthThreshold.far" title="Link to this definition">#</a></dt>
+<dd><p>Vertical-depth threshold at far range [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.VerticalDepthThreshold.inner">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inner</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#polarwind.config.meso.VerticalDepthThreshold.inner" title="Link to this definition">#</a></dt>
+<dd><p>Vertical-depth threshold at inner range [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.VerticalDepthThreshold.near">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">near</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3000</span></em><a class="headerlink" href="#polarwind.config.meso.VerticalDepthThreshold.near" title="Link to this definition">#</a></dt>
+<dd><p>Vertical-depth threshold at near range [m].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Validated by<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#polarwind.config.meso.RangeThreshold.validate_ranges" title="polarwind.config.meso.RangeThreshold.validate_ranges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ranges</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="radar.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Radar</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cell.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Cell</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.AzimuthalShearSettings"><code class="docutils literal notranslate"><span class="pre">AzimuthalShearSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.AzimuthalShearSettings.correction_min_size_px"><code class="docutils literal notranslate"><span class="pre">AzimuthalShearSettings.correction_min_size_px</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.AzimuthalShearSettings.correction_nyquist_multiple_threshold"><code class="docutils literal notranslate"><span class="pre">AzimuthalShearSettings.correction_nyquist_multiple_threshold</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.CellMaskSettings"><code class="docutils literal notranslate"><span class="pre">CellMaskSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.CellMaskSettings.cartesian_mask_dilation_px"><code class="docutils literal notranslate"><span class="pre">CellMaskSettings.cartesian_mask_dilation_px</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.CellMaskSettings.cartesian_resolution"><code class="docutils literal notranslate"><span class="pre">CellMaskSettings.cartesian_resolution</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.CellMaskSettings.max_range"><code class="docutils literal notranslate"><span class="pre">CellMaskSettings.max_range</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.InnerNearFarThreshold"><code class="docutils literal notranslate"><span class="pre">InnerNearFarThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.InnerNearFarThreshold.far"><code class="docutils literal notranslate"><span class="pre">InnerNearFarThreshold.far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.InnerNearFarThreshold.inner"><code class="docutils literal notranslate"><span class="pre">InnerNearFarThreshold.inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.InnerNearFarThreshold.near"><code class="docutils literal notranslate"><span class="pre">InnerNearFarThreshold.near</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig"><code class="docutils literal notranslate"><span class="pre">MesoConfig</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.azimuthal_shear_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.azimuthal_shear_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.cell_mask_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.cell_mask_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.meso_detection_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.meso_detection_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.meso_extraction_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.meso_extraction_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.pattern_vector_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.pattern_vector_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.preproc_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.preproc_settings</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoConfig.shear_group_settings"><code class="docutils literal notranslate"><span class="pre">MesoConfig.shear_group_settings</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoDetectionSettings"><code class="docutils literal notranslate"><span class="pre">MesoDetectionSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoDetectionSettings.second_radar_criterion"><code class="docutils literal notranslate"><span class="pre">MesoDetectionSettings.second_radar_criterion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoDetectionSettings.vertical_size_threshold"><code class="docutils literal notranslate"><span class="pre">MesoDetectionSettings.vertical_size_threshold</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoObjectSettings"><code class="docutils literal notranslate"><span class="pre">MesoObjectSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.MesoObjectSettings.shear_group_percentiles"><code class="docutils literal notranslate"><span class="pre">MesoObjectSettings.shear_group_percentiles</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorSettings"><code class="docutils literal notranslate"><span class="pre">PatternVectorSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorSettings.min_length"><code class="docutils literal notranslate"><span class="pre">PatternVectorSettings.min_length</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorSettings.min_length_px"><code class="docutils literal notranslate"><span class="pre">PatternVectorSettings.min_length_px</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorSettings.min_shear"><code class="docutils literal notranslate"><span class="pre">PatternVectorSettings.min_shear</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorShearThreshold"><code class="docutils literal notranslate"><span class="pre">PatternVectorShearThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorShearThreshold.far"><code class="docutils literal notranslate"><span class="pre">PatternVectorShearThreshold.far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorShearThreshold.inner"><code class="docutils literal notranslate"><span class="pre">PatternVectorShearThreshold.inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PatternVectorShearThreshold.near"><code class="docutils literal notranslate"><span class="pre">PatternVectorShearThreshold.near</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PreprocSettings"><code class="docutils literal notranslate"><span class="pre">PreprocSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PreprocSettings.convolution_kernel_size_px"><code class="docutils literal notranslate"><span class="pre">PreprocSettings.convolution_kernel_size_px</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.PreprocSettings.convolution_upper_range"><code class="docutils literal notranslate"><span class="pre">PreprocSettings.convolution_upper_range</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.RangeThreshold"><code class="docutils literal notranslate"><span class="pre">RangeThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.RangeThreshold.range_far"><code class="docutils literal notranslate"><span class="pre">RangeThreshold.range_far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.RangeThreshold.range_inner"><code class="docutils literal notranslate"><span class="pre">RangeThreshold.range_inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.RangeThreshold.range_near"><code class="docutils literal notranslate"><span class="pre">RangeThreshold.range_near</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.RangeThreshold.validate_ranges"><code class="docutils literal notranslate"><span class="pre">RangeThreshold.validate_ranges</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.SecondRadarCriterion"><code class="docutils literal notranslate"><span class="pre">SecondRadarCriterion</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.SecondRadarCriterion.near"><code class="docutils literal notranslate"><span class="pre">SecondRadarCriterion.near</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold"><code class="docutils literal notranslate"><span class="pre">ShearGroupRotationalVelocityThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.far"><code class="docutils literal notranslate"><span class="pre">ShearGroupRotationalVelocityThreshold.far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.inner"><code class="docutils literal notranslate"><span class="pre">ShearGroupRotationalVelocityThreshold.inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupRotationalVelocityThreshold.near"><code class="docutils literal notranslate"><span class="pre">ShearGroupRotationalVelocityThreshold.near</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSettings"><code class="docutils literal notranslate"><span class="pre">ShearGroupSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSettings.area"><code class="docutils literal notranslate"><span class="pre">ShearGroupSettings.area</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSettings.rotational_velocity"><code class="docutils literal notranslate"><span class="pre">ShearGroupSettings.rotational_velocity</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSettings.size"><code class="docutils literal notranslate"><span class="pre">ShearGroupSettings.size</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSettings.vorticity"><code class="docutils literal notranslate"><span class="pre">ShearGroupSettings.vorticity</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.length_ratio_max</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.length_ratio_min</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.pca_criterion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.rotation_diameter_max</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.rotation_diameter_min</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupVorticityThreshold"><code class="docutils literal notranslate"><span class="pre">ShearGroupVorticityThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupVorticityThreshold.far"><code class="docutils literal notranslate"><span class="pre">ShearGroupVorticityThreshold.far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupVorticityThreshold.inner"><code class="docutils literal notranslate"><span class="pre">ShearGroupVorticityThreshold.inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupVorticityThreshold.near"><code class="docutils literal notranslate"><span class="pre">ShearGroupVorticityThreshold.near</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.VerticalDepthThreshold"><code class="docutils literal notranslate"><span class="pre">VerticalDepthThreshold</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.VerticalDepthThreshold.far"><code class="docutils literal notranslate"><span class="pre">VerticalDepthThreshold.far</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.VerticalDepthThreshold.inner"><code class="docutils literal notranslate"><span class="pre">VerticalDepthThreshold.inner</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.VerticalDepthThreshold.near"><code class="docutils literal notranslate"><span class="pre">VerticalDepthThreshold.near</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item"><!-- This will display the version of the docs -->
+PolarWind, version: 0.1.0-beta.1-2cf7fdd</div>
+      
+        <div class="footer-item"><p class="last-updated">
+  Last updated on 17.12.2026.
+  <br/>
+</p></div>
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, MeteoSwiss.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
