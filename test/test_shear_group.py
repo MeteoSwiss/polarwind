@@ -179,6 +179,7 @@ _SHEAR_GROUP_SETTINGS_DEFAULTS = {
     "rotation_diameter_max": 1e9,
     "length_ratio_min": 0.0,
     "length_ratio_max": 1e9,
+    "pca_criterion": False,
     "range_inner": 0.0,
     "range_near": 20_000.0,
     "range_far": 100_000.0,
@@ -203,7 +204,8 @@ def _make_shear_group_settings(**overrides) -> ShearGroupSettings:
         size=ShearGroupSizeSettings(rotation_diameter_min=p["rotation_diameter_min"],
                                     rotation_diameter_max=p["rotation_diameter_max"],
                                     length_ratio_min=p["length_ratio_min"],
-                                    length_ratio_max=p["length_ratio_max"]),
+                                    length_ratio_max=p["length_ratio_max"],
+                                    pca_criterion=p["pca_criterion"]),
     )
 
 
@@ -457,24 +459,27 @@ _AXIS_RATIO_SHAPES = {
 
 
 @pytest.mark.parametrize(
-    "shape, length_ratio_min, length_ratio_max, selected",
+    "shape, length_ratio_min, length_ratio_max, pca_criterion, selected",
     [
-        pytest.param("shape_1", 0.574, 3.0, False, id="length_ratio_min_too_large_for_span_ratio"),
-        pytest.param("shape_1", 0.572, 3.0, True, id="length_ratio_min_small_enough"),
-        pytest.param("shape_2", 0.3, 3.627, False, id="length_ratio_max_too_small_for_pca_axis_ratio"),
-        pytest.param("shape_2", 0.3, 3.629, True, id="length_ratio_max_large_enough"),
-        pytest.param("shape_3", 0.3, 3.01, False, id="length_ratio_max_too_small_for_range_azimuth_span_ratio"),
-        pytest.param("shape_3", 0.3, 3.02, True, id="length_ratio_max_large_enough"),
+        pytest.param("shape_1", 0.574, 3.0, True, False, id="length_ratio_min_too_large_for_span_ratio"),
+        pytest.param("shape_1", 0.572, 3.0, False, True, id="length_ratio_min_small_enough"),
+        pytest.param("shape_2", 0.3, 3.627, True, False, id="length_ratio_max_too_small_for_pca_axis_ratio"),
+        pytest.param("shape_2", 0.3, 3.627, False, True, id="pca_criterion_disabled"),
+        pytest.param("shape_2", 0.3, 3.629, True, True, id="length_ratio_max_large_enough"),
+        pytest.param("shape_3", 0.3, 3.01, True, False, id="length_ratio_max_too_small_for_range_azimuth_span_ratio"),
+        pytest.param("shape_3", 0.3, 3.02, True, True, id="length_ratio_max_large_enough"),
     ],
 )
 def test_calculate_shear_groups_correctly_implements_axis_span_and_pca_ratio_criterion(
-        shape: str, length_ratio_min: float, length_ratio_max: float, selected: bool):
+        shape: str, length_ratio_min: float, length_ratio_max: float, pca_criterion: bool, selected: bool):
     """A region with an axis ratio below/above the configured minimum is rejected/accepted."""
 
     ranges, data, mask_data = _AXIS_RATIO_SHAPES[shape]
     sector = _make_sector(azimuths=[0.0, 1.0, 2.0], ranges=ranges, data=data)
     mask = _make_mask(sector, mask_data)
-    settings = _make_shear_group_settings(length_ratio_min=length_ratio_min, length_ratio_max=length_ratio_max)
+    settings = _make_shear_group_settings(length_ratio_min=length_ratio_min,
+                                          length_ratio_max=length_ratio_max,
+                                          pca_criterion=pca_criterion)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
 

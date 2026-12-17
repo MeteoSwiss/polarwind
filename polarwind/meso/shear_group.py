@@ -258,7 +258,7 @@ def _shear_group_passes_thresholds(shear_group: ShearGroup, shear_group_settings
     if not (size_settings.length_ratio_min <= shear_group.geometry.range_azimuth_span_ratio <=
             size_settings.length_ratio_max):
         return False
-    if not shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max:
+    if size_settings.pca_criterion and not shear_group.geometry.pca_axis_ratio <= size_settings.length_ratio_max:
         return False
     if not (size_settings.rotation_diameter_min <= shear_group.geometry.rotation_diameter <=
             size_settings.rotation_diameter_max):

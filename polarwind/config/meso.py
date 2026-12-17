@@ -213,6 +213,11 @@ class ShearGroupSizeSettings(BaseModel):
         description="Maximum length ratio (range/azimuth and/or pca axes ratio) for shear-group detection.",
     )
 
+    pca_criterion: bool = Field(
+        default=False,
+        description="Whether to also require the PCA axis ratio to be at most length_ratio_max.",
+    )
+
 
 class ShearGroupSettings(BaseModel):
     """Settings for identifying and characterizing shear groups."""
