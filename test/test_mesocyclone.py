@@ -29,7 +29,6 @@ from polarwind.meso.mesocyclone import extract_meso_objects
 
 TIMESTAMP = datetime(2024, 5, 1, 12, 0, 0)
 
-
 _SHEAR_GROUP_DEFAULTS = {
     "radar_name": "radar_1",
     "elevation_id": 1,

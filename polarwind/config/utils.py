@@ -34,9 +34,7 @@ def _apply_resolution_defaults(data: dict) -> dict:
     for elevation in data.get("scan_strategy", []):
         if "resolution" not in elevation:
             if global_res is None:
-                raise ValueError(
-                    "Missing resolution: neither elevation nor polar_resolution defined"
-                )
+                raise ValueError("Missing resolution: neither elevation nor polar_resolution defined")
 
             elevation["resolution"] = copy.deepcopy(global_res)
 

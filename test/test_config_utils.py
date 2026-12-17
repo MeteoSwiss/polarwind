@@ -22,7 +22,10 @@ def test_apply_resolution_defaults_fills_in_missing_elevation_resolution():
     """An elevation without its own resolution inherits the global polar_resolution."""
 
     data = {
-        "polar_resolution": {"range": 500.0, "azimuth": 1.0},
+        "polar_resolution": {
+            "range": 500.0,
+            "azimuth": 1.0
+        },
         "scan_strategy": [_elevation(1)],
     }
 
@@ -35,8 +38,14 @@ def test_apply_resolution_defaults_preserves_elevation_specific_resolution():
     """An elevation with its own resolution is left untouched, even if a global one is defined."""
 
     data = {
-        "polar_resolution": {"range": 500.0, "azimuth": 1.0},
-        "scan_strategy": [_elevation(1, resolution={"range": 250.0, "azimuth": 0.5})],
+        "polar_resolution": {
+            "range": 500.0,
+            "azimuth": 1.0
+        },
+        "scan_strategy": [_elevation(1, resolution={
+            "range": 250.0,
+            "azimuth": 0.5
+        })],
     }
 
     result = _apply_resolution_defaults(data)
@@ -73,7 +82,8 @@ scan_strategy:
     elevation_deg: 0.0
     nyquist: 10.0
     range_max: 100000.0
-""", encoding="utf-8")
+""",
+                           encoding="utf-8")
 
     radar_config = load_radar_config(str(config_file))
 

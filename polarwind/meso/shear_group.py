@@ -21,7 +21,6 @@ from polarwind.data.rotation import RotationType
 from polarwind.transforms import sweep_to_cartesian, distance_on_sweep
 from polarwind.meso.utils import threshold_for_ranges
 
-
 logger = logging.getLogger(__name__)
 
 

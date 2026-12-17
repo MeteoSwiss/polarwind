@@ -66,10 +66,7 @@ class Elevation(BaseModel):
     @property
     def azimuth_nbins(self) -> int:
         """Number of azimuth bins in the scan."""
-        return int(
-            (self.azimuth_max_deg - self.azimuth_min_deg)
-            // self.resolution.azimuth
-        )
+        return int((self.azimuth_max_deg - self.azimuth_min_deg) // self.resolution.azimuth)
 
 
 class Radar(BaseModel):

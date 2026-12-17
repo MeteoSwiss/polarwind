@@ -40,8 +40,9 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
     """
 
     cell_masks = {
-        cell.id: make_cell_mask(cell, meso_config.cell_mask_settings.cartesian_resolution,
-                                meso_config.cell_mask_settings.cartesian_mask_dilation_px)
+        cell.id:
+        make_cell_mask(cell, meso_config.cell_mask_settings.cartesian_resolution,
+                       meso_config.cell_mask_settings.cartesian_mask_dilation_px)
         for cell in cells
     }
 
@@ -62,7 +63,7 @@ def detect_mesocyclones(dealiased_velocity_sweeps: Iterable[SweepDataInput], cel
 
     shear_group_pool = ShearGroupPool.from_shear_groups(shear_groups)
     meso_objects = extract_meso_objects(shear_group_pool, meso_config.meso_detection_settings,
-                                       meso_config.meso_extraction_settings)
+                                        meso_config.meso_extraction_settings)
     logger.debug("n_meso_objects=%d, processed in %0.3fs", len(meso_objects), total_elapsed_s)
 
     return meso_objects
@@ -115,7 +116,7 @@ def _detect_shear_groups_in_sector(dv_sector: SweepSector, meso_config: MesoConf
         pattern_vector_mask = calculate_pattern_vector_mask(azimuthal_shear, rotation_type,
                                                             meso_config.pattern_vector_settings)
         shear_groups += calculate_shear_groups(preprocessed_dv, pattern_vector_mask, meso_config.shear_group_settings,
-                                              rotation_type)
+                                               rotation_type)
 
     return shear_groups
 
@@ -182,7 +183,7 @@ def _build_meso_object(meso_object_shear_group_pool: ShearGroupPool,
 
     percentiles = meso_object_settings.shear_group_percentiles
     rotational_velocity_percentile, rotational_velocity_mean = _percentile_and_mean(_df.rotational_velocity,
-                                                                                   percentiles)
+                                                                                    percentiles)
     vorticity_percentile, vorticity_mean = _percentile_and_mean(_df.vorticity, percentiles)
     rank_percentile, rank_mean = _percentile_and_mean(_df['rank'], percentiles)
 

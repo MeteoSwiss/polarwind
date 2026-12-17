@@ -18,7 +18,7 @@ from polarwind.config.cell import CellPolygon
 from polarwind.config.radar import Radar
 from polarwind.data.sweep import SweepData, SweepSector
 from polarwind.transforms import (apply_sweep_mask, cartesian_to_sweep, cell_mask_to_sweep, distance_on_sweep,
-                                 make_cell_mask, sweep_to_cartesian)
+                                  make_cell_mask, sweep_to_cartesian)
 
 
 def _make_polygon(x: list[float], y: list[float], cell_id: str = "cell1") -> CellPolygon:

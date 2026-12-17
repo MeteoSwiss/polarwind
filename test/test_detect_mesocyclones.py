@@ -12,9 +12,9 @@ import numpy
 
 from polarwind.config.cell import CellPolygon
 from polarwind.config.meso import (CellMaskSettings, MesoConfig, MesoDetectionSettings, MesoObjectSettings,
-                                  PatternVectorSettings, PatternVectorShearThreshold, SecondRadarCriterion,
-                                  ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
-                                  ShearGroupVorticityThreshold, VerticalDepthThreshold)
+                                   PatternVectorSettings, PatternVectorShearThreshold, SecondRadarCriterion,
+                                   ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
+                                   ShearGroupVorticityThreshold, VerticalDepthThreshold)
 from polarwind.config.radar import Elevation, PolarResolution, Radar
 from polarwind.data.sweep import SweepDataInput
 from polarwind.meso.mesocyclone import detect_mesocyclones
@@ -69,18 +69,26 @@ def _make_permissive_meso_config() -> MesoConfig:
     than on tuning specific threshold values (those are covered by dedicated unit tests elsewhere)."""
 
     return MesoConfig(
-        cell_mask_settings=CellMaskSettings(cartesian_resolution=500.0, cartesian_mask_dilation_px=1,
+        cell_mask_settings=CellMaskSettings(cartesian_resolution=500.0,
+                                            cartesian_mask_dilation_px=1,
                                             max_range=50_000.0),
-        pattern_vector_settings=PatternVectorSettings(
-            min_shear=PatternVectorShearThreshold(inner=1e-9, near=1e-9, far=1e-9), min_length_px=3, min_length=0.0),
-        shear_group_settings=ShearGroupSettings(
-            rotational_velocity=ShearGroupRotationalVelocityThreshold(inner=1.0, near=1.0, far=1.0),
-            vorticity=ShearGroupVorticityThreshold(inner=1e-9, near=1e-9, far=1e-9),
-            size=ShearGroupSizeSettings(rotation_diameter_min=0.0, rotation_diameter_max=1e9, length_ratio_min=0.0,
-                                       length_ratio_max=1e9)),
-        meso_detection_settings=MesoDetectionSettings(
-            second_radar_criterion=SecondRadarCriterion(near=False),
-            vertical_size_threshold=VerticalDepthThreshold(inner=0.0, near=0.0, far=0.0)),
+        pattern_vector_settings=PatternVectorSettings(min_shear=PatternVectorShearThreshold(inner=1e-9,
+                                                                                            near=1e-9,
+                                                                                            far=1e-9),
+                                                      min_length_px=3,
+                                                      min_length=0.0),
+        shear_group_settings=ShearGroupSettings(rotational_velocity=ShearGroupRotationalVelocityThreshold(inner=1.0,
+                                                                                                          near=1.0,
+                                                                                                          far=1.0),
+                                                vorticity=ShearGroupVorticityThreshold(inner=1e-9, near=1e-9, far=1e-9),
+                                                size=ShearGroupSizeSettings(rotation_diameter_min=0.0,
+                                                                            rotation_diameter_max=1e9,
+                                                                            length_ratio_min=0.0,
+                                                                            length_ratio_max=1e9)),
+        meso_detection_settings=MesoDetectionSettings(second_radar_criterion=SecondRadarCriterion(near=False),
+                                                      vertical_size_threshold=VerticalDepthThreshold(inner=0.0,
+                                                                                                     near=0.0,
+                                                                                                     far=0.0)),
         meso_extraction_settings=MesoObjectSettings(shear_group_percentiles=[50]),
     )
 
@@ -154,7 +162,9 @@ def test_detect_mesocyclones_ignores_cells_with_no_overlapping_sweep_data():
     radar = Radar(name="R1", x=0.0, y=0.0, height=0.0)
     sweep = _make_rotation_sweep(radar, _make_elevation())
     cell = _make_cell()
-    unrelated_cell = CellPolygon(id="cellB", timestamp=TIMESTAMP, x=[40_000, 41_000, 41_000, 40_000],
+    unrelated_cell = CellPolygon(id="cellB",
+                                 timestamp=TIMESTAMP,
+                                 x=[40_000, 41_000, 41_000, 40_000],
                                  y=[40_000, 40_000, 41_000, 41_000])
 
     meso_objects = detect_mesocyclones([sweep], [cell, unrelated_cell], _make_permissive_meso_config())

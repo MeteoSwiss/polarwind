@@ -13,8 +13,8 @@ import pytest
 import xarray
 
 from polarwind.config.meso import (PatternVectorSettings, PatternVectorShearThreshold,
-                                  ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
-                                  ShearGroupVorticityThreshold)
+                                   ShearGroupRotationalVelocityThreshold, ShearGroupSettings, ShearGroupSizeSettings,
+                                   ShearGroupVorticityThreshold)
 from polarwind.data.rotation import RotationType
 from polarwind.data.shear_group import ShearGroup
 from polarwind.data.sweep import SweepSector

@@ -88,8 +88,7 @@ def wind_field(x: numpy.ndarray, y: numpy.ndarray) -> tuple[numpy.ndarray, numpy
     r = numpy.hypot(dx, dy)
 
     # Rankine profile: solid-body rotation inside the core, 1/r decay outside.
-    tangential_wind = numpy.where(r <= VORTEX_CORE_RADIUS,
-                                  VORTEX_MAX_TANGENTIAL_WIND * r / VORTEX_CORE_RADIUS,
+    tangential_wind = numpy.where(r <= VORTEX_CORE_RADIUS, VORTEX_MAX_TANGENTIAL_WIND * r / VORTEX_CORE_RADIUS,
                                   VORTEX_MAX_TANGENTIAL_WIND * VORTEX_CORE_RADIUS / numpy.maximum(r, 1.0))
 
     # Counter-clockwise tangential direction is (-dy, dx) / r.

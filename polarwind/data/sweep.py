@@ -141,10 +141,7 @@ class SweepSector:
 
         :return: Minimum azimuth boundary in degrees.
         """
-        return float(
-            self.array.coords["azimuth"].values.min()
-            - self.elevation.resolution.azimuth / 2
-        )
+        return float(self.array.coords["azimuth"].values.min() - self.elevation.resolution.azimuth / 2)
 
     @property
     def azimuth_max_deg(self) -> float:
@@ -154,10 +151,7 @@ class SweepSector:
 
         :return: Maximum azimuth boundary in degrees.
         """
-        return float(
-            self.array.coords["azimuth"].values.max()
-            + self.elevation.resolution.azimuth / 2
-        )
+        return float(self.array.coords["azimuth"].values.max() + self.elevation.resolution.azimuth / 2)
 
     @property
     def range_min(self) -> float:
@@ -167,10 +161,7 @@ class SweepSector:
 
         :return: Minimum range boundary in metres.
         """
-        return float(
-            self.array.coords["range"].values.min()
-            - self.elevation.resolution.range / 2
-        )
+        return float(self.array.coords["range"].values.min() - self.elevation.resolution.range / 2)
 
     @property
     def range_max(self) -> float:
@@ -180,10 +171,7 @@ class SweepSector:
 
         :return: Maximum range boundary in metres.
         """
-        return float(
-            self.array.coords["range"].values.max()
-            + self.elevation.resolution.range / 2
-        )
+        return float(self.array.coords["range"].values.max() + self.elevation.resolution.range / 2)
 
     def azimuthal_pixel_size(self) -> xarray.DataArray:
         """Calculate the physical pixel width in the azimuthal direction.
