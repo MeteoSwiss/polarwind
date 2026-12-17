@@ -7,10 +7,12 @@ SPDX-License-Identifier: BSD-3-Clause
 """
 from typing import Annotated, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
+
+from polarwind.config.base import StrictModel
 
 
-class CellMaskSettings(BaseModel):
+class CellMaskSettings(StrictModel):
     """Settings for generating and applying cell masks."""
 
     cartesian_resolution: float = Field(
@@ -31,7 +33,7 @@ class CellMaskSettings(BaseModel):
     )
 
 
-class PreprocSettings(BaseModel):
+class PreprocSettings(StrictModel):
     """Settings for dealiased velocity data preprocessing."""
 
     convolution_kernel_size_px: int = Field(
@@ -45,7 +47,7 @@ class PreprocSettings(BaseModel):
     )
 
 
-class AzimuthalShearSettings(BaseModel):
+class AzimuthalShearSettings(StrictModel):
     """Settings for azimuthal-shear dealiasing correction."""
 
     correction_nyquist_multiple_threshold: float = Field(
@@ -60,7 +62,7 @@ class AzimuthalShearSettings(BaseModel):
     )
 
 
-class RangeThreshold(BaseModel):
+class RangeThreshold(StrictModel):
     """Base class to define inner, near and far range."""
 
     range_inner: float = Field(
@@ -120,7 +122,7 @@ class PatternVectorShearThreshold(InnerNearFarThreshold):
     )
 
 
-class PatternVectorSettings(BaseModel):
+class PatternVectorSettings(StrictModel):
     """Configuration for pattern-vector identification."""
 
     min_shear: PatternVectorShearThreshold = Field(
@@ -185,7 +187,7 @@ class ShearGroupVorticityThreshold(InnerNearFarThreshold):
     )
 
 
-class ShearGroupSizeSettings(BaseModel):
+class ShearGroupSizeSettings(StrictModel):
     """Configuration for shear-group size thresholds."""
 
     rotation_diameter_min: float = Field(
@@ -219,7 +221,7 @@ class ShearGroupSizeSettings(BaseModel):
     )
 
 
-class ShearGroupSettings(BaseModel):
+class ShearGroupSettings(StrictModel):
     """Settings for identifying and characterizing shear groups."""
 
     area: float = Field(default=10, description="Shear-group area threshold.")
@@ -271,7 +273,7 @@ class SecondRadarCriterion(RangeThreshold):
     )
 
 
-class MesoDetectionSettings(BaseModel):
+class MesoDetectionSettings(StrictModel):
     """Settings for mesocyclone detection."""
 
     second_radar_criterion: SecondRadarCriterion = Field(
@@ -285,7 +287,7 @@ class MesoDetectionSettings(BaseModel):
     )
 
 
-class MesoObjectSettings(BaseModel):
+class MesoObjectSettings(StrictModel):
     """Settings for mesocyclone-object property extraction."""
 
     shear_group_percentiles: list[Annotated[int, Field(ge=0, le=100)]] = Field(
@@ -295,7 +297,7 @@ class MesoObjectSettings(BaseModel):
     )
 
 
-class MesoConfig(BaseModel):
+class MesoConfig(StrictModel):
     """Top-level configuration for mesocyclone detection and extraction."""
 
     cell_mask_settings: CellMaskSettings = Field(

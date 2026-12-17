@@ -23,7 +23,8 @@ Features
 - Extraction of mesocyclone objects from the shear groups of all radars and elevations,
   with vertical-depth and second-radar confirmation criteria.
 - Pydantic configuration models for the radar network, scan strategy, cells and detection
-  settings, loadable from YAML.
+  settings, loadable from YAML. Unknown or misspelled settings raise a validation error
+  instead of being silently ignored.
 - JSON export of the detected mesocyclones, and a parser that reads them back into a
   pandas DataFrame.
 - Toy example running the full detection on synthetic data

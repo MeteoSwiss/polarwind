@@ -9,28 +9,24 @@ SPDX-License-Identifier: BSD-3-Clause
 from typing import Optional, Self
 
 from pydantic import (
-    BaseModel,
-    ConfigDict,
     Field,
     computed_field,
     model_validator,
 )
 
+from polarwind.config.base import StrictModel
 
-class PolarResolution(BaseModel):
+
+class PolarResolution(StrictModel):
     """Spatial resolution of a polar radar grid."""
-
-    model_config = ConfigDict(extra="forbid")
 
     range: float = Field(gt=0, description="Range resolution [m].")
 
     azimuth: float = Field(gt=0, description="Azimuthal resolution [degrees].")
 
 
-class Elevation(BaseModel):
+class Elevation(StrictModel):
     """Configuration of a single radar elevation scan."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: int = Field(description="Identifier of the elevation scan.")
 
@@ -69,10 +65,8 @@ class Elevation(BaseModel):
         return int((self.azimuth_max_deg - self.azimuth_min_deg) // self.resolution.azimuth)
 
 
-class Radar(BaseModel):
+class Radar(StrictModel):
     """Configuration of a weather radar."""
-
-    model_config = ConfigDict(extra="forbid")
 
     name: str = Field(description="Radar name or identifier.")
 
@@ -83,10 +77,8 @@ class Radar(BaseModel):
     height: float = Field(description="Radar antenna height above the reference level [m].")
 
 
-class RadarConfig(BaseModel):
+class RadarConfig(StrictModel):
     """Configuration of radar resolution, network, and scan strategy."""
-
-    model_config = ConfigDict(extra="forbid")
 
     polar_resolution: Optional[PolarResolution] = Field(
         default=None,

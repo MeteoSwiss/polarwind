@@ -7,6 +7,7 @@ SPDX-License-Identifier: BSD-3-Clause
 """
 
 import pytest
+from pydantic import ValidationError
 
 from polarwind.config.utils import _apply_resolution_defaults, load_meso_config, load_radar_config
 
@@ -100,3 +101,21 @@ def test_load_meso_config_builds_with_defaults(tmp_path):
     meso_config = load_meso_config(str(config_file))
 
     assert meso_config.preproc_settings.convolution_kernel_size_px == 5
+
+
+@pytest.mark.parametrize(
+    "yaml_text",
+    [
+        pytest.param("preproc_settings:\n  convolution_kernal_size_px: 5\n", id="misspelled_nested_setting"),
+        pytest.param("shear_group_settings:\n  vorticity:\n    nearr: 0.02\n", id="misspelled_deeply_nested_setting"),
+        pytest.param("unknown_settings:\n  value: 1\n", id="unknown_top_level_section"),
+    ],
+)
+def test_load_meso_config_rejects_unknown_settings(tmp_path, yaml_text: str):
+    """An unknown or misspelled setting raises an error naming the key instead of being silently ignored."""
+
+    config_file = tmp_path / "meso.yaml"
+    config_file.write_text(yaml_text, encoding="utf-8")
+
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        load_meso_config(str(config_file))
