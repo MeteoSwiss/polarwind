@@ -1,0 +1,47 @@
+# Radar configuration of the toy example (examples/toy_detect_mesocyclones.py),
+# loaded with polarwind.config.utils.load_radar_config.
+# Two radars in local Cartesian coordinates [m] with five elevations each.
+
+radar_network:
+  - name: A
+    x: 0
+    y: 0
+    height: 500
+
+  - name: B
+    x: 60000
+    y: 0
+    height: 800
+
+
+# Applied to every elevation that does not define its own resolution.
+polar_resolution:
+  range: 500
+  azimuth: 1.0
+
+
+scan_strategy:
+  - id: 1
+    elevation_deg: 0.5
+    nyquist: 16.5
+    range_max: 120000
+
+  - id: 2
+    elevation_deg: 1.5
+    nyquist: 16.5
+    range_max: 120000
+
+  - id: 3
+    elevation_deg: 2.5
+    nyquist: 20.625
+    range_max: 120000
+
+  - id: 4
+    elevation_deg: 4.0
+    nyquist: 20.625
+    range_max: 100000
+
+  - id: 5
+    elevation_deg: 6.0
+    nyquist: 20.625
+    range_max: 100000

@@ -12,7 +12,8 @@ environmental wind) with five elevations each. Two thunderstorm cells are given:
 the vortex, the other only contains the environmental wind. The expected outcome is a single
 cyclonic mesocyclone, seen by both radars, in the first cell.
 
-The radar configuration is defined in this script; the mesocyclone settings are the library defaults.
+The radar configuration is defined in this script (the same configuration is available as YAML in
+config/radar_toy.yaml); the mesocyclone settings are the library defaults.
 The detected mesocyclones are logged and printed to stdout as JSON.
 
 With polarwind installed, copy this script and run::

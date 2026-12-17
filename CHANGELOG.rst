@@ -27,4 +27,5 @@ Features
 - JSON export of the detected mesocyclones, and a parser that reads them back into a
   pandas DataFrame.
 - Toy example running the full detection on synthetic data
-  (``examples/toy_detect_mesocyclones.py``).
+  (``examples/toy_detect_mesocyclones.py``), and example YAML configurations for the toy and
+  the MeteoSwiss radar networks and for the mesocyclone settings (``examples/config``).

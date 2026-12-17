@@ -1,11 +1,14 @@
+# Mesocyclone detection settings, loaded with polarwind.config.utils.load_meso_config.
+# Only the settings that differ from the library defaults need to be given; every setting
+# not listed here keeps its default value (see the Configuration > Mesocyclone docs page).
+
 preproc_settings:
   convolution_kernel_size_px: 3
   convolution_upper_range: 20500
 
 azimuthal_shear_settings:
-    correction_nyquist_fraction_threshold: 1.0
-    correction_min_size_px: 3
-
+  correction_nyquist_multiple_threshold: 1.0
+  correction_min_size_px: 3
 
 meso_detection_settings:
   second_radar_criterion:
