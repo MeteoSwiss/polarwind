@@ -108,6 +108,7 @@ def test_load_meso_config_builds_with_defaults(tmp_path):
     [
         pytest.param("preproc_settings:\n  convolution_kernal_size_px: 5\n", id="misspelled_nested_setting"),
         pytest.param("shear_group_settings:\n  vorticity:\n    nearr: 0.02\n", id="misspelled_deeply_nested_setting"),
+        pytest.param("output_settings:\n  include_shear_group: true\n", id="misspelled_output_setting"),
         pytest.param("unknown_settings:\n  value: 1\n", id="unknown_top_level_section"),
     ],
 )

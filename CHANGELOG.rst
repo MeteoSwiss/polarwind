@@ -26,7 +26,9 @@ Features
   settings, loadable from YAML. Unknown or misspelled settings raise a validation error
   instead of being silently ignored.
 - JSON export of the detected mesocyclones, and a parser that reads them back into a
-  pandas DataFrame.
+  pandas DataFrame. The individual shear groups of each mesocyclone are written only on
+  request, with ``output_settings.include_shear_groups`` (off by default), and parsed back
+  into one row per shear group with ``include_shear_groups=True``.
 - Toy example running the full detection on synthetic data
   (``examples/toy_detect_mesocyclones.py``), a template for real data that reads one sweep file
   at a time (``examples/real_data_detect_mesocyclones.py``), and example YAML configurations

@@ -161,7 +161,7 @@ def main() -> None:
             meso_object.geometry.x, meso_object.geometry.y, meso_object.geometry.vertical_depth,
             meso_object.rotational_velocity_mean)
 
-    print(meso_objects_to_json(meso_objects, indent=2))
+    print(meso_objects_to_json(meso_objects, meso_config.output_settings, indent=2))
 
 
 if __name__ == "__main__":

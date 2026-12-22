@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
+from polarwind.config.meso import MesoOutputSettings
 from polarwind.data.shear_group import ShearGroupEssentials
 from polarwind.data.rotation import RotationType
 
@@ -117,8 +118,17 @@ def _json_default(value: Any) -> Any:
     raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
 
+def _meso_object_to_dict(meso_object: MesoObject, output_settings: MesoOutputSettings) -> dict[str, Any]:
+    """Convert a meso object to a dictionary, dropping ``shear_groups`` unless requested."""
+    meso_dict = asdict(meso_object)
+    if not output_settings.include_shear_groups:
+        del meso_dict["shear_groups"]
+    return meso_dict
+
+
 def meso_objects_to_json(
     meso_objects: list[MesoObject],
+    output_settings: MesoOutputSettings | None = None,
     **json_kwargs: Any,
 ) -> str:
     """Serialize mesocyclone objects to a JSON string.
@@ -126,17 +136,21 @@ def meso_objects_to_json(
     Each ``MesoObject`` is converted to a dictionary using
     ``dataclasses.asdict``. Datetime values are serialized as ISO 8601
     strings, and ``RotationType`` members are serialized using their
-    associated string values.
+    associated string values. The ``shear_groups`` field is written only
+    if ``output_settings.include_shear_groups`` is enabled.
 
     :param meso_objects: Mesocyclone objects to serialize.
+    :param output_settings: Serialization settings, typically
+        ``MesoConfig.output_settings``. Defaults to ``MesoOutputSettings()``.
     :param json_kwargs: Additional keyword arguments passed to
         ``json.dumps``, such as ``indent`` or ``sort_keys``.
     :return: A JSON string representing the list of mesocyclone objects.
     :raises TypeError: If a value cannot be serialized by the JSON encoder
         or by ``_json_default``.
     """
+    output_settings = output_settings or MesoOutputSettings()
     return json.dumps(
-        [asdict(meso_object) for meso_object in meso_objects],
+        [_meso_object_to_dict(meso_object, output_settings) for meso_object in meso_objects],
         default=_json_default,
         **json_kwargs,
     )
