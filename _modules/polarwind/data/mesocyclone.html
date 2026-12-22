@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../../_static/documentation_options.js?v=4df227e6"></script>
+    <script src="../../../_static/documentation_options.js?v=15cb851a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/polarwind/data/mesocyclone';</script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="17.12.2026"/>
+    <meta name="docbuild:last-update" content="22.12.2026"/>
   </head>
   
   
@@ -410,6 +410,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">polarwind.config.meso</span><span class="w"> </span><span class="kn">import</span> <span class="n">MesoOutputSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">polarwind.data.shear_group</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShearGroupEssentials</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">polarwind.data.rotation</span><span class="w"> </span><span class="kn">import</span> <span class="n">RotationType</span>
 
@@ -521,10 +522,19 @@
     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Object of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is not JSON serializable"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_meso_object_to_dict</span><span class="p">(</span><span class="n">meso_object</span><span class="p">:</span> <span class="n">MesoObject</span><span class="p">,</span> <span class="n">output_settings</span><span class="p">:</span> <span class="n">MesoOutputSettings</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Convert a meso object to a dictionary, dropping ``shear_groups`` unless requested."""</span>
+    <span class="n">meso_dict</span> <span class="o">=</span> <span class="n">asdict</span><span class="p">(</span><span class="n">meso_object</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">output_settings</span><span class="o">.</span><span class="n">include_shear_groups</span><span class="p">:</span>
+        <span class="k">del</span> <span class="n">meso_dict</span><span class="p">[</span><span class="s2">"shear_groups"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">meso_dict</span>
+
+
 <div class="viewcode-block" id="meso_objects_to_json">
 <a class="viewcode-back" href="../../../autoapi/polarwind/data/mesocyclone/index.html#polarwind.data.mesocyclone.meso_objects_to_json">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">meso_objects_to_json</span><span class="p">(</span>
     <span class="n">meso_objects</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MesoObject</span><span class="p">],</span>
+    <span class="n">output_settings</span><span class="p">:</span> <span class="n">MesoOutputSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">json_kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialize mesocyclone objects to a JSON string.</span>
@@ -532,17 +542,21 @@
 <span class="sd">    Each ``MesoObject`` is converted to a dictionary using</span>
 <span class="sd">    ``dataclasses.asdict``. Datetime values are serialized as ISO 8601</span>
 <span class="sd">    strings, and ``RotationType`` members are serialized using their</span>
-<span class="sd">    associated string values.</span>
+<span class="sd">    associated string values. The ``shear_groups`` field is written only</span>
+<span class="sd">    if ``output_settings.include_shear_groups`` is enabled.</span>
 
 <span class="sd">    :param meso_objects: Mesocyclone objects to serialize.</span>
+<span class="sd">    :param output_settings: Serialization settings, typically</span>
+<span class="sd">        ``MesoConfig.output_settings``. Defaults to ``MesoOutputSettings()``.</span>
 <span class="sd">    :param json_kwargs: Additional keyword arguments passed to</span>
 <span class="sd">        ``json.dumps``, such as ``indent`` or ``sort_keys``.</span>
 <span class="sd">    :return: A JSON string representing the list of mesocyclone objects.</span>
 <span class="sd">    :raises TypeError: If a value cannot be serialized by the JSON encoder</span>
 <span class="sd">        or by ``_json_default``.</span>
 <span class="sd">    """</span>
+    <span class="n">output_settings</span> <span class="o">=</span> <span class="n">output_settings</span> <span class="ow">or</span> <span class="n">MesoOutputSettings</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
-        <span class="p">[</span><span class="n">asdict</span><span class="p">(</span><span class="n">meso_object</span><span class="p">)</span> <span class="k">for</span> <span class="n">meso_object</span> <span class="ow">in</span> <span class="n">meso_objects</span><span class="p">],</span>
+        <span class="p">[</span><span class="n">_meso_object_to_dict</span><span class="p">(</span><span class="n">meso_object</span><span class="p">,</span> <span class="n">output_settings</span><span class="p">)</span> <span class="k">for</span> <span class="n">meso_object</span> <span class="ow">in</span> <span class="n">meso_objects</span><span class="p">],</span>
         <span class="n">default</span><span class="o">=</span><span class="n">_json_default</span><span class="p">,</span>
         <span class="o">**</span><span class="n">json_kwargs</span><span class="p">,</span>
     <span class="p">)</span></div>
@@ -585,10 +599,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-2cf7fdd</div>
+PolarWind, version: dev-b59e732</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 17.12.2026.
+  Last updated on 22.12.2026.
   <br/>
 </p></div>
       

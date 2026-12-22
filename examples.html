@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="_static/documentation_options.js?v=4df227e6"></script>
+    <script src="_static/documentation_options.js?v=15cb851a"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'examples';</script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="17.12.2026"/>
+    <meta name="docbuild:last-update" content="22.12.2026"/>
   </head>
   
   
@@ -589,7 +589,7 @@ pipeline: replace <code class="docutils literal notranslate"><span class="pre">s
             <span class="n">meso_object</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">meso_object</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">meso_object</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">vertical_depth</span><span class="p">,</span>
             <span class="n">meso_object</span><span class="o">.</span><span class="n">rotational_velocity_mean</span><span class="p">)</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="n">meso_objects_to_json</span><span class="p">(</span><span class="n">meso_objects</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">meso_objects_to_json</span><span class="p">(</span><span class="n">meso_objects</span><span class="p">,</span> <span class="n">meso_config</span><span class="o">.</span><span class="n">output_settings</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
@@ -913,6 +913,10 @@ default values. The toy example uses the defaults, so it needs no mesocyclone fi
 <span class="nt">meso_extraction_settings</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Whole-number percentiles (0-100) at which shear-group properties are reported.</span>
 <span class="w">  </span><span class="nt">shear_group_percentiles</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">75</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">90</span><span class="p p-Indicator">]</span>
+
+<span class="nt">output_settings</span><span class="p">:</span>
+<span class="w">  </span><span class="c1"># Write the individual shear groups of each meso object to the JSON output (larger output).</span>
+<span class="w">  </span><span class="nt">include_shear_groups</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </pre></div>
 </div>
 </section>
@@ -999,10 +1003,10 @@ default values. The toy example uses the defaults, so it needs no mesocyclone fi
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-2cf7fdd</div>
+PolarWind, version: dev-b59e732</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 17.12.2026.
+  Last updated on 22.12.2026.
   <br/>
 </p></div>
       

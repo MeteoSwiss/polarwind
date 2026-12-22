@@ -24,7 +24,7 @@ Functions
 Module Contents
 ---------------
 
-.. py:function:: meso_objects_from_json(source: str | pathlib.Path, include_shear_groups: bool = True) -> pandas.DataFrame
+.. py:function:: meso_objects_from_json(source: str | pathlib.Path, include_shear_groups: bool = False) -> pandas.DataFrame
 
    Parse a meso-objects JSON file (or JSON string) into a flat DataFrame.
 
@@ -32,5 +32,8 @@ Module Contents
    parent meso-object and shear-group fields flattened and prefixed with ``meso_`` and
    ``shear_group_`` respectively. If False, the ``shear_groups`` field is dropped and each
    row corresponds to one meso object.
+
+   :raises ValueError: If ``include_shear_groups`` is True but the JSON was written without
+       shear groups (``MesoOutputSettings.include_shear_groups`` disabled).
 
 

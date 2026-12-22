@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../../../_static/documentation_options.js?v=4df227e6"></script>
+    <script src="../../../../_static/documentation_options.js?v=15cb851a"></script>
     <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'autoapi/polarwind/data/mesocyclone/index';</script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="17.12.2026"/>
+    <meta name="docbuild:last-update" content="22.12.2026"/>
   </head>
   
   
@@ -633,16 +633,19 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="polarwind.data.mesocyclone.meso_objects_to_json">
-<span class="sig-name descname"><span class="pre">meso_objects_to_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meso_objects</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#polarwind.data.mesocyclone.MesoObject" title="polarwind.data.mesocyclone.MesoObject"><span class="pre">MesoObject</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">json_kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../../_modules/polarwind/data/mesocyclone.html#meso_objects_to_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.data.mesocyclone.meso_objects_to_json" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">meso_objects_to_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meso_objects</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#polarwind.data.mesocyclone.MesoObject" title="polarwind.data.mesocyclone.MesoObject"><span class="pre">MesoObject</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../../../config/meso.html#polarwind.config.meso.MesoOutputSettings" title="polarwind.config.meso.MesoOutputSettings"><span class="pre">polarwind.config.meso.MesoOutputSettings</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">json_kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../../_modules/polarwind/data/mesocyclone.html#meso_objects_to_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polarwind.data.mesocyclone.meso_objects_to_json" title="Link to this definition">#</a></dt>
 <dd><p>Serialize mesocyclone objects to a JSON string.</p>
 <p>Each <code class="docutils literal notranslate"><span class="pre">MesoObject</span></code> is converted to a dictionary using
 <code class="docutils literal notranslate"><span class="pre">dataclasses.asdict</span></code>. Datetime values are serialized as ISO 8601
 strings, and <code class="docutils literal notranslate"><span class="pre">RotationType</span></code> members are serialized using their
-associated string values.</p>
+associated string values. The <code class="docutils literal notranslate"><span class="pre">shear_groups</span></code> field is written only
+if <code class="docutils literal notranslate"><span class="pre">output_settings.include_shear_groups</span></code> is enabled.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>meso_objects</strong> – Mesocyclone objects to serialize.</p></li>
+<li><p><strong>output_settings</strong> – Serialization settings, typically
+<code class="docutils literal notranslate"><span class="pre">MesoConfig.output_settings</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">MesoOutputSettings()</span></code>.</p></li>
 <li><p><strong>json_kwargs</strong> – Additional keyword arguments passed to
 <code class="docutils literal notranslate"><span class="pre">json.dumps</span></code>, such as <code class="docutils literal notranslate"><span class="pre">indent</span></code> or <code class="docutils literal notranslate"><span class="pre">sort_keys</span></code>.</p></li>
 </ul>
@@ -769,10 +772,10 @@ or by <code class="docutils literal notranslate"><span class="pre">_json_default
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-2cf7fdd</div>
+PolarWind, version: dev-b59e732</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 17.12.2026.
+  Last updated on 22.12.2026.
   <br/>
 </p></div>
       

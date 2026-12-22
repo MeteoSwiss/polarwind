@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../../_static/documentation_options.js?v=4df227e6"></script>
+    <script src="../../../_static/documentation_options.js?v=15cb851a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/polarwind/data/mesocyclone_parser';</script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="17.12.2026"/>
+    <meta name="docbuild:last-update" content="22.12.2026"/>
   </head>
   
   
@@ -412,13 +412,16 @@
 
 <div class="viewcode-block" id="meso_objects_from_json">
 <a class="viewcode-back" href="../../../autoapi/polarwind/data/mesocyclone_parser/index.html#polarwind.data.mesocyclone_parser.meso_objects_from_json">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">meso_objects_from_json</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">include_shear_groups</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pandas</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">meso_objects_from_json</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">include_shear_groups</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pandas</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Parse a meso-objects JSON file (or JSON string) into a flat DataFrame.</span>
 
 <span class="sd">    If ``include_shear_groups`` is True, each row corresponds to one shear group, with the</span>
 <span class="sd">    parent meso-object and shear-group fields flattened and prefixed with ``meso_`` and</span>
 <span class="sd">    ``shear_group_`` respectively. If False, the ``shear_groups`` field is dropped and each</span>
 <span class="sd">    row corresponds to one meso object.</span>
+
+<span class="sd">    :raises ValueError: If ``include_shear_groups`` is True but the JSON was written without</span>
+<span class="sd">        shear groups (``MesoOutputSettings.include_shear_groups`` disabled).</span>
 <span class="sd">    """</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
     <span class="n">raw</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
@@ -430,6 +433,10 @@
             <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">meso_object</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">key</span> <span class="o">!=</span> <span class="s2">"shear_groups"</span>
         <span class="p">}</span> <span class="k">for</span> <span class="n">meso_object</span> <span class="ow">in</span> <span class="n">meso_objects</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">pandas</span><span class="o">.</span><span class="n">json_normalize</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"_"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="s2">"shear_groups"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">meso_object</span> <span class="k">for</span> <span class="n">meso_object</span> <span class="ow">in</span> <span class="n">meso_objects</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The meso objects were written without shear groups; "</span>
+                         <span class="s2">"parse them with include_shear_groups=False."</span><span class="p">)</span>
 
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">meso_object</span> <span class="ow">in</span> <span class="n">meso_objects</span><span class="p">:</span>
@@ -480,10 +487,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-2cf7fdd</div>
+PolarWind, version: dev-b59e732</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 17.12.2026.
+  Last updated on 22.12.2026.
   <br/>
 </p></div>
       

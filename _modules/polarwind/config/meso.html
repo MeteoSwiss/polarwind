@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../../../_static/documentation_options.js?v=4df227e6"></script>
+    <script src="../../../_static/documentation_options.js?v=15cb851a"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/polarwind/config/meso';</script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="17.12.2026"/>
+    <meta name="docbuild:last-update" content="22.12.2026"/>
   </head>
   
   
@@ -743,6 +743,19 @@
 
 
 
+<div class="viewcode-block" id="MesoOutputSettings">
+<a class="viewcode-back" href="../../../config/meso.html#polarwind.config.meso.MesoOutputSettings">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MesoOutputSettings</span><span class="p">(</span><span class="n">StrictModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings for serializing meso objects; they do not affect the detection."""</span>
+
+    <span class="n">include_shear_groups</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span><span class="s2">"Whether to write the essential properties of each contributing shear group "</span>
+                     <span class="s2">"alongside the aggregated meso-object properties."</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="MesoConfig">
 <a class="viewcode-back" href="../../../config/meso.html#polarwind.config.meso.MesoConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MesoConfig</span><span class="p">(</span><span class="n">StrictModel</span><span class="p">):</span>
@@ -781,6 +794,11 @@
     <span class="n">meso_extraction_settings</span><span class="p">:</span> <span class="n">MesoObjectSettings</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">MesoObjectSettings</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"Mesocyclone-object extraction settings."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">output_settings</span><span class="p">:</span> <span class="n">MesoOutputSettings</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default_factory</span><span class="o">=</span><span class="n">MesoOutputSettings</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Meso-object serialization settings, passed to meso_objects_to_json."</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 </pre></div>
@@ -821,10 +839,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-2cf7fdd</div>
+PolarWind, version: dev-b59e732</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 17.12.2026.
+  Last updated on 22.12.2026.
   <br/>
 </p></div>
       
