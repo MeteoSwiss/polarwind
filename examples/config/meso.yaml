@@ -20,3 +20,7 @@ cell_mask_settings:
 meso_extraction_settings:
   # Whole-number percentiles (0-100) at which shear-group properties are reported.
   shear_group_percentiles: [75, 90]
+
+output_settings:
+  # Write the individual shear groups of each meso object to the JSON output (larger output).
+  include_shear_groups: False

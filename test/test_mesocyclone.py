@@ -13,6 +13,7 @@ import pytest
 from polarwind.config.meso import (
     MesoDetectionSettings,
     MesoObjectSettings,
+    MesoOutputSettings,
     SecondRadarCriterion,
     VerticalDepthThreshold,
 )
@@ -24,7 +25,8 @@ from polarwind.data.shear_group import (
     ShearGroupPool,
     ShearGroupThreshold,
 )
-from polarwind.data.mesocyclone import MesoObject
+from polarwind.data.mesocyclone import MesoObject, meso_objects_to_json
+from polarwind.data.mesocyclone_parser import meso_objects_from_json
 from polarwind.meso.mesocyclone import extract_meso_objects
 
 TIMESTAMP = datetime(2024, 5, 1, 12, 0, 0)
@@ -346,3 +348,42 @@ def test_extract_meso_objects_groups_candidates_independently_for_different_cell
     assert len(meso_objects) == 2
     cell_ids = {meso_object.cell_id for meso_object in meso_objects}
     assert cell_ids == {"cell_1", "cell_2"}
+
+
+
+@pytest.mark.parametrize("include_shear_groups", [False, True])
+def test_meso_objects_json_shear_groups_are_optional(include_shear_groups, tmp_path):
+    """Meso objects always carry their shear groups, but the JSON output includes them only on request."""
+
+    shear_groups = [
+        _make_shear_group(shear_group_id="sg_1", z=1000.0, range_=30_000.0),
+        _make_shear_group(radar_name="radar_2", shear_group_id="sg_2", z=5000.0, range_=35_000.0),
+    ]
+    pool = ShearGroupPool.from_shear_groups(shear_groups)
+    meso_objects = extract_meso_objects(pool, _make_detection_settings(), _make_object_settings())
+    assert {sg.shear_group_id for sg in meso_objects[0].shear_groups} == {"sg_1", "sg_2"}
+
+    json_str = meso_objects_to_json(meso_objects, MesoOutputSettings(include_shear_groups=include_shear_groups))
+    json_path = tmp_path / "meso_objects.json"
+    json_path.write_text(json_str, encoding="utf-8")
+
+    assert ('"shear_groups"' in json_str) == include_shear_groups
+    assert '"n_groups": 2' in json_str
+    assert len(meso_objects_from_json(json_path)) == 1
+    if include_shear_groups:
+        assert len(meso_objects_from_json(json_path, include_shear_groups=True)) == 2
+    else:
+        with pytest.raises(ValueError, match="without shear groups"):
+            meso_objects_from_json(json_path, include_shear_groups=True)
+
+
+def test_meso_objects_to_json_omits_shear_groups_by_default():
+    """Without output settings, the JSON output leaves out the shear groups."""
+
+    pool = ShearGroupPool.from_shear_groups([
+        _make_shear_group(shear_group_id="sg_1", z=1000.0, range_=30_000.0),
+        _make_shear_group(radar_name="radar_2", shear_group_id="sg_2", z=5000.0, range_=35_000.0),
+    ])
+    meso_objects = extract_meso_objects(pool, _make_detection_settings(), _make_object_settings())
+
+    assert '"shear_groups"' not in meso_objects_to_json(meso_objects)

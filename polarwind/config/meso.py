@@ -297,6 +297,16 @@ class MesoObjectSettings(StrictModel):
     )
 
 
+class MesoOutputSettings(StrictModel):
+    """Settings for serializing meso objects; they do not affect the detection."""
+
+    include_shear_groups: bool = Field(
+        default=False,
+        description=("Whether to write the essential properties of each contributing shear group "
+                     "alongside the aggregated meso-object properties."),
+    )
+
+
 class MesoConfig(StrictModel):
     """Top-level configuration for mesocyclone detection and extraction."""
 
@@ -333,4 +343,9 @@ class MesoConfig(StrictModel):
     meso_extraction_settings: MesoObjectSettings = Field(
         default_factory=MesoObjectSettings,
         description="Mesocyclone-object extraction settings.",
+    )
+
+    output_settings: MesoOutputSettings = Field(
+        default_factory=MesoOutputSettings,
+        description="Meso-object serialization settings, passed to meso_objects_to_json.",
     )
