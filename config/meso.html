@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
-    <script src="../_static/documentation_options.js?v=15cb851a"></script>
+    <script src="../_static/documentation_options.js?v=9b1fc3b6"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'config/meso';</script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="dev" />
-    <meta name="docbuild:last-update" content="22.12.2026"/>
+    <meta name="docbuild:last-update" content="23.12.2026"/>
   </head>
   
   
@@ -1165,6 +1165,7 @@
 <li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max" title="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_ratio_max</span> <span class="pre">(float)</span></code></a></p></li>
 <li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min" title="polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length_ratio_min</span> <span class="pre">(float)</span></code></a></p></li>
 <li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion" title="polarwind.config.meso.ShearGroupSizeSettings.pca_criterion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pca_criterion</span> <span class="pre">(bool)</span></code></a></p></li>
+<li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.range_length_min_px" title="polarwind.config.meso.ShearGroupSizeSettings.range_length_min_px"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_length_min_px</span> <span class="pre">(int)</span></code></a></p></li>
 <li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max" title="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotation_diameter_max</span> <span class="pre">(float)</span></code></a></p></li>
 <li><p><a class="reference internal" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min" title="polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotation_diameter_min</span> <span class="pre">(float)</span></code></a></p></li>
 </ul>
@@ -1201,6 +1202,19 @@
 <dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.pca_criterion">
 <em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pca_criterion</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion" title="Link to this definition">#</a></dt>
 <dd><p>Whether to also require the PCA axis ratio to be at most length_ratio_max.</p>
+</dd></dl>
+
+<dl class="py attribute pydantic_field">
+<dt class="sig sig-object py" id="polarwind.config.meso.ShearGroupSizeSettings.range_length_min_px">
+<em class="property"><span class="pre">field</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_length_min_px</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#polarwind.config.meso.ShearGroupSizeSettings.range_length_min_px" title="Link to this definition">#</a></dt>
+<dd><p>Minimum shear group length in range [pixels]</p>
+<dl class="field-list simple">
+<dt class="field-odd">Constraints<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ge</strong> = 1</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py attribute pydantic_field">
@@ -1520,6 +1534,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_max"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.length_ratio_max</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.length_ratio_min"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.length_ratio_min</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.pca_criterion"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.pca_criterion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.range_length_min_px"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.range_length_min_px</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_max"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.rotation_diameter_max</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#polarwind.config.meso.ShearGroupSizeSettings.rotation_diameter_min"><code class="docutils literal notranslate"><span class="pre">ShearGroupSizeSettings.rotation_diameter_min</span></code></a></li>
 </ul>
@@ -1561,10 +1576,10 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-PolarWind, version: dev-b59e732</div>
+PolarWind, version: dev-9011785</div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on 22.12.2026.
+  Last updated on 23.12.2026.
   <br/>
 </p></div>
       

@@ -70,6 +70,12 @@ Module Contents
       Area occupied by the shear group [m²].
 
 
+   .. py:attribute:: range_length_px
+      :type:  int
+
+      Shear group length in range direction [px]
+
+
    .. py:attribute:: range_azimuth_span_ratio
       :type:  float
 
