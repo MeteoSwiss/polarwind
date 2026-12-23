@@ -20,6 +20,8 @@ Features
 - Pattern-vector identification and grouping into cyclonic and anticyclonic shear groups,
   filtered by range-dependent rotational-velocity, vorticity and size thresholds. An
   additional PCA axis-ratio criterion can be enabled with ``pca_criterion`` (off by default).
+  Shear groups spanning fewer than ``range_length_min_px`` range bins (3 by default) are
+  discarded.
 - Extraction of mesocyclone objects from the shear groups of all radars and elevations,
   with vertical-depth and second-radar confirmation criteria.
 - Pydantic configuration models for the radar network, scan strategy, cells and detection

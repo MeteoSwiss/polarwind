@@ -177,6 +177,7 @@ _SHEAR_GROUP_SETTINGS_DEFAULTS = {
     "vorticity_far": 0.01,
     "rotation_diameter_min": 0.0,
     "rotation_diameter_max": 1e9,
+    "range_length_min_px": 1,
     "length_ratio_min": 0.0,
     "length_ratio_max": 1e9,
     "pca_criterion": False,
@@ -203,6 +204,7 @@ def _make_shear_group_settings(**overrides) -> ShearGroupSettings:
                                                range_far=p["range_far"]),
         size=ShearGroupSizeSettings(rotation_diameter_min=p["rotation_diameter_min"],
                                     rotation_diameter_max=p["rotation_diameter_max"],
+                                    range_length_min_px=p["range_length_min_px"],
                                     length_ratio_min=p["length_ratio_min"],
                                     length_ratio_max=p["length_ratio_max"],
                                     pca_criterion=p["pca_criterion"]),
@@ -431,6 +433,27 @@ def test_calculate_shear_groups_correctly_implements_rotation_diameter_threshold
     mask = _make_mask(sector, [[True, True, True], [True, True, True]])
     settings = _make_shear_group_settings(rotation_diameter_min=diameter_threshold_min,
                                           rotation_diameter_max=diameter_threshold_max)
+
+    shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
+
+    assert bool(shear_groups) == selected
+
+
+@pytest.mark.parametrize(
+    "range_length_min_px, selected",
+    [
+        pytest.param(4, False, id="range_length_min_too_large"),
+        pytest.param(3, True, id="range_length_min_sufficiently_small"),
+    ],
+)
+def test_calculate_shear_groups_correctly_implements_range_length_threshold(range_length_min_px: int, selected: bool):
+    """A region spanning fewer range bins than the configured minimum is rejected, otherwise accepted."""
+
+    sector = _make_sector(azimuths=[0.0, 1.0],
+                          ranges=[10_000.0, 10_500, 11_000],
+                          data=[[-20.0, 0.0, 0.0], [20.0, 0.0, 0.0]])
+    mask = _make_mask(sector, [[True, True, True], [True, True, True]])
+    settings = _make_shear_group_settings(range_length_min_px=range_length_min_px)
 
     shear_groups = calculate_shear_groups(sector, mask, settings, RotationType.CYCLONIC)
 

@@ -202,6 +202,12 @@ class ShearGroupSizeSettings(StrictModel):
         description="Maximum rotation diameter for shear-group detection [m].",
     )
 
+    range_length_min_px: int = Field(
+        default = 3,
+        ge=1,
+        description="Minimum shear group length in range [pixels]"
+    )
+
     length_ratio_min: float = Field(
         default=1.0 / 3.0,
         ge=0,

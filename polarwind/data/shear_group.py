@@ -29,6 +29,8 @@ class ShearGroupGeometry:
     """Azimuth angle of the shear group [degrees]."""
     area: float
     """Area occupied by the shear group [m²]."""
+    range_length_px: int
+    """Shear group length in range direction [px]"""
     range_azimuth_span_ratio: float
     """Ratio describing the shear group's radial and azimuthal spatial spans."""
     pca_axis_ratio: float
@@ -144,6 +146,7 @@ class ShearGroupPool:
             "range": sg.geometry.range,
             "azimuth": sg.geometry.azimuth,
             "area": sg.geometry.area,
+            "range_length_px": sg.geometry.range_length_px,
             "range_azimuth_span_ratio": sg.geometry.range_azimuth_span_ratio,
             "pca_axis_ratio": sg.geometry.pca_axis_ratio,
             "rotation_diameter": sg.geometry.rotation_diameter,
@@ -182,6 +185,7 @@ class ShearGroupPool:
                     range=row.range,
                     azimuth=row.azimuth,
                     area=row.area,
+                    range_length_px=row.range_length_px,
                     range_azimuth_span_ratio=row.range_azimuth_span_ratio,
                     pca_axis_ratio=row.pca_axis_ratio,
                     rotation_diameter=row.rotation_diameter,

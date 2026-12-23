@@ -226,6 +226,7 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
         range=region.range.mean(),
         azimuth=region.azimuth.mean(),
         area=float(region.azimuthal_pixel_size.sum() * dealiased_velocity.elevation.resolution.range),
+        range_length_px=len(numpy.unique(region.range)),
         pca_axis_ratio=_pca_axis_ratio(region),
         range_azimuth_span_ratio=_range_azimuth_span_ratio(region),
         rotation_diameter=rotation_diameter,
@@ -247,13 +248,13 @@ def _shear_group(dealiased_velocity: SweepSector, region_indices: numpy.ndarray,
 def _shear_group_passes_thresholds(shear_group: ShearGroup, shear_group_settings: ShearGroupSettings) -> bool:
     """Return whether a shear group meets the configured rotation and size thresholds."""
 
-    if shear_group.rotational_velocity < shear_group.threshold.rotational_velocity:
-        return False
-
-    if shear_group.vorticity < shear_group.threshold.vorticity:
+    if (shear_group.rotational_velocity < shear_group.threshold.rotational_velocity
+            or shear_group.vorticity < shear_group.threshold.vorticity):
         return False
 
     size_settings = shear_group_settings.size
+    if size_settings.range_length_min_px > shear_group.geometry.range_length_px:
+        return False
     if not (size_settings.length_ratio_min <= shear_group.geometry.range_azimuth_span_ratio <=
             size_settings.length_ratio_max):
         return False
